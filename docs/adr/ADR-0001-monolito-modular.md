@@ -22,7 +22,7 @@ El núcleo debe soportar consultas de comparación mucho más frecuentes que los
 2. **B — Microservicios** por contexto, con base de datos por servicio, broker de mensajes, cálculo de confianza asíncrono por eventos y almacén de lectura separado.
 3. **C — Backend como servicio (BaaS) y funciones** (p. ej., Supabase o Firebase con funciones en la nube).
 
-La comparación ponderada se presenta en el documento de arquitectura (AS2-E1, sección «Alternativas candidatas»): A obtuvo 4,25; B, 3,05; C, 3,15 sobre 5.
+La comparación ponderada se presenta en el documento de arquitectura (AS2-E1, sección «Alternativas candidatas»): A obtuvo 4,35; B y C, 3,20 cada una, sobre 5.
 
 ### Decisión
 
