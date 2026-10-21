@@ -1,0 +1,23 @@
+{
+  "name": "@pj/tools",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Generadores de documentos (docx, pptx, pdf) y render de diagramas",
+  "scripts": {
+    "diagramas": "tsx src/diagramas.ts",
+    "docs": "tsx src/docgen.ts",
+    "pdf": "tsx src/pdf.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "docx": "^9.13.0",
+    "marked": "^18.1.1",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

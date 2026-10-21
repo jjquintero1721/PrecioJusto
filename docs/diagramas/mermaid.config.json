@@ -1,0 +1,18 @@
+{
+  "theme": "default",
+  "themeVariables": {
+    "fontFamily": "Arial",
+    "fontSize": "16px",
+    "pie1": "#1F3864",
+    "pie2": "#2E75B6",
+    "pie3": "#9DC3E6",
+    "pie4": "#C55A11",
+    "pie5": "#F4B183",
+    "pieStrokeColor": "#FFFFFF",
+    "pieSectionTextColor": "#FFFFFF",
+    "xyChart": { "plotColorPalette": "#2E75B6, #C55A11, #1F3864, #70AD47" }
+  },
+  "flowchart": { "htmlLabels": true, "curve": "basis", "useMaxWidth": false },
+  "sequence": { "useMaxWidth": false, "showSequenceNumbers": true },
+  "er": { "useMaxWidth": false }
+}
