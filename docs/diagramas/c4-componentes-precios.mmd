@@ -1,0 +1,40 @@
+flowchart TB
+  web["<b>PWA</b><br/>[Contenedor]"]:::externo
+  db[("<b>PostgreSQL + PostGIS</b><br/>[Contenedor]")]:::externo
+  worker["<b>Trabajador de tareas</b><br/>[Contenedor]"]:::externo
+
+  subgraph api["API de la plataforma [Contenedor] — módulos de precios y confianza"]
+    direction TB
+    ctrlRep["<b>ReportesController</b><br/>[Adaptador de entrada REST]<br/>POST /reportes, POST /precios/:id/votos<br/>Validación Zod, idempotencia, límite de tasa"]:::componente
+    casoReg["<b>RegistrarReporte</b><br/>[Caso de uso]<br/>Orquesta validación, cálculo<br/>de confianza y proyección"]:::componente
+    casoVoto["<b>VotarPrecio</b><br/>[Caso de uso]<br/>Confirma o refuta un precio"]:::componente
+    dominio["<b>Paquete de dominio: confianza, vigencia,<br/>normalización, anomalías</b><br/>[Componente de dominio puro]<br/>Funciones sin dependencias de infraestructura"]:::dominio
+    proyector["<b>ProyectorPrecioVigente</b><br/>[Componente]<br/>Recalcula la fila de precio_vigente<br/>del par presentación–establecimiento"]:::componente
+    repoRep["<b>RepositorioReportes</b><br/>[Puerto + adaptador Drizzle]"]:::componente
+    estad["<b>EstadisticasProducto</b><br/>[Puerto de lectura]<br/>Mediana, MAD, banda SIPSA"]:::componente
+    rep["<b>Reputacion</b><br/>[Puerto de lectura]<br/>Peso acotado del reportante"]:::componente
+    eventos["<b>Bus de eventos en proceso</b><br/>[Componente]<br/>PrecioReportado, PrecioVotado"]:::componente
+  end
+
+  web -- "JSON/HTTPS" --> ctrlRep
+  ctrlRep --> casoReg
+  ctrlRep --> casoVoto
+  casoReg --> dominio
+  casoVoto --> dominio
+  casoReg --> repoRep
+  casoReg --> estad
+  casoReg --> rep
+  casoReg --> proyector
+  casoVoto --> proyector
+  casoReg -- "publica" --> eventos
+  eventos -- "encola tarea (pg-boss)" --> db
+  repoRep -- "SQL" --> db
+  proyector -- "SQL, misma transacción" --> db
+  estad -- "SQL" --> db
+  rep -- "SQL" --> db
+  worker -- "recalcula estadísticas,<br/>reputación y decaimiento" --> db
+
+  classDef componente fill:#85BBF0,stroke:#5D82A8,color:#000000
+  classDef dominio fill:#FFE699,stroke:#BF8F00,color:#000000
+  classDef externo fill:#999999,stroke:#6B6B6B,color:#ffffff
+  style api fill:#ffffff,stroke:#2E6295,stroke-dasharray: 5 5

@@ -12,7 +12,7 @@
     "pieSectionTextColor": "#FFFFFF",
     "xyChart": { "plotColorPalette": "#2E75B6, #C55A11, #1F3864, #70AD47" }
   },
-  "flowchart": { "htmlLabels": true, "curve": "basis", "useMaxWidth": false },
+  "flowchart": { "htmlLabels": true, "wrappingWidth": 340, "curve": "basis", "useMaxWidth": false },
   "sequence": { "useMaxWidth": false, "showSequenceNumbers": true },
   "er": { "useMaxWidth": false }
 }

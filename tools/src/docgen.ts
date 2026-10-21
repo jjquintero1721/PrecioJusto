@@ -28,6 +28,7 @@ import {
   Packer,
   PageBreak,
   PageNumber,
+  PageOrientation,
   Paragraph,
   ShadingType,
   Table,
@@ -44,9 +45,12 @@ import {
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const CONFIG = JSON.parse(readFileSync(path.join(RAIZ, 'tools', 'docgen.config.json'), 'utf8')) as Config;
 
-const ANCHO_UTIL_DXA = 9406; // Carta con márgenes de 2,5 cm
-const ANCHO_MAX_IMG_PX = 600;
+const ANCHO_UTIL_DXA = 9406; // Carta vertical con márgenes de 2,5 cm
+const ANCHO_UTIL_HORIZONTAL_DXA = 13006; // Carta horizontal con márgenes de 2,5 cm
+const ANCHO_MAX_IMG_PX = 620;
 const ALTO_MAX_IMG_PX = 780;
+const ANCHO_MAX_IMG_HORIZONTAL_PX = 860;
+const ALTO_MAX_IMG_HORIZONTAL_PX = 520;
 const COLOR_PRIMARIO = '1F3864';
 const FUENTE = 'Arial';
 
@@ -91,6 +95,10 @@ interface Formato {
 }
 
 type Bloque = Paragraph | Table | TableOfContents;
+interface Seccion {
+  horizontal: boolean;
+  bloques: Bloque[];
+}
 
 // ---------------------------------------------------------------------------
 // Etiquetas y referencias cruzadas
@@ -291,16 +299,34 @@ class Constructor {
   private tablas = 0;
   private listasNumeradas = 0;
   private leyendaPendiente: { titulo: string; fuente?: string } | undefined;
+  private horizontal = false;
 
   constructor(
     private readonly refs: Referencias,
     private readonly dirFuente: string,
   ) {}
 
+  private get anchoUtil(): number {
+    return this.horizontal ? ANCHO_UTIL_HORIZONTAL_DXA : ANCHO_UTIL_DXA;
+  }
+
   bloques(tokens: Token[]): Bloque[] {
-    const salida: Bloque[] = [];
-    for (const t of tokens) salida.push(...this.bloque(t));
-    return salida;
+    return this.secciones(tokens).flatMap((s) => s.bloques);
+  }
+
+  /** Divide el contenido en secciones verticales u horizontales según `<!-- horizontal -->` / `<!-- vertical -->`. */
+  secciones(tokens: Token[]): Seccion[] {
+    const salida: Seccion[] = [{ horizontal: false, bloques: [] }];
+    for (const t of tokens) {
+      const cambio = t.type === 'html' ? (t as Tokens.HTML).text.match(/<!--\s*(horizontal|vertical)\s*-->/) : null;
+      if (cambio) {
+        this.horizontal = cambio[1] === 'horizontal';
+        salida.push({ horizontal: this.horizontal, bloques: [] });
+        continue;
+      }
+      salida.at(-1)!.bloques.push(...this.bloque(t));
+    }
+    return salida.filter((s, i) => i === 0 || s.bloques.length > 0);
   }
 
   private bloque(t: Token): Bloque[] {
@@ -361,7 +387,8 @@ class Constructor {
     }
     const datos = readFileSync(ruta);
     const { ancho, alto } = dimensionesPng(datos);
-    const escala = Math.min(1, ANCHO_MAX_IMG_PX / ancho, ALTO_MAX_IMG_PX / alto);
+    const [maxAncho, maxAlto] = this.horizontal ? [ANCHO_MAX_IMG_HORIZONTAL_PX, ALTO_MAX_IMG_HORIZONTAL_PX] : [ANCHO_MAX_IMG_PX, ALTO_MAX_IMG_PX];
+    const escala = Math.min(1, maxAncho / ancho, maxAlto / alto);
     this.figuras++;
     const { titulo, fuente } = separarTituloFuente(img.text);
     return [
@@ -423,7 +450,7 @@ class Constructor {
       return Math.min(Math.max(...largos, 4), 60);
     });
     const total = pesos.reduce((a, b) => a + b, 0);
-    const anchos = pesos.map((p) => Math.round((p / total) * ANCHO_UTIL_DXA));
+    const anchos = pesos.map((p) => Math.round((p / total) * this.anchoUtil));
     const alineacion = (a: string | null): (typeof AlignmentType)[keyof typeof AlignmentType] =>
       a === 'center' ? AlignmentType.CENTER : a === 'right' ? AlignmentType.RIGHT : AlignmentType.LEFT;
     const borde = { style: BorderStyle.SINGLE, size: 4, color: '8EAADB' };
@@ -475,7 +502,7 @@ class Constructor {
       this.tablas++;
       salida.push(leyenda(`Tabla ${this.tablas}`, pendiente.titulo, { keepNext: true, spacing: { before: 200, after: 80 } }));
     }
-    salida.push(new Table({ rows: filas, columnWidths: anchos, width: { size: ANCHO_UTIL_DXA, type: WidthType.DXA } }));
+    salida.push(new Table({ rows: filas, columnWidths: anchos, width: { size: this.anchoUtil, type: WidthType.DXA } }));
     salida.push(pendiente ? notaFuente(pendiente.fuente ?? 'Elaboración propia.') : new Paragraph({ spacing: { after: 120 }, children: [] }));
     return salida;
   }
@@ -581,7 +608,7 @@ function controlVersiones(meta: Meta, refs: Referencias): Bloque[] {
   ];
 }
 
-function crearDocumento(meta: Meta, cuerpo: Bloque[], refs: Referencias): Document {
+function crearDocumento(meta: Meta, secciones: Seccion[], refs: Referencias): Document {
   const encabezado = `${CONFIG.producto} · ${meta.codigo ? `${meta.codigo} · ` : ''}${meta.titulo}`;
   const avisoSimulado: Bloque[] = meta.simulado
     ? new Constructor(refs, RAIZ).bloques(
@@ -633,12 +660,13 @@ function crearDocumento(meta: Meta, cuerpo: Bloque[], refs: Referencias): Docume
         },
       ],
     },
-    sections: [
-      {
+    sections: secciones.map((seccion, i) => ({
         properties: {
-          titlePage: true,
+          titlePage: i === 0,
           page: {
-            size: { width: 12240, height: 15840 },
+            size: seccion.horizontal
+              ? { width: 12240, height: 15840, orientation: PageOrientation.LANDSCAPE }
+              : { width: 12240, height: 15840 },
             margin: { top: 1417, bottom: 1417, left: 1417, right: 1417, header: 708, footer: 708 },
           },
         },
@@ -667,18 +695,20 @@ function crearDocumento(meta: Meta, cuerpo: Bloque[], refs: Referencias): Docume
             ],
           }),
         },
-        children: [
-          ...portada(meta),
-          new Paragraph({ children: [new PageBreak()] }),
-          ...controlVersiones(meta, refs),
-          new Paragraph({ heading: HeadingLevel.TITLE, spacing: { before: 480 }, children: [new TextRun('Tabla de contenido')] }),
-          new TableOfContents('Tabla de contenido', { hyperlink: true, headingStyleRange: '1-3' }),
-          new Paragraph({ children: [new PageBreak()] }),
-          ...avisoSimulado,
-          ...cuerpo,
-        ],
-      },
-    ],
+        children:
+          i === 0
+            ? [
+                ...portada(meta),
+                new Paragraph({ children: [new PageBreak()] }),
+                ...controlVersiones(meta, refs),
+                new Paragraph({ heading: HeadingLevel.TITLE, spacing: { before: 480 }, children: [new TextRun('Tabla de contenido')] }),
+                new TableOfContents('Tabla de contenido', { hyperlink: true, headingStyleRange: '1-3' }),
+                new Paragraph({ children: [new PageBreak()] }),
+                ...avisoSimulado,
+                ...seccion.bloques,
+              ]
+            : seccion.bloques,
+      })),
   });
 }
 
@@ -686,8 +716,34 @@ function crearDocumento(meta: Meta, cuerpo: Bloque[], refs: Referencias): Docume
 // Punto de entrada
 // ---------------------------------------------------------------------------
 
+/**
+ * Expande `<!-- incluir: ruta [nivel=N] -->`: inserta el archivo .md indicado, o todos los .md de un
+ * directorio en orden alfabético, degradando sus encabezados N niveles y separándolos con salto de página.
+ */
+function expandirInclusiones(texto: string, dir: string): string {
+  return texto.replace(/<!--\s*incluir:\s*(\S+)(?:\s+nivel=(\d))?\s*-->/g, (_, ruta: string, nivel?: string) => {
+    const destino = path.resolve(dir, ruta);
+    const archivos = statSync(destino).isDirectory()
+      ? readdirSync(destino)
+          .filter((n) => n.endsWith('.md') && !n.startsWith('_') && n !== 'README.md')
+          .sort()
+          .map((n) => path.join(destino, n))
+      : [destino];
+    const prefijo = '#'.repeat(Number(nivel ?? 0));
+    return archivos
+      .map((a) =>
+        readFileSync(a, 'utf8')
+          .replace(/\r\n/g, '\n')
+          .replace(/^---\n[\s\S]*?\n---\n/, '')
+          .replace(/^(#{1,6}) /gm, `$1${prefijo} `),
+      )
+      .join('\n\n<!-- salto -->\n\n');
+  });
+}
+
 function leerFuente(ruta: string): { meta: Meta; cuerpo: string } {
-  const texto = readFileSync(ruta, 'utf8').replace(/^﻿/, '').replace(/\r\n/g, '\n');
+  const crudo = readFileSync(ruta, 'utf8').replace(/^﻿/, '').replace(/\r\n/g, '\n');
+  const texto = expandirInclusiones(crudo, path.dirname(ruta));
   const m = texto.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
   if (!m) throw new Error(`Sin front matter: ${ruta}`);
   return { meta: YAML.parse(m[1]!) as Meta, cuerpo: m[2]! };
@@ -698,8 +754,8 @@ export async function generar(ruta: string): Promise<string> {
   const tokens = marked.lexer(cuerpo);
   const refs = new Referencias();
   recolectarEtiquetas(tokens, refs);
-  const bloques = new Constructor(refs, path.dirname(ruta)).bloques(tokens);
-  const doc = crearDocumento(meta, bloques, refs);
+  const secciones = new Constructor(refs, path.dirname(ruta)).secciones(tokens);
+  const doc = crearDocumento(meta, secciones, refs);
   const salida = path.resolve(RAIZ, meta.salida);
   mkdirSync(path.dirname(salida), { recursive: true });
   writeFileSync(salida, await Packer.toBuffer(doc));

@@ -1,0 +1,32 @@
+flowchart TB
+  usuarios["<b>Consumidor · Reportante · Comercio · Moderador</b><br/>[Personas]"]:::persona
+
+  subgraph sistema["PrecioJusto Quindío [Sistema de software]"]
+    direction TB
+    web["<b>Aplicación web progresiva</b><br/>[Contenedor: React + TypeScript + Vite, PWA]<br/>Interfaz mobile-first; cola local de registros<br/>sin conexión (IndexedDB); mapa Leaflet"]:::contenedor
+    proxy["<b>Proxy inverso</b><br/>[Contenedor: Caddy]<br/>TLS, archivos estáticos, compresión,<br/>caché HTTP de lecturas públicas"]:::contenedor
+    api["<b>API de la plataforma</b><br/>[Contenedor: NestJS sobre Fastify, Node.js 24]<br/>Monolito modular: catálogo, establecimientos,<br/>precios, confianza, comparación, moderación,<br/>identidad. REST + OpenAPI 3.1"]:::contenedor
+    worker["<b>Trabajador de tareas</b><br/>[Contenedor: misma imagen de la API, rol worker]<br/>Decaimiento y estados, estadísticas por producto,<br/>reputación, importación SIPSA"]:::contenedor
+    db[("<b>Base de datos</b><br/>[Contenedor: PostgreSQL 16 + PostGIS]<br/>Modelo transaccional, proyección de lectura<br/>precio_vigente, cola de tareas (pg-boss)")]:::contenedor
+  end
+
+  teselas["<b>Proveedor de teselas</b><br/>[Sistema externo]"]:::externo
+  geocod["<b>Nominatim</b><br/>[Sistema externo]"]:::externo
+  correo["<b>SMTP</b><br/>[Sistema externo]"]:::externo
+  sipsa["<b>SIPSA – DANE</b><br/>[Sistema externo]"]:::externo
+
+  usuarios -- "Usa [HTTPS]" --> proxy
+  proxy -- "Sirve la PWA" --> web
+  web -- "Llama a /api/v1 [JSON/HTTPS]" --> proxy
+  proxy -- "Reenvía [HTTP]" --> api
+  web -- "Teselas [HTTPS]" --> teselas
+  api -- "Lee y escribe [SQL]" --> db
+  worker -- "Toma tareas y actualiza<br/>proyecciones [SQL]" --> db
+  api -- "Geocodifica (adaptador) [HTTPS]" --> geocod
+  api -- "Envía correo [SMTP]" --> correo
+  worker -- "Descarga anexos [HTTPS]" --> sipsa
+
+  classDef persona fill:#08427B,stroke:#052E56,color:#ffffff
+  classDef contenedor fill:#438DD5,stroke:#2E6295,color:#ffffff
+  classDef externo fill:#999999,stroke:#6B6B6B,color:#ffffff
+  style sistema fill:#ffffff,stroke:#0B4884,stroke-dasharray: 5 5

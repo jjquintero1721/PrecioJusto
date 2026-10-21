@@ -1,0 +1,15 @@
+flowchart LR
+  pwa["PWA"] --> proxy["Proxy inverso<br/>+ caché HTTP"]
+  subgraph mono["Monolito modular (un despliegue)"]
+    direction TB
+    m1["catálogo"]
+    m2["establecimientos"]
+    m3["precios"]
+    m4["confianza"]
+    m5["comparación"]
+    m6["moderación"]
+    m7["identidad"]
+  end
+  proxy --> mono
+  mono --> db[("PostgreSQL + PostGIS<br/>tablas transaccionales +<br/>proyección precio_vigente +<br/>cola de tareas")]
+  worker["Worker<br/>(misma base de código)"] --> db

@@ -1,0 +1,54 @@
+---
+config:
+  layout: elk
+---
+erDiagram
+  USUARIO ||--o{ REPORTE_PRECIO : reporta
+  USUARIO ||--o{ VOTO_PRECIO : emite
+  USUARIO ||--|| REPUTACION : tiene
+  USUARIO ||--o{ CONSENTIMIENTO : otorga
+  CATEGORIA ||--o{ PRODUCTO : clasifica
+  PRODUCTO ||--o{ PRESENTACION : "se ofrece en"
+  PRODUCTO ||--o{ SINONIMO : "se conoce como"
+  PRODUCTO ||--o{ REFERENCIA_MAYORISTA : "referencia SIPSA"
+  PRESENTACION ||--o{ REPORTE_PRECIO : "observada en"
+  ESTABLECIMIENTO ||--o{ REPORTE_PRECIO : "lugar de"
+  REPORTE_PRECIO ||--o{ VOTO_PRECIO : recibe
+  PRESENTACION ||--o{ PRECIO_VIGENTE : proyecta
+  ESTABLECIMIENTO ||--o{ PRECIO_VIGENTE : proyecta
+  PRESENTACION ||--|| ESTADISTICA_PRODUCTO : resume
+  ESTABLECIMIENTO ||--o{ SOLICITUD_CORRECCION : "objeto de"
+  CASO_MODERACION ||--o{ AUDITORIA : registra
+
+  PRESENTACION {
+    uuid id PK
+    uuid producto_id FK
+    text gtin
+    numeric cantidad
+    text unidad
+  }
+  ESTABLECIMIENTO {
+    uuid id PK
+    text nombre
+    text tipo
+    geography ubicacion
+    text estado
+  }
+  REPORTE_PRECIO {
+    uuid id PK
+    uuid presentacion_id FK
+    uuid establecimiento_id FK
+    uuid usuario_id FK
+    int valor_cop
+    timestamptz observado_en
+    text origen
+    text estado
+  }
+  PRECIO_VIGENTE {
+    uuid presentacion_id PK
+    uuid establecimiento_id PK
+    numeric precio_unidad
+    numeric confianza
+    text estado
+    geography ubicacion
+  }

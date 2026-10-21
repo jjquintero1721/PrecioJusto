@@ -1,0 +1,25 @@
+flowchart TB
+  consumidor["<b>Consumidor</b><br/>[Persona]<br/>Consulta y compara precios,<br/>con o sin cuenta"]:::persona
+  reportante["<b>Reportante</b><br/>[Persona]<br/>Registra, confirma o refuta<br/>precios desde el establecimiento"]:::persona
+  comercio["<b>Comercio</b><br/>[Persona]<br/>Solicita correcciones; en el corte 3<br/>publica precios oficiales y promociones"]:::persona
+  moderador["<b>Moderador</b><br/>[Persona]<br/>Atiende reportes dudosos<br/>y disputas"]:::persona
+
+  sistema["<b>PrecioJusto Quindío</b><br/>[Sistema de software]<br/>Plataforma colaborativa e informativa de<br/>comparación de precios entre tiendas y supermercados"]:::sistema
+
+  teselas["<b>Proveedor de teselas</b><br/>[Sistema externo]<br/>OpenStreetMap (configurable)"]:::externo
+  geocod["<b>Geocodificación</b><br/>[Sistema externo]<br/>Nominatim (uso puntual, con caché)"]:::externo
+  correo["<b>Servicio de correo</b><br/>[Sistema externo]<br/>SMTP: verificación de cuentas"]:::externo
+  sipsa["<b>SIPSA – DANE</b><br/>[Sistema externo]<br/>Precios mayoristas de referencia"]:::externo
+
+  consumidor -- "Busca productos y compara<br/>[HTTPS]" --> sistema
+  reportante -- "Registra precios y votos<br/>[HTTPS]" --> sistema
+  comercio -- "Solicita correcciones<br/>[HTTPS]" --> sistema
+  moderador -- "Revisa la cola de casos<br/>[HTTPS]" --> sistema
+  sistema -- "Carga teselas del mapa<br/>(desde el navegador)" --> teselas
+  sistema -- "Geocodifica direcciones<br/>de establecimientos" --> geocod
+  sistema -- "Envía correos de verificación" --> correo
+  sistema -- "Importa boletines (xlsx)<br/>semanalmente" --> sipsa
+
+  classDef persona fill:#08427B,stroke:#052E56,color:#ffffff
+  classDef sistema fill:#1168BD,stroke:#0B4884,color:#ffffff
+  classDef externo fill:#999999,stroke:#6B6B6B,color:#ffffff

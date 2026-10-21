@@ -1,0 +1,25 @@
+flowchart TD
+  A([Reportante abre «Registrar precio»]) --> B[Buscar presentación:<br/>texto o código de barras]
+  B --> C{¿Existe?}
+  C -- No --> C1[Proponer presentación<br/>pendiente de moderación] --> D
+  C -- Sí --> D[Elegir establecimiento:<br/>sugeridos por cercanía calculada<br/>en el dispositivo]
+  D --> E{¿Existe?}
+  E -- No --> E1[Proponer establecimiento:<br/>pin en el mapa + nombre] --> E2{¿Duplicado probable<br/>a menos de 75 m?}
+  E2 -- Sí --> D
+  E2 -- No --> F
+  E -- Sí --> F[Digitar valor<br/>foto de etiqueta opcional]
+  F --> G[El cliente calcula cercanía ≤ 150 m<br/>y envía solo el resultado booleano]
+  G --> H{¿Hay conexión?}
+  H -- No --> H1[Guardar en cola local IndexedDB<br/>con clave de idempotencia] --> H2([Acuse local: «Se enviará<br/>al recuperar señal»])
+  H1 -. al reconectar .-> I
+  H -- Sí --> I[POST /api/v1/reportes]
+  I --> J{¿Supera el límite<br/>de aportes?}
+  J -- Sí --> J1([HTTP 429: reintentar más tarde])
+  J -- No --> K[Validar y normalizar por unidad]
+  K --> L[Calcular desviación robusta<br/>frente a mediana / banda SIPSA]
+  L --> M{¿Anómalo?}
+  M -- Sí --> M1[Estado: pendiente de corroboración<br/>+ caso de moderación de baja prioridad]
+  M -- No --> N[Agrupar con reportes coincidentes<br/>y calcular confianza]
+  M1 --> O
+  N --> O[Actualizar proyección precio_vigente<br/>en la misma transacción]
+  O --> P([HTTP 201 + estado del precio:<br/>vigente / advertencia / pendiente])

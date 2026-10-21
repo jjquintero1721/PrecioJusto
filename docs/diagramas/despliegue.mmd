@@ -1,0 +1,38 @@
+flowchart TB
+  subgraph cliente["Dispositivo del usuario"]
+    nav["Navegador móvil o de escritorio<br/>PWA + Service Worker + IndexedDB"]
+  end
+
+  subgraph vm["Máquina virtual Linux (IaaS, 2 vCPU · 4 GB) — Docker Engine + Docker Compose"]
+    direction TB
+    caddy["caddy:2<br/>:443 / :80<br/>TLS automático, estáticos, caché"]
+    api1["pj-api (réplica 1)<br/>node:24-alpine · :3000"]
+    api2["pj-api (réplica 2)<br/>node:24-alpine · :3000"]
+    worker["pj-worker<br/>node:24-alpine (rol worker)"]
+    pg[("postgis/postgis:16<br/>volumen pgdata")]
+    backup["respaldo diario<br/>pg_dump → almacenamiento de objetos"]
+  end
+
+  subgraph ext["Servicios externos"]
+    osm["Teselas OSM"]
+    nomi["Nominatim"]
+    smtp["SMTP"]
+    dane["DANE SIPSA"]
+  end
+
+  subgraph ci["GitHub Actions"]
+    pipe["lint · tipos · pruebas · cobertura ·<br/>análisis estático · construcción de imágenes"]
+  end
+
+  nav -- "HTTPS" --> caddy
+  caddy --> api1
+  caddy --> api2
+  api1 --> pg
+  api2 --> pg
+  worker --> pg
+  pg --> backup
+  nav -- "HTTPS" --> osm
+  api1 --> nomi
+  api1 --> smtp
+  worker --> dane
+  pipe -. "imágenes en registro de contenedores" .-> vm

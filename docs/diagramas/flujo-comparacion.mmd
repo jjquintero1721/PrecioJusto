@@ -1,0 +1,18 @@
+flowchart TD
+  A([Consumidor busca un producto]) --> B[GET /productos?q=<br/>trigramas + sinónimos]
+  B --> C[Elige producto o presentación]
+  C --> D{¿Comparte ubicación?}
+  D -- Sí, solo para esta consulta --> D1[Coordenadas redondeadas a 3 decimales<br/>en la consulta; no se guardan]
+  D -- No --> D2[Elige barrio o usa toda la ciudad]
+  D1 --> E
+  D2 --> E[Elige criterio de orden declarado:<br/>precio por unidad · distancia ·<br/>precio + desplazamiento]
+  E --> F[GET /comparaciones?producto=&orden=&radio=]
+  F --> G{¿En caché 30 s?}
+  G -- Sí --> K
+  G -- No --> H[Consultar proyección precio_vigente<br/>estados vigente y advertencia]
+  H --> I[Filtrar por radio con ST_DWithin]
+  I --> J[Ordenar solo por el criterio elegido]
+  J --> K[Respuesta: lista + criterio aplicado +<br/>estado, antigüedad y origen de cada precio]
+  K --> L{¿Mapa disponible?}
+  L -- Sí --> L1([Lista + mapa con marcadores])
+  L -- No --> L2([Lista accesible + aviso<br/>«Mapa no disponible»])

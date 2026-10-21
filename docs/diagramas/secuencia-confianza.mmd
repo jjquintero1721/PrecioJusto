@@ -1,0 +1,31 @@
+sequenceDiagram
+  autonumber
+  actor R as Reportante
+  participant W as PWA
+  participant C as ReportesController
+  participant U as RegistrarReporte
+  participant D as Dominio (confianza)
+  participant Rp as Repositorios (SQL)
+  participant P as ProyectorPrecioVigente
+  participant Q as Cola de tareas
+
+  R->>W: Registra 4 200 COP · Arroz 500 g · Tienda La 14
+  W->>W: Calcula cercanía ≤ 150 m (solo booleano)
+  W->>C: POST /reportes (Idempotency-Key)
+  C->>C: Valida esquema y límite de aportes
+  C->>U: ejecutar(comando)
+  U->>Rp: Leer estadística (mediana, MAD) y reputación
+  Rp-->>U: mediana 4 100 · MAD 150 · peso 0,7
+  U->>D: desviacionRobusta(4 200, mediana, MAD)
+  D-->>U: 0,45 → no anómalo
+  U->>Rp: BEGIN · insertar reporte
+  U->>Rp: Leer reportes y votos del par (30 días)
+  Rp-->>U: 2 reportes coincidentes + 1 confirmación
+  U->>D: agrupar(coincidencia ≤ 2 %) y confianza(evidencias, ahora)
+  D-->>U: confianza 0,71 → vigente
+  U->>P: proyectar(par, resultado)
+  P->>Rp: UPSERT precio_vigente · COMMIT
+  U->>Q: Encolar «actualizar estadísticas» (diferido)
+  U-->>C: estado vigente, confianza 0,71
+  C-->>W: 201 Created
+  W-->>R: «Gracias: tu precio quedó vigente (3 fuentes)»

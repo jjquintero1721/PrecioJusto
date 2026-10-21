@@ -1,0 +1,17 @@
+flowchart LR
+  pwa["PWA"] --> gw["API Gateway / BFF"]
+  gw --> s1["Servicio de catálogo"]
+  gw --> s2["Servicio de establecimientos"]
+  gw --> s3["Servicio de reportes<br/>(escritura)"]
+  gw --> s5["Servicio de comparación<br/>(lectura)"]
+  gw --> s6["Servicio de identidad"]
+  s3 -- "PrecioReportado" --> bus{{"Broker de mensajes<br/>RabbitMQ"}}
+  bus --> s4["Servicio de confianza"]
+  s4 -- "ConfianzaCalculada" --> bus
+  bus --> s5
+  s1 --> d1[("BD catálogo")]
+  s2 --> d2[("BD establecimientos<br/>PostGIS")]
+  s3 --> d3[("BD reportes")]
+  s4 --> d4[("BD confianza")]
+  s5 --> d5[("Almacén de lectura<br/>Redis / réplica")]
+  s6 --> d6[("BD identidad")]

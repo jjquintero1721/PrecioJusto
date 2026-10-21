@@ -1,0 +1,14 @@
+stateDiagram-v2
+  [*] --> Recibido: POST /reportes
+  Recibido --> Pendiente: desviación robusta > 3,5
+  Recibido --> ConAdvertencia: confianza 0,30–0,60
+  Recibido --> Vigente: confianza ≥ 0,60
+  Pendiente --> Vigente: corroborado por ≥ 2 cuentas independientes
+  Pendiente --> Oculto: moderación lo rechaza
+  ConAdvertencia --> Vigente: confirmaciones elevan la confianza
+  Vigente --> ConAdvertencia: supera la vida media o recibe refutaciones
+  ConAdvertencia --> NoVigente: supera la vida máxima o confianza < 0,30
+  Vigente --> Oculto: moderación
+  ConAdvertencia --> Oculto: moderación
+  Oculto --> Vigente: moderación restaura
+  NoVigente --> [*]: solo historial

@@ -1,0 +1,35 @@
+flowchart TB
+  web["<b>PWA</b><br/>[Contenedor]"]:::externo
+  proxy["<b>Proxy inverso</b><br/>[Contenedor]<br/>Caché HTTP 30 s"]:::externo
+  db[("<b>PostgreSQL + PostGIS</b><br/>[Contenedor]")]:::externo
+
+  subgraph api["API de la plataforma [Contenedor] — módulos de comparación y catálogo"]
+    direction TB
+    ctrlCmp["<b>ComparacionController</b><br/>[Adaptador REST]<br/>GET /comparaciones, GET /comparaciones/cercanos<br/>Ubicación efímera en la consulta"]:::componente
+    ctrlCat["<b>CatalogoController</b><br/>[Adaptador REST]<br/>GET /productos?q="]:::componente
+    consulta["<b>ConsultarComparacion</b><br/>[Caso de uso de lectura]"]:::componente
+    cercanos["<b>BuscarCercanos</b><br/>[Caso de uso de lectura]"]:::componente
+    orden["<b>Ordenamiento declarado</b><br/>[Paquete de dominio]<br/>precio por unidad · distancia ·<br/>precio + desplazamiento"]:::dominio
+    lectura["<b>LecturaPrecioVigente</b><br/>[Puerto + adaptador SQL]<br/>Consulta indexada a la proyección<br/>+ ST_DWithin de PostGIS"]:::componente
+    busqueda["<b>BuscadorCatalogo</b><br/>[Puerto + adaptador SQL]<br/>pg_trgm + unaccent + sinónimos"]:::componente
+    cache["<b>Caché en memoria</b><br/>[Componente LRU, TTL 30 s]"]:::componente
+  end
+
+  web --> proxy
+  proxy --> ctrlCmp
+  proxy --> ctrlCat
+  ctrlCmp --> consulta
+  ctrlCmp --> cercanos
+  ctrlCat --> busqueda
+  consulta --> cache
+  consulta --> lectura
+  consulta --> orden
+  cercanos --> lectura
+  cercanos --> orden
+  lectura -- "SQL" --> db
+  busqueda -- "SQL" --> db
+
+  classDef componente fill:#85BBF0,stroke:#5D82A8,color:#000000
+  classDef dominio fill:#FFE699,stroke:#BF8F00,color:#000000
+  classDef externo fill:#999999,stroke:#6B6B6B,color:#ffffff
+  style api fill:#ffffff,stroke:#2E6295,stroke-dasharray: 5 5

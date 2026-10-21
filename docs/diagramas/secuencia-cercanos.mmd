@@ -1,0 +1,33 @@
+sequenceDiagram
+  autonumber
+  actor Cn as Consumidor
+  participant W as PWA
+  participant X as Proxy (caché HTTP)
+  participant C as ComparacionController
+  participant B as BuscarCercanos
+  participant L as LecturaPrecioVigente
+  participant DB as PostgreSQL + PostGIS
+  participant T as Proveedor de teselas
+
+  Cn->>W: «Cercanos con mejor precio: aceite 1 L», radio 2 km
+  W->>W: Obtiene ubicación del navegador (permiso por uso)
+  W->>W: Redondea a 3 decimales (~110 m)
+  W->>X: GET /comparaciones/cercanos?producto=…&lat=4.534&lon=-75.681&radio=2000&orden=precio_unidad
+  X->>C: (fallo de caché)
+  C->>B: ejecutar(consulta)
+  Note over C,B: Las coordenadas viven solo en memoria durante la petición.<br/>La bitácora registra la ruta sin parámetros de ubicación
+  B->>L: vigentes(producto, punto, radio)
+  L->>DB: SELECT … FROM precio_vigente WHERE ST_DWithin(ubicacion, punto, 2000) AND estado <> 'no_vigente'
+  DB-->>L: 14 filas con distancia (índice GiST)
+  L-->>B: candidatos
+  B->>B: Ordena SOLO por el criterio declarado (precio por unidad)
+  B-->>C: resultados + criterio aplicado
+  C-->>X: 200 OK (Cache-Control: max-age=30)
+  X-->>W: 200 OK
+  W->>T: Teselas del mapa
+  alt Proveedor disponible
+    T-->>W: Teselas
+    W-->>Cn: Lista + mapa con marcadores
+  else Proveedor no responde en 5 s
+    W-->>Cn: Lista accesible + aviso «Mapa no disponible»
+  end
