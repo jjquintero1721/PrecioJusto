@@ -1,0 +1,51 @@
+flowchart TB
+  pwa["<b>PWA</b><br/>[Contenedor]<br/>+ vista «Mi comercio»"]:::externo
+  db[("<b>PostgreSQL + PostGIS</b><br/>+ perfil_comercio, precio_oficial, promocion")]:::externo
+
+  subgraph api["API de la plataforma [Contenedor] — arquitectura v2"]
+    direction TB
+    subgraph nucleo["Núcleo (sin dependencias hacia el módulo comercial)"]
+      direction TB
+      proyector["<b>ProyectorPrecioVigente</b><br/>[precios]"]:::componente
+      puertoEv["<b>FuenteEvidencias</b><br/>[Puerto de extensión, precios]<br/>evidencias adicionales por par"]:::puerto
+      comparacion["<b>ComparacionServicio</b><br/>[comparacion]"]:::componente
+      puertoPromo["<b>ProveedorPromociones</b><br/>[Puerto de extensión, comparación]<br/>promociones vigentes por producto"]:::puerto
+      dominio["<b>Dominio</b><br/>confianza (+ evidencia «oficial»),<br/>orden (sin cambios), promociones (nuevo)"]:::dominio
+    end
+    subgraph comercial["Módulo comercial (nuevo)"]
+      direction TB
+      ctrl["<b>ComercialControlador</b><br/>perfil, precios oficiales,<br/>«sigue igual», CSV, promociones"]:::nuevo
+      perfil["<b>ReclamarPerfil</b><br/>[Caso de uso]"]:::nuevo
+      oficial["<b>PublicarPrecioOficial</b><br/>[Caso de uso]"]:::nuevo
+      promo["<b>GestionarPromociones</b><br/>[Caso de uso]"]:::nuevo
+      adEv["<b>EvidenciasOficiales</b><br/>[Adaptador de FuenteEvidencias]"]:::nuevo
+      adPromo["<b>PromocionesVigentes</b><br/>[Adaptador de ProveedorPromociones]"]:::nuevo
+    end
+  end
+
+  pwa --> ctrl
+  ctrl --> perfil
+  ctrl --> oficial
+  ctrl --> promo
+  oficial -- "recalcula el par<br/>(misma transacción)" --> proyector
+  proyector --> puertoEv
+  adEv -. "implementa" .-> puertoEv
+  comparacion --> puertoPromo
+  adPromo -. "implementa" .-> puertoPromo
+  proyector --> dominio
+  promo --> dominio
+  comparacion --> dominio
+  oficial --> db
+  promo --> db
+  perfil --> db
+  adEv --> db
+  adPromo --> db
+
+  classDef componente fill:#85BBF0,stroke:#5D82A8,color:#000000
+  classDef puerto fill:#ffffff,stroke:#2E6295,stroke-width:2px,stroke-dasharray: 4 3,color:#000000
+  classDef nuevo fill:#C5E0B4,stroke:#548235,color:#000000
+  classDef dominio fill:#FFE699,stroke:#BF8F00,color:#000000
+  classDef externo fill:#999999,stroke:#6B6B6B,color:#ffffff
+  style api fill:#ffffff,stroke:#2E6295
+  style nucleo fill:#F4F8FC,stroke:#2E6295,stroke-dasharray: 5 5
+  style comercial fill:#F2F8EE,stroke:#548235,stroke-dasharray: 5 5

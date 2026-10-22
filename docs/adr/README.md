@@ -29,3 +29,7 @@ Estados posibles: `Propuesto`, `Aceptado`, `Rechazado`, `Obsoleto`, `Reemplazado
 | [0021](ADR-0021-estadisticas-en-linea.md) | Estadísticas de anomalías calculadas en línea | Aceptado |
 | [0022](ADR-0022-cache-api-navegador.md) | Caché en la API y en el navegador, no en el proxy | Aceptado |
 | [0023](ADR-0023-modelo-confianza-v2.md) | Modelo de confianza v2 tras la evaluación de EC-03 | Aceptado |
+| [0024](ADR-0024-modulo-comercial-puertos.md) | Módulo comercial dentro del monolito con puertos de extensión | Propuesto |
+| [0025](ADR-0025-neutralidad-promociones.md) | Neutralidad de la comparación frente a las promociones | Propuesto |
+| [0026](ADR-0026-alertas-bajada-precio.md) | Alertas de bajada de precio — aplazadas | Rechazado para este periodo |
+| [0027](ADR-0027-reclamo-perfil-comercio.md) | Verificación del reclamo de perfil de comercio | Propuesto |

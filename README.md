@@ -2,43 +2,84 @@
 
 Plataforma colaborativa de comparación de precios de productos de consumo masivo entre tiendas de barrio, minimercados y supermercados de Armenia y el Quindío.
 
-Proyecto del **Seminario Nuclear 4** — Ingeniería de Software, Corporación Universitaria Empresarial Alexander von Humboldt, periodo II-2026.
-Asignaturas: *Arquitectura de Software II* y *Modelos de Calidad*.
+Proyecto del **Seminario Nuclear 4** — Ingeniería de Software, Corporación Universitaria Empresarial Alexander von Humboldt, periodo II-2026. Asignaturas: *Arquitectura de Software II* y *Modelos de Calidad*. Equipo: Juan Jose Quintero Velasquez y Nicolas Santiago Carmona.
 
 > La plataforma es **informativa**: permite registrar, consultar y comparar precios, y que los comercios publiquen precios y promociones. No vende, no cobra, no toma pedidos ni hace domicilios.
 
-## Estado
+## Ejecutar el sistema (un comando)
 
-En construcción. Ver la sección *Estructura* y los entregables en `entregables/`.
+Requisitos: Docker con Docker Compose v2.
+
+```bash
+docker compose up --build
+```
+
+Abre http://localhost:8080. El primer arranque construye las imágenes, aplica las migraciones y carga los datos de demostración (unos 60 s).
+
+- **Cuentas de demostración** (contraseña en `SEMILLA_CONTRASENA_DEMO` de `.env.example`): `reportante@preciojusto.test`, `moderador@preciojusto.test`, `comercio@preciojusto.test`.
+- **API y contrato:** http://localhost:8080/api/v1/openapi.json (OpenAPI 3.1).
+- **Datos:** los reportes de demostración son **sintéticos** (rotulados «dato de demostración»); la referencia mayorista es real (SIPSA, DANE).
+- Para reiniciar los datos: `docker compose down -v` y volver a levantar.
+
+Para un servidor, copia `.env.example` como `.env` y define secretos propios (los valores por defecto de `compose.yaml` son solo para desarrollo).
+
+## Desarrollo
+
+Requisitos: Node.js ≥ 24 y pnpm ≥ 10 (`npm install -g pnpm`).
+
+```bash
+pnpm install
+pnpm build          # dominio, contratos, API y PWA
+pnpm typecheck      # tsc --strict en los cuatro paquetes
+pnpm lint           # ESLint con reglas de tipos y de seguridad
+pnpm arquitectura   # reglas de dependencia del monolito (dependency-cruiser)
+pnpm test           # pruebas unitarias e integración con cobertura (requiere Docker: Testcontainers + PostGIS)
+```
+
+Pruebas de sistema (con el sistema levantado por `docker compose up`):
+
+```bash
+pnpm exec playwright test -c tests/sistema/playwright.config.ts
+```
+
+Prueba de carga EC-04 con k6 (en contenedor):
+
+```bash
+docker run --rm -i -v "$PWD/tests/carga:/carga" grafana/k6 run /carga/ec04-comparacion.js
+```
+
+Evaluación del detector de anomalías (EC-03, conjunto sintético):
+
+```bash
+pnpm exec tsx tests/ec03/evaluar.ts
+```
 
 ## Estructura del repositorio
 
 | Ruta | Contenido |
 |---|---|
-| `entregables/` | Documentos formales (.docx, .pdf, .pptx) por corte y asignatura |
-| `docs/adr/` | Registro de decisiones arquitectónicas (un ADR por archivo) |
-| `docs/diagramas/` | Diagramas como código (Mermaid) y su render en `render/` |
+| `src/domain` | Reglas de negocio puras desarrolladas con TDD |
+| `src/contracts` | Esquemas Zod compartidos (fuente del contrato OpenAPI) |
+| `src/api` | API NestJS (monolito modular), migraciones Drizzle, *worker* y semillas |
+| `src/web` | PWA React (mobile-first, sin conexión, mapa Leaflet) |
+| `tests/` | Pruebas de sistema (Playwright), carga (k6) y evaluación de EC-03 |
+| `infra/` | Dockerfile multietapa y Caddyfile |
+| `entregables/` | Documentos formales (.docx, .pdf) por corte y asignatura |
+| `docs/adr/` | Registro de decisiones arquitectónicas |
+| `docs/diagramas/` | Diagramas como código (Mermaid) y su render |
 | `docs/fuentes/` | Fuentes Markdown de los documentos formales |
 | `docs/api/` | Contrato OpenAPI |
-| `docs/evidencias/` | Evidencias de pruebas, cobertura, análisis estático y carga |
-| `src/` | Código (monorepo pnpm, TypeScript) |
-| `tests/` | Pruebas de integración, sistema, carga y usabilidad |
-| `infra/` | Despliegue reproducible (Docker Compose) e integración continua |
+| `docs/evidencias/` | Evidencias de TDD, cobertura, análisis estático, carga y pruebas |
 | `tools/` | Generadores de documentos y diagramas |
-
-## Requisitos de desarrollo
-
-- Node.js ≥ 24 y pnpm ≥ 10
-- Docker y Docker Compose (para el sistema completo)
-- Para regenerar documentos: un navegador Chromium (Edge o Chrome) para renderizar Mermaid y LibreOffice para exportar a PDF
 
 ## Regenerar la documentación
 
+Requisitos adicionales: un navegador Chromium (Edge o Chrome) para Mermaid (`npm install -g @mermaid-js/mermaid-cli`) y LibreOffice para exportar a PDF.
+
 ```bash
-pnpm install
-pnpm docs:diagramas   # renderiza docs/diagramas/*.mmd a PNG
-pnpm docs:build       # genera los .docx en entregables/
-pnpm docs:pdf         # exporta los .docx a PDF con LibreOffice
+pnpm docs:diagramas   # docs/diagramas/*.mmd → PNG
+pnpm docs:build       # docs/fuentes/**/*.md → entregables/**/*.docx
+pnpm docs:pdf         # .docx → .pdf con el índice actualizado
 ```
 
 ## Licencia

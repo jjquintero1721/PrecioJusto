@@ -1,0 +1,40 @@
+erDiagram
+  ESTABLECIMIENTO ||--o| PERFIL_COMERCIO : "reclamado por"
+  USUARIO ||--o{ PERFIL_COMERCIO : "administra (rol comercio)"
+  PERFIL_COMERCIO ||--o{ PRECIO_OFICIAL : publica
+  PRESENTACION ||--o{ PRECIO_OFICIAL : "precio de"
+  PERFIL_COMERCIO ||--o{ PROMOCION : publica
+  PRESENTACION ||--o{ PROMOCION : "aplica a"
+  PRECIO_OFICIAL ||--o| PRECIO_VIGENTE : "evidencia oficial en"
+
+  PERFIL_COMERCIO {
+    uuid id PK
+    uuid establecimiento_id FK "único"
+    uuid usuario_id FK
+    text estado "solicitado|verificado|rechazado"
+    text evidencia_reclamo
+    timestamptz verificado_en
+  }
+  PRECIO_OFICIAL {
+    uuid id PK
+    uuid perfil_id FK
+    uuid presentacion_id FK
+    int valor_cop
+    timestamptz publicado_en
+    timestamptz confirmado_en "«sigue igual»"
+    text estado "vigente|reemplazado"
+  }
+  PROMOCION {
+    uuid id PK
+    uuid perfil_id FK
+    uuid presentacion_id FK
+    text tipo "descuento_porcentual|precio_especial|pague_lleve"
+    numeric porcentaje
+    int precio_especial_cop
+    int pague
+    int lleve
+    timestamptz inicio
+    timestamptz fin
+    text condiciones
+    text estado "activa|retirada"
+  }
