@@ -1,8 +1,25 @@
 import { ErrorDominio } from './errores';
 
-export type Unidad = 'g' | 'kg' | 'lb_co' | 'lb' | 'ml' | 'cc' | 'L' | 'und' | 'docena';
 export type Dimension = 'masa' | 'volumen' | 'conteo';
 export type UnidadBase = 'kg' | 'L' | 'und';
+
+/** Factor de conversión de cada unidad a la unidad base de su dimensión (ADR-0011). */
+const UNIDADES = {
+  g: { dimension: 'masa', factor: 0.001 },
+  kg: { dimension: 'masa', factor: 1 },
+  lb_co: { dimension: 'masa', factor: 0.5 }, // libra de mercado colombiana: 500 g
+  lb: { dimension: 'masa', factor: 0.45359237 }, // libra internacional
+  ml: { dimension: 'volumen', factor: 0.001 },
+  cc: { dimension: 'volumen', factor: 0.001 },
+  L: { dimension: 'volumen', factor: 1 },
+  und: { dimension: 'conteo', factor: 1 },
+  docena: { dimension: 'conteo', factor: 12 },
+} as const satisfies Record<string, { dimension: Dimension; factor: number }>;
+
+const BASE_POR_DIMENSION: Record<Dimension, UnidadBase> = { masa: 'kg', volumen: 'L', conteo: 'und' };
+
+export type Unidad = keyof typeof UNIDADES;
+export const UNIDADES_VALIDAS = Object.keys(UNIDADES) as Unidad[];
 
 export interface Presentacion {
   cantidad: number;
@@ -16,29 +33,14 @@ export interface PrecioUnitario {
 }
 
 export function dimensionDe(unidad: Unidad): Dimension {
-  if (unidad === 'g' || unidad === 'kg' || unidad === 'lb_co' || unidad === 'lb') return 'masa';
-  if (unidad === 'ml' || unidad === 'cc' || unidad === 'L') return 'volumen';
-  return 'conteo';
+  return UNIDADES[unidad].dimension;
 }
 
 export function cantidadEnUnidadBase(cantidad: number, unidad: Unidad): number {
-  switch (unidad) {
-    case 'g':
-    case 'ml':
-    case 'cc':
-      return cantidad / 1000;
-    case 'lb_co':
-      return cantidad * 0.5;
-    case 'lb':
-      return cantidad * 0.45359237;
-    case 'docena':
-      return cantidad * 12;
-    default:
-      return cantidad;
-  }
+  return cantidad * UNIDADES[unidad].factor;
 }
 
-export function precioPorUnidad(valorCop: number, presentacion: Presentacion): PrecioUnitario {
+function validar(valorCop: number, presentacion: Presentacion): void {
   if (!Number.isInteger(valorCop) || valorCop <= 0) {
     throw new ErrorDominio('VALOR_INVALIDO', 'El valor debe ser un entero positivo de pesos');
   }
@@ -46,12 +48,19 @@ export function precioPorUnidad(valorCop: number, presentacion: Presentacion): P
   if (!Number.isFinite(presentacion.cantidad) || presentacion.cantidad <= 0 || !Number.isInteger(empaque) || empaque <= 0) {
     throw new ErrorDominio('CANTIDAD_INVALIDA', 'La cantidad y las unidades por empaque deben ser positivas');
   }
-  const total = cantidadEnUnidadBase(presentacion.cantidad, presentacion.unidad) * empaque;
-  const dimension = dimensionDe(presentacion.unidad);
-  const unidadBase: UnidadBase = dimension === 'masa' ? 'kg' : dimension === 'volumen' ? 'L' : 'und';
-  return { valor: Math.round((valorCop / total) * 100) / 100, unidadBase };
 }
 
+/** Precio por kg, L o unidad, redondeado a centavos (RN-01). */
+export function precioPorUnidad(valorCop: number, presentacion: Presentacion): PrecioUnitario {
+  validar(valorCop, presentacion);
+  const total = cantidadEnUnidadBase(presentacion.cantidad, presentacion.unidad) * (presentacion.unidadesPorEmpaque ?? 1);
+  return {
+    valor: Math.round((valorCop / total) * 100) / 100,
+    unidadBase: BASE_POR_DIMENSION[dimensionDe(presentacion.unidad)],
+  };
+}
+
+/** Comparador por precio por unidad; solo admite presentaciones de la misma dimensión. */
 export function compararPorUnidad(
   a: { valorCop: number; presentacion: Presentacion },
   b: { valorCop: number; presentacion: Presentacion },
