@@ -2,7 +2,6 @@
 **/dist
 **/coverage
 .git
-.claude
 docs
 entregables
 tools/.lo-perfil
