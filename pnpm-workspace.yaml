@@ -1,3 +1,11 @@
 packages:
   - "src/*"
   - "tools"
+
+# Scripts de instalación permitidos (pnpm bloquea los demás por seguridad)
+allowBuilds:
+  "@swc/core": true
+  esbuild: true
+  cpu-features: false
+  protobufjs: false
+  ssh2: false
