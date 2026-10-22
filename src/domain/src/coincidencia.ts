@@ -10,7 +10,7 @@ export const UMBRAL_DUPLICADO_PRODUCTO = 0.85;
 export function normalizarNombre(texto: string): string {
   return texto
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/\p{Diacritic}/gu, '')
     .toLowerCase()
     .replace(/(\d)([a-z])/g, '$1 $2')
     .replace(/[^a-z0-9\s]/g, ' ')
