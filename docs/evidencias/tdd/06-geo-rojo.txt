@@ -1,0 +1,27 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.5 C:/Users/juanj/OneDrive/Desktop/Proyecto Nuclear 4/src/domain
+
+ ❯ src/geo.spec.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/geo.spec.ts [ src/geo.spec.ts ]
+Error: Cannot find module './geo' imported from C:/Users/juanj/OneDrive/Desktop/Proyecto Nuclear 4/src/domain/src/geo.spec.ts
+ ❯ src/geo.spec.ts:2:1
+      1| import { describe, expect, it } from 'vitest';
+      2| import { distanciaMetros, duplicadosCercanos, redondearCoordenada, ver…
+       | ^
+      3|
+      4| const plazaBolivar = { lat: 4.53389, lon: -75.68111 }; // Armenia, Qui…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  19:35:13
+   Duration  176ms (worker 97%, environment 3%)
+
