@@ -1,6 +1,6 @@
 # ADR-0002: Proyección de lectura `precio_vigente` y caché corta
 
-- **Estado:** Aceptado
+- **Estado:** Aceptado; precisado por ADR-0022 (dónde vive la caché)
 - **Fecha:** 2026-10-21
 - **Escenarios relacionados:** EC-04, EC-07, EC-02
 - **ADR relacionados:** ADR-0001, ADR-0003, ADR-0004, ADR-0020

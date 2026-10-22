@@ -1,6 +1,6 @@
 # ADR-0004: Cálculo de confianza síncrono y tareas diferidas en PostgreSQL
 
-- **Estado:** Aceptado
+- **Estado:** Aceptado; modificado parcialmente por ADR-0021 (estadísticas en línea)
 - **Fecha:** 2026-10-21
 - **Escenarios relacionados:** EC-03, EC-02, EC-01, EC-04
 - **ADR relacionados:** ADR-0002, ADR-0009, ADR-0014

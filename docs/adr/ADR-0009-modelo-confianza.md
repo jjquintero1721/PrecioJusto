@@ -1,6 +1,6 @@
 # ADR-0009: Modelo de confianza de precios
 
-- **Estado:** Aceptado
+- **Estado:** Reemplazado por ADR-0023 (2026-10-21)
 - **Fecha:** 2026-10-21
 - **Escenarios relacionados:** EC-03, EC-02, EC-06, EC-09
 - **Preguntas de diseño:** 2 y 3 (la 1 se completa en ADR-0012)
