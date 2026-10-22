@@ -1,0 +1,27 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.5 C:/Users/juanj/OneDrive/Desktop/Proyecto Nuclear 4/src/domain
+
+ ❯ src/confianza.spec.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/confianza.spec.ts [ src/confianza.spec.ts ]
+Error: Cannot find module './confianza' imported from C:/Users/juanj/OneDrive/Desktop/Proyecto Nuclear 4/src/domain/src/confianza.spec.ts
+ ❯ src/confianza.spec.ts:2:1
+      1| import { describe, expect, it } from 'vitest';
+      2| import { coinciden, evaluarPrecio, pesoReputacion, type Evidencia } fr…
+       | ^
+      3|
+      4| const ahora = new Date('2026-10-21T12:00:00-05:00');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  19:31:38
+   Duration  202ms (worker 97%, environment 3%)
+
