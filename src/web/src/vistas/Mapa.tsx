@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
-import { CircleMarker, MapContainer, Popup, TileLayer } from 'react-leaflet';
+import L from 'leaflet';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet';
+import { Aviso } from '../componentes';
 
 /** Proveedor de teselas configurable (ADR-0007); por defecto, teselas públicas de OpenStreetMap. */
 const URL_TESELAS = import.meta.env.VITE_TILE_URL ?? 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -12,6 +14,25 @@ export interface Marcador {
   lon: number;
   titulo: string;
   detalle: string;
+  /** Texto corto que se pinta en la etiqueta del marcador (p. ej. «$ 4.200»). */
+  precio: string;
+  mejor: boolean;
+}
+
+/** Ajusta la vista para que todos los marcadores queden a la vista. */
+function Encuadre({ marcadores }: { marcadores: Marcador[] }) {
+  const mapa = useMap();
+  useEffect(() => {
+    if (marcadores.length === 0) return;
+    mapa.fitBounds(L.latLngBounds(marcadores.map((m) => [m.lat, m.lon])), { padding: [48, 48], maxZoom: 16 });
+  }, [mapa, marcadores]);
+  return null;
+}
+
+function icono(m: Marcador) {
+  const span = document.createElement('span');
+  span.textContent = m.precio;
+  return L.divIcon({ className: `marcador-precio${m.mejor ? ' mejor' : ''}`, html: span, iconSize: [0, 0] });
 }
 
 /**
@@ -21,6 +42,7 @@ export interface Marcador {
 export function Mapa({ centro, marcadores }: { centro: { lat: number; lon: number }; marcadores: Marcador[] }) {
   const [estado, setEstado] = useState<'cargando' | 'listo' | 'falla'>('cargando');
   const cargo = useRef(false);
+  const iconos = useMemo(() => new Map(marcadores.map((m) => [m.id, icono(m)])), [marcadores]);
 
   useEffect(() => {
     const t = setTimeout(() => !cargo.current && setEstado('falla'), ESPERA_MS);
@@ -28,12 +50,8 @@ export function Mapa({ centro, marcadores }: { centro: { lat: number; lon: numbe
   }, []);
 
   return (
-    <section aria-label="Mapa de establecimientos">
-      {estado === 'falla' && (
-        <p className="aviso advertencia" role="status">
-          El mapa no está disponible en este momento. La lista de resultados sigue funcionando.
-        </p>
-      )}
+    <section className="contenedor-mapa" aria-label="Mapa de establecimientos">
+      {estado === 'falla' && <Aviso tipo="advertencia">El mapa no está disponible en este momento. La lista de resultados sigue funcionando.</Aviso>}
       <MapContainer center={[centro.lat, centro.lon]} zoom={14} className="mapa" scrollWheelZoom={false}>
         <TileLayer
           url={URL_TESELAS}
@@ -46,14 +64,15 @@ export function Mapa({ centro, marcadores }: { centro: { lat: number; lon: numbe
             tileerror: () => !cargo.current && setEstado('falla'),
           }}
         />
+        <Encuadre marcadores={marcadores} />
         {marcadores.map((m) => (
-          <CircleMarker key={m.id} center={[m.lat, m.lon]} radius={9} pathOptions={{ color: '#1F3864', fillOpacity: 0.85 }}>
+          <Marker key={m.id} position={[m.lat, m.lon]} icon={iconos.get(m.id)} title={m.titulo} zIndexOffset={m.mejor ? 1000 : 0}>
             <Popup>
               <strong>{m.titulo}</strong>
               <br />
               {m.detalle}
             </Popup>
-          </CircleMarker>
+          </Marker>
         ))}
       </MapContainer>
     </section>

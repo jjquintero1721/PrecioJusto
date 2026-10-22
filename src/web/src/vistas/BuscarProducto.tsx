@@ -1,11 +1,13 @@
 import type { Producto } from '@pj/contracts';
+import { Search } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
 import { api } from '../api';
+import { Esqueleto } from '../componentes';
 
 /** Búsqueda de productos tolerante a errores de escritura (RF-01). */
-export function BuscarProducto({ alElegir }: { alElegir: (p: Producto) => void }) {
+export function BuscarProducto({ alElegir, inicial = '' }: { alElegir: (p: Producto) => void; inicial?: string }) {
   const id = useId();
-  const [texto, setTexto] = useState('');
+  const [texto, setTexto] = useState(inicial);
   const [resultados, setResultados] = useState<Producto[]>([]);
   const [estado, setEstado] = useState<'inactivo' | 'buscando' | 'error'>('inactivo');
 
@@ -28,30 +30,45 @@ export function BuscarProducto({ alElegir }: { alElegir: (p: Producto) => void }
     return () => clearTimeout(t);
   }, [texto]);
 
+  const ayuda =
+    estado === 'buscando'
+      ? 'Buscando…'
+      : estado === 'error'
+        ? 'No se pudo buscar. Revisa tu conexión e inténtalo de nuevo.'
+        : texto.trim().length >= 2
+          ? resultados.length === 0
+            ? 'Ningún producto coincide. Prueba con otra palabra, por ejemplo la marca.'
+            : `${resultados.length} producto(s) encontrados`
+          : 'Escribe al menos 2 letras. No importa si hay errores de ortografía.';
+
   return (
-    <div>
+    <div className="buscador campo">
       <label htmlFor={id}>¿Qué producto buscas?</label>
-      <input
-        id={id}
-        type="search"
-        autoComplete="off"
-        placeholder="Ej.: arroz, aceite, tomate"
-        value={texto}
-        onChange={(e) => setTexto(e.target.value)}
-        aria-describedby={`${id}-ayuda`}
-      />
-      <p id={`${id}-ayuda`} className="ayuda" aria-live="polite">
-        {estado === 'buscando' ? 'Buscando…' : estado === 'error' ? 'No se pudo buscar. Revisa tu conexión.' : texto.length >= 2 ? `${resultados.length} resultado(s)` : 'Escribe al menos 2 letras.'}
-      </p>
-      <div role="list">
-        {resultados.map((p) => (
-          <div role="listitem" key={p.id}>
-            <button className="elegible" onClick={() => alElegir(p)}>
-              {p.nombre} <span className="unidad">· {p.categoria}</span>
-            </button>
-          </div>
-        ))}
+      <div className="entrada-icono">
+        <Search aria-hidden="true" />
+        <input id={id} type="search" autoComplete="off" placeholder="Arroz, aceite, tomate…" value={texto} onChange={(e) => setTexto(e.target.value)} aria-describedby={`${id}-ayuda`} />
       </div>
+      <p id={`${id}-ayuda`} className="ayuda" aria-live="polite">
+        {ayuda}
+      </p>
+      {estado === 'buscando' && resultados.length === 0 ? (
+        <div style={{ display: 'grid', gap: '0.4rem' }}>
+          <Esqueleto alto={56} />
+          <Esqueleto alto={56} />
+          <Esqueleto alto={56} />
+        </div>
+      ) : (
+        <ul className="resultados-busqueda">
+          {resultados.map((p) => (
+            <li key={p.id}>
+              <button type="button" className="elegible" onClick={() => alElegir(p)}>
+                <span>{p.nombre}</span>
+                <span className="categoria">{p.categoria}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

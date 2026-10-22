@@ -1,23 +1,19 @@
-import { useEffect, useState } from 'react';
+import { CirclePlus, Gavel, House, Search, UserRound } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { sincronizar } from './cola';
+import { Logo } from './componentes';
+import { enlace, useRuta, type Vista } from './rutas';
 import { useSesion } from './sesion';
 import { Comparar } from './vistas/Comparar';
 import { Cuenta } from './vistas/Cuenta';
+import { Inicio } from './vistas/Inicio';
 import { Moderacion } from './vistas/Moderacion';
 import { Registrar } from './vistas/Registrar';
 
-type Vista = 'comparar' | 'registrar' | 'cuenta' | 'moderacion';
-
 export function App() {
   const s = useSesion();
-  const [vista, setVista] = useState<Vista>(() => (location.hash.slice(1) as Vista) || 'comparar');
+  const ruta = useRuta();
   const [anuncio, setAnuncio] = useState('');
-
-  useEffect(() => {
-    const alCambiar = () => setVista((location.hash.slice(1) as Vista) || 'comparar');
-    addEventListener('hashchange', alCambiar);
-    return () => removeEventListener('hashchange', alCambiar);
-  }, []);
 
   // Al recuperar la conexión se envían los registros encolados (EC-10).
   useEffect(() => {
@@ -32,42 +28,79 @@ export function App() {
     return () => removeEventListener('online', alConectar);
   }, [s]);
 
-  const pestanas: Array<[Vista, string]> = [
-    ['comparar', 'Comparar'],
-    ['registrar', 'Registrar'],
-    ['cuenta', s ? 'Mi cuenta' : 'Cuenta'],
-    ...(s?.usuario.rol === 'moderador' ? ([['moderacion', 'Moderación']] as Array<[Vista, string]>) : []),
+  const secciones: Array<[Vista, string, ReactNode]> = [
+    ['comparar', 'Comparar', <Search key="i" aria-hidden="true" />],
+    ['registrar', 'Registrar', <CirclePlus key="i" aria-hidden="true" />],
+    ['cuenta', s ? 'Mi cuenta' : 'Cuenta', <UserRound key="i" aria-hidden="true" />],
+    ...(s?.usuario.rol === 'moderador' ? ([['moderacion', 'Moderación', <Gavel key="i" aria-hidden="true" />]] as Array<[Vista, string, ReactNode]>) : []),
   ];
+  const actual = (v: Vista) => (ruta.vista === v ? 'page' : undefined);
 
   return (
     <>
-      <a className="saltar" href="#contenido">
+      <a className="saltar" href="#contenido" onClick={(e) => (e.preventDefault(), document.getElementById('contenido')?.focus())}>
         Saltar al contenido
       </a>
       <header className="barra">
-        <h1>PrecioJusto</h1>
-        <p>Precios de tiendas y supermercados de Armenia, reportados por la comunidad</p>
+        <div className="contenedor">
+          <Logo />
+          <nav className="nav-escritorio" aria-label="Secciones">
+            {secciones.map(([v, texto, icono]) => (
+              <a key={v} href={enlace(v)} aria-current={actual(v)}>
+                {icono}
+                {texto}
+              </a>
+            ))}
+          </nav>
+        </div>
       </header>
-      <nav className="pestanas" aria-label="Secciones">
-        {pestanas.map(([id, texto]) => (
-          <button key={id} aria-current={vista === id ? 'page' : undefined} onClick={() => (location.hash = id)}>
+
+      <main id="contenido" tabIndex={-1} className={ruta.vista === 'inicio' ? 'landing' : 'app-principal contenedor'}>
+        <div role="status" aria-live="polite" className={anuncio ? 'aviso exito anuncio-global' : 'oculto-visual'}>
+          {anuncio}
+        </div>
+        {ruta.vista === 'inicio' && <Inicio />}
+        {ruta.vista === 'comparar' && <Comparar key={ruta.visita} consultaInicial={ruta.parametros.get('q') ?? ''} />}
+        {ruta.vista === 'registrar' && <Registrar key={ruta.visita} />}
+        {ruta.vista === 'cuenta' && <Cuenta />}
+        {ruta.vista === 'moderacion' && s?.usuario.rol === 'moderador' && <Moderacion />}
+      </main>
+
+      <footer className="pie">
+        <div className="contenedor">
+          <div>
+            <Logo />
+            <p style={{ marginTop: '0.75rem' }}>
+              Plataforma informativa de precios de Armenia y el Quindío. No vende, no cobra comisiones y no intermedia compras.
+            </p>
+            <p>Los precios de demostración son datos sintéticos.</p>
+          </div>
+          <div>
+            <h2>Fuentes</h2>
+            <p>
+              Mapa: © <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a>.
+            </p>
+            <p>Precios mayoristas de referencia: DANE, SIPSA.</p>
+          </div>
+          <div>
+            <h2>Proyecto académico</h2>
+            <p>Seminario Nuclear 4, Ingeniería de Software. Corporación Universitaria Empresarial Alexander von Humboldt, 2026.</p>
+          </div>
+        </div>
+      </footer>
+
+      <nav className="nav-movil" aria-label="Secciones (móvil)">
+        <a href="#/" aria-current={actual('inicio')}>
+          <House aria-hidden="true" />
+          Inicio
+        </a>
+        {secciones.map(([v, texto, icono]) => (
+          <a key={v} href={enlace(v)} aria-current={actual(v)}>
+            {icono}
             {texto}
-          </button>
+          </a>
         ))}
       </nav>
-      <main id="contenido" tabIndex={-1}>
-        <p role="status" aria-live="polite" className={anuncio ? 'aviso exito' : 'oculto-visual'}>
-          {anuncio}
-        </p>
-        {vista === 'comparar' && <Comparar />}
-        {vista === 'registrar' && <Registrar />}
-        {vista === 'cuenta' && <Cuenta />}
-        {vista === 'moderacion' && s?.usuario.rol === 'moderador' && <Moderacion />}
-      </main>
-      <footer className="pie">
-        Plataforma informativa: no vende ni cobra. Los datos de demostración son sintéticos. Mapa: ©{' '}
-        <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a>. Precios mayoristas de referencia: DANE, SIPSA.
-      </footer>
     </>
   );
 }

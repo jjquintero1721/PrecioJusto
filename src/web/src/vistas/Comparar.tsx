@@ -1,21 +1,61 @@
 import type { Comparacion, PrecioComparado, Producto } from '@pj/contracts';
-import { useEffect, useRef, useState } from 'react';
+import {
+  BadgeCheck,
+  Clock,
+  Flag,
+  Info,
+  List,
+  LocateFixed,
+  Map as IconoMapa,
+  MapPin,
+  Navigation,
+  Route,
+  Scale,
+  Store,
+  ThumbsDown,
+  ThumbsUp,
+  TriangleAlert,
+  Trophy,
+  Users,
+  Wheat,
+} from 'lucide-react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { api, ErrorApi } from '../api';
+import { Aviso, EncabezadoVista, Esqueleto, EstadoPrecio, EtiquetaPrecio, pesos } from '../componentes';
+import { enlace } from '../rutas';
 import { useSesion } from '../sesion';
 import { BARRIOS, obtenerUbicacion } from '../ubicacion';
 import { BuscarProducto } from './BuscarProducto';
 import { Mapa } from './Mapa';
 
-const pesos = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
-const ETIQUETA_ESTADO: Record<PrecioComparado['estado'], string> = {
-  vigente: 'Vigente',
-  advertencia: 'Con advertencia',
-  pendiente: 'Pendiente',
-  no_vigente: 'No vigente',
-};
 type Criterio = 'precio_unidad' | 'distancia' | 'precio_desplazamiento';
+type Mensaje = { tipo: 'error' | 'exito' | 'advertencia'; texto: string };
 
-export function Comparar() {
+const CRITERIOS: Array<[Criterio, string, ReactNode]> = [
+  ['precio_unidad', 'Precio por kg, L o unidad', <Scale key="i" aria-hidden="true" />],
+  ['distancia', 'Distancia', <Navigation key="i" aria-hidden="true" />],
+  ['precio_desplazamiento', 'Precio + desplazamiento', <Route key="i" aria-hidden="true" />],
+];
+const PRIMERO: Record<Criterio, string> = {
+  precio_unidad: 'Más barato por unidad',
+  distancia: 'Más cercano',
+  precio_desplazamiento: 'Menor costo total',
+};
+const TIPOS: Record<string, string> = { tienda: 'Tienda', minimercado: 'Minimercado', supermercado: 'Supermercado', plaza: 'Plaza de mercado', otro: 'Comercio' };
+const RADIOS = [1000, 2000, 3000, 5000, 10000];
+const MAPA_FIJO = '(min-width: 1280px)';
+
+function iconoDato(texto: string): ReactNode {
+  if (/fuente/.test(texto)) return <Users aria-hidden="true" />;
+  if (/hace|hoy|ayer/.test(texto)) return <Clock aria-hidden="true" />;
+  if (/demostración/.test(texto)) return <Info aria-hidden="true" />;
+  if (/otro precio|revisión|confianza|inusual|distinto/.test(texto)) return <TriangleAlert aria-hidden="true" />;
+  return <BadgeCheck aria-hidden="true" />;
+}
+
+const distancia = (m: number) => (m < 1000 ? `a ${Math.round(m)} m` : `a ${(m / 1000).toFixed(1).replace('.', ',')} km`);
+
+export function Comparar({ consultaInicial = '' }: { consultaInicial?: string }) {
   const s = useSesion();
   const [producto, setProducto] = useState<Producto | null>(null);
   const [criterio, setCriterio] = useState<Criterio>('precio_unidad');
@@ -23,8 +63,9 @@ export function Comparar() {
   const [radio, setRadio] = useState(2000);
   const [punto, setPunto] = useState<{ lat: number; lon: number; origen: string } | null>(null);
   const [datos, setDatos] = useState<Comparacion | null>(null);
-  const [mensaje, setMensaje] = useState<{ tipo: 'error' | 'exito' | 'advertencia'; texto: string } | null>(null);
-  const [verMapa, setVerMapa] = useState(false);
+  const [cargando, setCargando] = useState(false);
+  const [mensaje, setMensaje] = useState<Mensaje | null>(null);
+  const [verMapa, setVerMapa] = useState(() => matchMedia(MAPA_FIJO).matches);
   const [correccion, setCorreccion] = useState<PrecioComparado | null>(null);
   const [recarga, setRecarga] = useState(0);
 
@@ -35,15 +76,21 @@ export function Comparar() {
       q.set('lat', punto.lat.toFixed(3));
       q.set('lon', punto.lon.toFixed(3));
     }
+    let vigente = true;
+    setCargando(true);
     api<Comparacion>(`/comparaciones?${q}`)
-      .then(setDatos)
-      .catch(() => setMensaje({ tipo: 'error', texto: 'No se pudo cargar la comparación. Revisa tu conexión.' }));
+      .then((d) => vigente && setDatos(d))
+      .catch(() => vigente && setMensaje({ tipo: 'error', texto: 'No se pudo cargar la comparación. Revisa tu conexión e inténtalo de nuevo.' }))
+      .finally(() => vigente && setCargando(false));
+    return () => {
+      vigente = false;
+    };
   }, [producto, criterio, tarifaKm, radio, punto, recarga]);
 
   const usarUbicacion = async () => {
     try {
       const p = await obtenerUbicacion();
-      setPunto({ lat: p.lat, lon: p.lon, origen: 'tu ubicación actual (no se guarda)' });
+      setPunto({ lat: p.lat, lon: p.lon, origen: 'tu ubicación actual' });
     } catch (e) {
       setMensaje({ tipo: 'advertencia', texto: `${(e as Error).message}. Puedes elegir un barrio.` });
     }
@@ -52,7 +99,7 @@ export function Comparar() {
   const votar = async (p: PrecioComparado, tipo: 'confirma' | 'refuta') => {
     try {
       await api(`/reportes/${p.reporteId}/votos`, { metodo: 'POST', cuerpo: { tipo } });
-      setMensaje({ tipo: 'exito', texto: tipo === 'confirma' ? 'Gracias por confirmar este precio.' : 'Gracias: tu refutación reduce la confianza de ese precio.' });
+      setMensaje({ tipo: 'exito', texto: tipo === 'confirma' ? 'Gracias por confirmar este precio.' : 'Gracias: tu aviso reduce la confianza de ese precio.' });
       setRecarga((r) => r + 1);
     } catch (e) {
       setMensaje({ tipo: 'error', texto: e instanceof ErrorApi ? e.message : 'No se pudo registrar el voto.' });
@@ -60,129 +107,193 @@ export function Comparar() {
   };
 
   const denunciar = async (p: PrecioComparado) => {
-    await api('/denuncias', { metodo: 'POST', cuerpo: { tipoObjeto: 'reporte', objetoId: p.reporteId, motivo: 'valor_erroneo' } });
-    setMensaje({ tipo: 'exito', texto: 'Gracias: un moderador revisará este precio.' });
+    try {
+      await api('/denuncias', { metodo: 'POST', cuerpo: { tipoObjeto: 'reporte', objetoId: p.reporteId, motivo: 'valor_erroneo' } });
+      setMensaje({ tipo: 'exito', texto: 'Gracias: un moderador revisará este precio.' });
+    } catch (e) {
+      setMensaje({ tipo: 'error', texto: e instanceof ErrorApi ? e.message : 'No se pudo enviar el reporte.' });
+    }
   };
 
+  const aviso = mensaje && <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso>;
+
+  if (!producto) {
+    return (
+      <section aria-labelledby="titulo-comparar" style={{ maxWidth: 760 }}>
+        <EncabezadoVista titulo="Comparar precios" id="titulo-comparar">
+          Busca un producto y te mostramos dónde está más barato por kilo, litro o unidad.
+        </EncabezadoVista>
+        {aviso}
+        <div className="panel">
+          <BuscarProducto alElegir={setProducto} inicial={consultaInicial} />
+        </div>
+      </section>
+    );
+  }
+
+  const presentaciones = producto.presentaciones.map((x) => x.descripcion.replace(`${producto.nombre} `, '')).join(', ');
+
   return (
-    <section aria-labelledby="titulo-comparar">
-      <h2 id="titulo-comparar">Comparar precios</h2>
-      {mensaje && (
-        <p className={`aviso ${mensaje.tipo}`} role={mensaje.tipo === 'error' ? 'alert' : 'status'}>
-          {mensaje.texto}
-        </p>
-      )}
-      {!producto ? (
-        <BuscarProducto alElegir={setProducto} />
-      ) : (
-        <>
-          <div className="fila">
-            <p>
-              <strong>{producto.nombre}</strong> <span className="unidad">({producto.presentaciones.map((x) => x.descripcion.replace(`${producto.nombre} `, '')).join(', ')})</span>
-            </p>
-            <button className="secundario" onClick={() => (setProducto(null), setDatos(null))}>
-              Cambiar producto
-            </button>
+    <section aria-labelledby="titulo-comparar" className="comparar con-producto">
+      <h1 id="titulo-comparar" className="oculto-visual">
+        Comparar precios de {producto.nombre}
+      </h1>
+      <aside className="filtros panel" aria-label="Opciones de comparación">
+        <div className="producto-elegido">
+          <div>
+            <h2>{producto.nombre}</h2>
+            <p>{presentaciones}</p>
           </div>
+          <button type="button" className="boton boton-fantasma" onClick={() => (setProducto(null), setDatos(null))}>
+            Cambiar producto
+          </button>
+        </div>
 
-          <fieldset>
-            <legend>Ordenar por</legend>
-            {(
-              [
-                ['precio_unidad', 'Precio por unidad de medida (kg, L o unidad)'],
-                ['distancia', 'Distancia (requiere ubicación o barrio)'],
-                ['precio_desplazamiento', 'Precio + desplazamiento'],
-              ] as Array<[Criterio, string]>
-            ).map(([valor, texto]) => (
-              <label key={valor} className="opcion" style={{ fontWeight: 400 }}>
-                <input type="radio" name="criterio" value={valor} checked={criterio === valor} onChange={() => setCriterio(valor)} />
-                {texto}
-              </label>
+        <fieldset className="segmentado">
+          <legend>Ordenar por</legend>
+          {CRITERIOS.map(([valor, texto, icono]) => (
+            <label key={valor}>
+              <input type="radio" name="criterio" value={valor} checked={criterio === valor} onChange={() => setCriterio(valor)} />
+              {icono}
+              {texto}
+            </label>
+          ))}
+        </fieldset>
+        {criterio !== 'precio_unidad' && !punto && <p className="ayuda">Para ordenar por distancia, usa tu ubicación o elige un barrio.</p>}
+        {criterio === 'precio_desplazamiento' && (
+          <div className="campo">
+            <label htmlFor="tarifa">Cuánto te cuesta cada km recorrido (ida y vuelta)</label>
+            <input id="tarifa" type="number" inputMode="numeric" min={0} step={100} value={tarifaKm} onChange={(e) => setTarifaKm(Number(e.target.value) || 0)} />
+          </div>
+        )}
+
+        <div className="campo">
+          <span className="etiqueta-campo">Dónde buscar</span>
+          <button type="button" className="boton boton-secundario" onClick={() => void usarUbicacion()}>
+            <LocateFixed aria-hidden="true" />
+            Usar mi ubicación
+          </button>
+        </div>
+        <div className="campo">
+          <label htmlFor="barrio">O elige un barrio</label>
+          <select
+            id="barrio"
+            value={punto?.origen.startsWith('barrio') ? punto.origen : ''}
+            onChange={(e) => {
+              const b = BARRIOS.find((x) => `barrio ${x.nombre}` === e.target.value);
+              setPunto(b ? { lat: b.lat, lon: b.lon, origen: `barrio ${b.nombre}` } : null);
+            }}
+          >
+            <option value="">Toda la ciudad</option>
+            {BARRIOS.map((b) => (
+              <option key={b.nombre} value={`barrio ${b.nombre}`}>
+                {b.nombre}
+              </option>
             ))}
-            {criterio === 'precio_desplazamiento' && (
-              <>
-                <label htmlFor="tarifa">Valor que le das a cada km recorrido (ida y vuelta)</label>
-                <input id="tarifa" type="number" inputMode="numeric" min={0} step={100} value={tarifaKm} onChange={(e) => setTarifaKm(Number(e.target.value) || 0)} />
-              </>
-            )}
-          </fieldset>
-
-          <fieldset>
-            <legend>Dónde buscar</legend>
-            <div className="grupo-botones">
-              <button className="secundario" onClick={() => void usarUbicacion()}>
-                Usar mi ubicación
-              </button>
-            </div>
-            <label htmlFor="barrio">O elige un barrio</label>
-            <select
-              id="barrio"
-              value={punto?.origen.startsWith('barrio') ? punto.origen : ''}
-              onChange={(e) => {
-                const b = BARRIOS.find((x) => `barrio ${x.nombre}` === e.target.value);
-                setPunto(b ? { lat: b.lat, lon: b.lon, origen: `barrio ${b.nombre}` } : null);
-              }}
-            >
-              <option value="">Toda la ciudad</option>
-              {BARRIOS.map((b) => (
-                <option key={b.nombre} value={`barrio ${b.nombre}`}>
-                  {b.nombre}
-                </option>
+          </select>
+        </div>
+        {punto && (
+          <div className="campo">
+            <span className="ubicacion-activa">
+              <MapPin aria-hidden="true" />
+              Cerca de {punto.origen}
+            </span>
+            <span className="etiqueta-campo" id="radio-titulo">
+              Radio de búsqueda
+            </span>
+            <div className="radios" role="group" aria-labelledby="radio-titulo">
+              {RADIOS.map((r) => (
+                <button key={r} type="button" className="chip" aria-pressed={radio === r} onClick={() => setRadio(r)}>
+                  {r / 1000} km
+                </button>
               ))}
-            </select>
-            {punto && (
-              <>
-                <label htmlFor="radio">Radio de búsqueda</label>
-                <select id="radio" value={radio} onChange={(e) => setRadio(Number(e.target.value))}>
-                  {[1000, 2000, 3000, 5000, 10000].map((r) => (
-                    <option key={r} value={r}>
-                      {r / 1000} km
-                    </option>
-                  ))}
-                </select>
-                <p className="ayuda">Buscando cerca de {punto.origen}.</p>
-              </>
-            )}
-          </fieldset>
+            </div>
+            <p className="ayuda">Tu ubicación se usa redondeada y no se guarda.</p>
+          </div>
+        )}
+      </aside>
 
-          {datos && (
-            <>
-              <p className="criterio" aria-live="polite">
-                Ordenado por: {datos.criterio.descripcion}. {datos.items.length} resultado(s). El orden no depende de ningún acuerdo comercial.
+      <div className="zona-principal" style={{ display: 'grid', gap: '1rem', minWidth: 0 }}>
+        {aviso}
+        {!datos ? (
+          <div style={{ display: 'grid', gap: '0.75rem' }} aria-busy="true">
+            <Esqueleto alto={52} />
+            <Esqueleto alto={150} />
+            <Esqueleto alto={150} />
+            <Esqueleto alto={150} />
+          </div>
+        ) : (
+          <>
+            <p className="criterio" aria-live="polite">
+              <Info aria-hidden="true" />
+              <span>
+                Ordenado por: <strong>{datos.criterio.descripcion}</strong>. El orden no depende de ningún acuerdo comercial.
+              </span>
+            </p>
+            {datos.referenciaMayorista && (
+              <p className="referencia">
+                <Wheat aria-hidden="true" />
+                <span>
+                  Referencia mayorista en {datos.referenciaMayorista.mercado} ({datos.referenciaMayorista.fecha}): <strong>{pesos.format(datos.referenciaMayorista.precioKg)} por kg</strong>. Es
+                  un precio de central de abastos, no de tienda. Fuente: {datos.referenciaMayorista.fuente}.
+                </span>
               </p>
-              {datos.referenciaMayorista && (
-                <p className="aviso">
-                  Precio mayorista de referencia en {datos.referenciaMayorista.mercado} ({datos.referenciaMayorista.fecha}): {pesos.format(datos.referenciaMayorista.precioKg)}/kg. Es un precio de
-                  central de abastos, no de tienda. {datos.referenciaMayorista.fuente}.
-                </p>
-              )}
-              <div className="grupo-botones">
-                <button className="secundario" aria-pressed={verMapa} onClick={() => setVerMapa((v) => !v)}>
+            )}
+            <div className="barra-resultados">
+              <h2>
+                {datos.items.length} {datos.items.length === 1 ? 'precio' : 'precios'}
+                {cargando && <span className="oculto-visual"> (actualizando)</span>}
+              </h2>
+              {datos.items.length > 0 && (
+                <button type="button" className="boton boton-secundario" aria-pressed={verMapa} onClick={() => setVerMapa((v) => !v)}>
+                  {verMapa ? <List aria-hidden="true" /> : <IconoMapa aria-hidden="true" />}
                   {verMapa ? 'Ocultar mapa' : 'Ver en el mapa'}
                 </button>
-              </div>
-              {verMapa && (
-                <Mapa
-                  centro={punto ?? BARRIOS[0]!}
-                  marcadores={datos.items.map((i) => ({
-                    id: `${i.establecimiento.id}${i.presentacion.id}`,
-                    lat: i.establecimiento.ubicacion.lat,
-                    lon: i.establecimiento.ubicacion.lon,
-                    titulo: i.establecimiento.nombre,
-                    detalle: `${pesos.format(i.valorCop)} · ${i.presentacion.descripcion}`,
-                  }))}
-                />
               )}
-              <ol className="lista" aria-label="Resultados de la comparación">
-                {datos.items.map((i) => (
-                  <Resultado key={`${i.establecimiento.id}${i.presentacion.id}`} p={i} puedeVotar={s?.usuario.rol === 'reportante'} votar={votar} denunciar={denunciar} corregir={setCorreccion} />
-                ))}
-              </ol>
-              {datos.items.length === 0 && <p className="aviso">No hay precios vigentes para este producto en el área elegida. ¡Puedes registrar el primero!</p>}
-            </>
-          )}
-        </>
-      )}
+            </div>
+            {datos.items.length === 0 ? (
+              <div className="vacio">
+                <h3>Aún no hay precios de {producto.nombre.toLowerCase()} en esta zona</h3>
+                <p>Amplía el radio, elige otro barrio o sé la primera persona en registrarlo.</p>
+                <a className="boton boton-principal" href={enlace('registrar')}>
+                  Registrar un precio
+                </a>
+              </div>
+            ) : (
+              <div className={`zona-resultados${verMapa ? ' con-mapa' : ''}`} style={{ opacity: cargando ? 0.6 : 1, transition: 'opacity .2s' }}>
+                <ol className="lista-precios" aria-label="Resultados de la comparación">
+                  {datos.items.map((i, n) => (
+                    <Resultado
+                      key={`${i.establecimiento.id}${i.presentacion.id}`}
+                      p={i}
+                      puesto={n + 1}
+                      primero={n === 0 ? PRIMERO[datos.criterio.codigo] : null}
+                      puedeVotar={s?.usuario.rol === 'reportante'}
+                      votar={votar}
+                      denunciar={denunciar}
+                      corregir={setCorreccion}
+                    />
+                  ))}
+                </ol>
+                {verMapa && (
+                  <Mapa
+                    centro={punto ?? BARRIOS[0]!}
+                    marcadores={datos.items.map((i, n) => ({
+                      id: `${i.establecimiento.id}${i.presentacion.id}`,
+                      lat: i.establecimiento.ubicacion.lat,
+                      lon: i.establecimiento.ubicacion.lon,
+                      titulo: i.establecimiento.nombre,
+                      detalle: `${pesos.format(i.valorCop)}, ${i.presentacion.descripcion}`,
+                      precio: pesos.format(i.valorCop),
+                      mejor: n === 0,
+                    }))}
+                  />
+                )}
+              </div>
+            )}
+          </>
+        )}
+      </div>
       <SolicitudCorreccion precio={correccion} cerrar={() => setCorreccion(null)} alEnviar={(t) => setMensaje({ tipo: 'exito', texto: t })} />
     </section>
   );
@@ -190,51 +301,86 @@ export function Comparar() {
 
 function Resultado({
   p,
+  puesto,
+  primero,
   puedeVotar,
   votar,
   denunciar,
   corregir,
 }: {
   p: PrecioComparado;
+  puesto: number;
+  primero: string | null;
   puedeVotar: boolean;
   votar: (p: PrecioComparado, t: 'confirma' | 'refuta') => Promise<void>;
   denunciar: (p: PrecioComparado) => Promise<void>;
   corregir: (p: PrecioComparado) => void;
 }) {
+  const e = p.establecimiento;
+  // La explicación de la API llega como frases separadas; se muestran como datos sueltos.
+  const datos = p.explicacion.split(' · ').filter(Boolean);
   return (
-    <li>
-      <div className="fila">
-        <span>
-          <strong>{p.establecimiento.nombre}</strong>
-          {p.distanciaM !== null && <span className="unidad"> · a {(p.distanciaM / 1000).toFixed(1)} km</span>}
-        </span>
-        <span className={`insignia ${p.estado}`}>
-          {p.estado === 'vigente' ? '✓ ' : '⚠ '}
-          {ETIQUETA_ESTADO[p.estado]}
-        </span>
+    <li className={`precio-item${primero ? ' mejor' : ''}`}>
+      <span className="puesto" aria-hidden="true">
+        {puesto}
+      </span>
+      <div className="cabecera">
+        <div>
+          <h3>{e.nombre}</h3>
+          <span className="tipo">
+            <Store aria-hidden="true" />
+            {TIPOS[e.tipo] ?? 'Comercio'}
+            {e.barrio && `, ${e.barrio}`}
+            {p.distanciaM !== null && `, ${distancia(p.distanciaM)}`}
+          </span>
+        </div>
+        <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+          {primero && (
+            <span className="etiqueta-mejor">
+              <Trophy aria-hidden="true" />
+              {primero}
+            </span>
+          )}
+          <EstadoPrecio estado={p.estado} />
+        </div>
       </div>
-      <div className="fila">
-        <span className="precio">{pesos.format(p.valorCop)}</span>
-        <span className="unidad">
-          {pesos.format(p.precioUnidad)} por {p.unidadBase} · {p.presentacion.descripcion}
-        </span>
+      <div className="cuerpo" style={{ gridColumn: 2 }}>
+        <EtiquetaPrecio valor={pesos.format(p.valorCop)} porUnidad={`${pesos.format(p.precioUnidad)} por ${p.unidadBase}`} apagada={p.estado !== 'vigente'} />
+        <span className="presentacion">{p.presentacion.descripcion}</span>
       </div>
-      <p className="ayuda">{p.explicacion}</p>
-      <div className="grupo-botones">
+      <div className="datos">
+        {datos.map((d) => (
+          <span key={d} className="dato">
+            {iconoDato(d)}
+            {d}
+          </span>
+        ))}
+        {p.confirmaciones > 0 && (
+          <span className="dato">
+            <ThumbsUp aria-hidden="true" />
+            {p.confirmaciones} {p.confirmaciones === 1 ? 'confirmación' : 'confirmaciones'}
+          </span>
+        )}
+      </div>
+      <div className="acciones">
         {puedeVotar && (
           <>
-            <button className="secundario" onClick={() => void votar(p, 'confirma')} aria-label={`Confirmar el precio de ${p.establecimiento.nombre}`}>
+            <button type="button" className="boton boton-fantasma" onClick={() => void votar(p, 'confirma')} aria-label={`Lo vi igual en ${e.nombre}`}>
+              <ThumbsUp aria-hidden="true" />
               Lo vi igual
             </button>
-            <button className="secundario" onClick={() => void votar(p, 'refuta')} aria-label={`Refutar el precio de ${p.establecimiento.nombre}`}>
+            <button type="button" className="boton boton-fantasma" onClick={() => void votar(p, 'refuta')} aria-label={`Ya no es así en ${e.nombre}`}>
+              <ThumbsDown aria-hidden="true" />
               Ya no es así
             </button>
           </>
         )}
-        <button className="secundario" onClick={() => void denunciar(p)}>
+        <button type="button" className="boton boton-fantasma" onClick={() => void denunciar(p)} aria-label={`Reportar error en el precio de ${e.nombre}`}>
+          <Flag aria-hidden="true" />
           Reportar error
         </button>
-        <button className="secundario" onClick={() => corregir(p)}>
+        <button type="button" className="boton boton-fantasma" onClick={() => corregir(p)} aria-label={`Soy el comercio ${e.nombre}`}>
+          <Store aria-hidden="true" />
           Soy el comercio
         </button>
       </div>
@@ -269,24 +415,26 @@ function SolicitudCorreccion({ precio, cerrar, alEnviar }: { precio: PrecioCompa
 
   return (
     <dialog ref={ref} onClose={cerrar} aria-labelledby="titulo-correccion">
-      <h3 id="titulo-correccion">Solicitar corrección {precio ? `— ${precio.establecimiento.nombre}` : ''}</h3>
-      <p className="ayuda">No necesitas cuenta. Usaremos tu contacto solo para responderte.</p>
-      {error && (
-        <p className="aviso error" role="alert">
-          {error}
-        </p>
-      )}
-      <label htmlFor="desc-corr">¿Qué está mal?</label>
-      <textarea id="desc-corr" rows={3} value={descripcion} onChange={(e) => setDescripcion(e.target.value)} />
-      <label htmlFor="contacto-corr">Correo o teléfono de contacto</label>
-      <input id="contacto-corr" value={contacto} onChange={(e) => setContacto(e.target.value)} autoComplete="email" />
-      <div className="grupo-botones">
-        <button className="primario" onClick={() => void enviar()} disabled={descripcion.trim().length < 5 || contacto.trim().length < 5}>
-          Enviar solicitud
-        </button>
-        <button className="secundario" onClick={cerrar}>
-          Cancelar
-        </button>
+      <div className="dialogo-cuerpo">
+        <h2 id="titulo-correccion">Solicitar corrección{precio ? ` de ${precio.establecimiento.nombre}` : ''}</h2>
+        <p className="ayuda">No necesitas cuenta. Usaremos tu contacto solo para responderte.</p>
+        {error && <Aviso tipo="error">{error}</Aviso>}
+        <div className="campo">
+          <label htmlFor="desc-corr">¿Qué está mal?</label>
+          <textarea id="desc-corr" rows={3} value={descripcion} onChange={(e) => setDescripcion(e.target.value)} />
+        </div>
+        <div className="campo">
+          <label htmlFor="contacto-corr">Correo o teléfono de contacto</label>
+          <input id="contacto-corr" value={contacto} onChange={(e) => setContacto(e.target.value)} autoComplete="email" />
+        </div>
+        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+          <button type="button" className="boton boton-principal" onClick={() => void enviar()} disabled={descripcion.trim().length < 5 || contacto.trim().length < 5}>
+            Enviar solicitud
+          </button>
+          <button type="button" className="boton boton-secundario" onClick={cerrar}>
+            Cancelar
+          </button>
+        </div>
       </div>
     </dialog>
   );

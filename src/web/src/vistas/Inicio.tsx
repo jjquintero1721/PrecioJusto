@@ -1,0 +1,253 @@
+import { BadgeCheck, CircleCheck, Clock, EyeOff, Lock, Plus, Scale, Search, ShieldCheck, Store, Users } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import { EstadoPrecio, EtiquetaPrecio } from '../componentes';
+import { enlace, ir } from '../rutas';
+
+const ATAJOS = ['arroz', 'huevos', 'aceite', 'panela', 'tomate'];
+
+/** Estante ilustrativo del héroe: tres etiquetas caen y se balancean; la más barata por kilo se marca. */
+const ESTANTE = [
+  { tienda: 'Tienda de barrio', barrio: 'Granada, a 300 m', valor: '$ 4.200', unidad: '$ 4.200 por kg', ganadora: true },
+  { tienda: 'Supermercado', barrio: 'Centro, a 1,2 km', valor: '$ 21.900', unidad: '$ 4.380 por kg', ganadora: false },
+  { tienda: 'Minimercado', barrio: 'La Castellana, a 800 m', valor: '$ 2.300', unidad: '$ 4.600 por kg', ganadora: false },
+];
+
+const PREGUNTAS: Array<[string, string]> = [
+  ['¿Necesito una cuenta para consultar precios?', 'No. Buscar y comparar es libre. La cuenta, con un seudónimo, solo se pide para registrar precios y confirmar los de otras personas.'],
+  [
+    '¿De dónde salen los precios?',
+    'De personas que los ven en la etiqueta de la tienda y los registran. Cada precio se cruza con los demás reportes del mismo producto y lugar; si es muy distinto o nadie lo confirma, se muestra con advertencia o queda pendiente.',
+  ],
+  [
+    '¿Por qué una tienda aparece primero?',
+    'Solo por el criterio que elijas: precio por unidad de medida, distancia o precio más desplazamiento. Ningún comercio puede pagar por subir en la lista, y el criterio siempre está escrito encima de los resultados.',
+  ],
+  ['¿Guardan mi ubicación?', 'No. Tu ubicación se usa en tu teléfono para sugerir tiendas cercanas y se envía redondeada solo al consultar. Si prefieres, eliges un barrio y listo.'],
+  ['¿Qué hago si tengo una tienda y un precio está mal?', 'Abre el precio y toca «Soy el comercio». No necesitas cuenta: el precio queda marcado «en revisión» y un moderador responde en máximo 48 horas.'],
+  ['¿Funciona sin señal?', 'Sí. Si registras un precio sin conexión, se guarda en el teléfono y se envía solo cuando vuelve la señal, sin duplicarse.'],
+];
+
+export function Inicio() {
+  const [texto, setTexto] = useState('');
+  const buscar = (e: FormEvent) => {
+    e.preventDefault();
+    ir('comparar', texto.trim() ? { q: texto.trim() } : undefined);
+  };
+
+  return (
+    <>
+      <section className="heroe" aria-labelledby="titulo-inicio">
+        <div className="contenedor">
+          <div>
+            <h1 id="titulo-inicio">Sabe cuánto cuesta antes de salir de casa.</h1>
+            <p className="bajada">
+              Precios de tiendas, minimercados y supermercados de Armenia, reportados por vecinos y confirmados por la comunidad. Compara por kilo o por litro, sin trucos de tamaño.
+            </p>
+            <form className="buscador-heroe" role="search" onSubmit={buscar}>
+              <Search aria-hidden="true" />
+              <label htmlFor="busqueda-inicio" className="oculto-visual">
+                Producto a comparar
+              </label>
+              <input id="busqueda-inicio" type="search" autoComplete="off" placeholder="Arroz, huevos, aceite…" value={texto} onChange={(e) => setTexto(e.target.value)} />
+              <button className="boton boton-principal" type="submit">
+                Comparar
+              </button>
+            </form>
+            <div className="atajos">
+              <span>Lo más buscado:</span>
+              {ATAJOS.map((a) => (
+                <a key={a} className="chip" href={enlace('comparar', { q: a })}>
+                  {a}
+                </a>
+              ))}
+            </div>
+            <div className="garantia">
+              <span>
+                <CircleCheck aria-hidden="true" />
+                Consultar no requiere cuenta
+              </span>
+              <span>
+                <EyeOff aria-hidden="true" />
+                No guardamos tu ubicación
+              </span>
+              <span>
+                <Scale aria-hidden="true" />
+                Nadie paga por salir primero
+              </span>
+            </div>
+          </div>
+
+          <figure className="estante" aria-label="Ejemplo: arroz comparado por kilo en tres tiendas">
+            <figcaption className="estante-titulo">
+              <strong>Arroz blanco</strong>
+              <span>Ordenado por precio por kg</span>
+            </figcaption>
+            <div className="estante-filas">
+              {ESTANTE.map((e) => (
+                <div key={e.tienda} className={`estante-fila${e.ganadora ? ' ganadora' : ''}`}>
+                  <div>
+                    <div className="tienda">{e.tienda}</div>
+                    <div className="barrio">{e.barrio}</div>
+                  </div>
+                  <EtiquetaPrecio valor={e.valor} porUnidad={e.unidad} />
+                </div>
+              ))}
+            </div>
+            <p className="estante-pie">Ejemplo ilustrativo: presentaciones de 1 kg, 5 kg y 500 g.</p>
+          </figure>
+        </div>
+      </section>
+
+      <section className="seccion" aria-labelledby="titulo-pasos">
+        <div className="contenedor">
+          <h2 id="titulo-pasos">Así funciona</h2>
+          <p className="introduccion">Tres pasos, pensados para hacerse con una mano mientras recorres la tienda.</p>
+          <ol className="pasos">
+            <li>
+              <h3>Busca el producto</h3>
+              <p>Escribe como hablas: «aseite» o «panela» también sirven. Elige tu barrio o usa tu ubicación solo si quieres.</p>
+            </li>
+            <li>
+              <h3>Compara de verdad</h3>
+              <p>Cada precio se convierte a precio por kilo, litro o unidad, para que la bolsa grande y la pequeña se puedan comparar.</p>
+            </li>
+            <li>
+              <h3>Comparte lo que ves</h3>
+              <p>Registra el precio de la etiqueta en menos de 15 segundos o confirma el de otra persona. Así la información se mantiene al día.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section className="seccion seccion-oscura" aria-labelledby="titulo-confianza">
+        <div className="contenedor">
+          <h2 id="titulo-confianza">Cada precio te dice cuánto confiar en él</h2>
+          <p className="introduccion">No hay estrellas ni puntajes opacos. Ves de dónde sale el dato y cuándo se vio por última vez.</p>
+          <div className="anatomia">
+            <article className="precio-ejemplo" aria-label="Ejemplo de un precio publicado">
+              <h3>Supermercado del barrio</h3>
+              <p className="lugar">Panela 500 g, barrio Granada</p>
+              <div className="fila-precio">
+                <EtiquetaPrecio valor="$ 3.100" porUnidad="$ 6.200 por kg" />
+                <EstadoPrecio estado="vigente" />
+              </div>
+              <div className="datos">
+                <span className="dato">
+                  <Users aria-hidden="true" />3 fuentes
+                </span>
+                <span className="dato">
+                  <BadgeCheck aria-hidden="true" />2 confirmaciones
+                </span>
+                <span className="dato">
+                  <Clock aria-hidden="true" />
+                  visto hace 2 días
+                </span>
+              </div>
+            </article>
+            <ul className="claves">
+              <li>
+                <span className="icono">
+                  <ShieldCheck aria-hidden="true" />
+                </span>
+                <div>
+                  <h3>Estado visible</h3>
+                  <p>«Vigente» si varias personas lo respaldan; «con advertencia» si es muy distinto a lo habitual o hay reportes con otro precio.</p>
+                </div>
+              </li>
+              <li>
+                <span className="icono">
+                  <Users aria-hidden="true" />
+                </span>
+                <div>
+                  <h3>Fuentes independientes</h3>
+                  <p>Varias cuentas creadas a la vez cuentan como una sola. Un grupo no puede inflar ni hundir el precio de una tienda.</p>
+                </div>
+              </li>
+              <li>
+                <span className="icono">
+                  <Clock aria-hidden="true" />
+                </span>
+                <div>
+                  <h3>Fecha de caducidad</h3>
+                  <p>Los frescos pierden vigencia en días y los empacados en semanas. Un precio viejo nunca se muestra como actual.</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section className="seccion" aria-labelledby="titulo-principios">
+        <div className="contenedor">
+          <h2 id="titulo-principios">Neutral con las tiendas, discreto contigo</h2>
+          <div className="principios">
+            <article className="principio">
+              <Scale className="icono" aria-hidden="true" />
+              <h3>El orden no se vende</h3>
+              <p>La lista se ordena con una regla pública que tú eliges. La tienda de la esquina y la gran superficie compiten en las mismas condiciones.</p>
+              <ul>
+                <li>El criterio de orden aparece siempre sobre los resultados.</li>
+                <li>Las promociones nunca cambian la posición de un precio.</li>
+              </ul>
+            </article>
+            <article className="principio">
+              <Lock className="icono" aria-hidden="true" />
+              <h3>Lo mínimo sobre ti</h3>
+              <p>Para aportar basta un correo y un seudónimo, que es lo único que otros ven. Puedes ver tus datos o eliminar tu cuenta cuando quieras.</p>
+              <ul>
+                <li>Tu ubicación no se guarda en ningún servidor.</li>
+                <li>Tratamiento de datos según la Ley 1581 de 2012.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section className="seccion" aria-labelledby="titulo-comercios" style={{ paddingTop: 0 }}>
+        <div className="contenedor">
+          <div className="comercios">
+            <div>
+              <h2 id="titulo-comercios">¿Tienes una tienda en Armenia?</h2>
+              <p>Si un precio de tu negocio está mal, pide la corrección desde el mismo resultado. Sin cuenta y sin costo.</p>
+              <a className="boton boton-principal" href={enlace('comparar')} style={{ marginTop: '1.5rem' }}>
+                <Store aria-hidden="true" />
+                Buscar los precios de mi tienda
+              </a>
+            </div>
+            <ul className="lista-comercio">
+              <li>
+                <CircleCheck aria-hidden="true" />
+                Respuesta de un moderador en máximo 48 horas
+              </li>
+              <li>
+                <CircleCheck aria-hidden="true" />
+                El precio queda marcado «en revisión» mientras tanto
+              </li>
+              <li>
+                <CircleCheck aria-hidden="true" />
+                Pronto: perfil de comercio con precios oficiales y promociones
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section className="seccion" aria-labelledby="titulo-preguntas" style={{ paddingTop: 0 }}>
+        <div className="contenedor">
+          <h2 id="titulo-preguntas">Preguntas frecuentes</h2>
+          <div className="preguntas">
+            {PREGUNTAS.map(([p, r]) => (
+              <details key={p}>
+                <summary>
+                  {p}
+                  <Plus aria-hidden="true" />
+                </summary>
+                <p>{r}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
