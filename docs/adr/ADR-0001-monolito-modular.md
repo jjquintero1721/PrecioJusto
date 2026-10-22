@@ -7,7 +7,7 @@
 
 ### Contexto y problema
 
-El núcleo debe soportar consultas de comparación mucho más frecuentes que los registros (EC-04), mantener actualizados los precios (EC-02), calcular la confianza de datos colaborativos (EC-03) y absorber en el corte 3 un módulo comercial sin rediseño estructural (EC-05). El equipo tiene cuatro integrantes, un periodo académico y un presupuesto de despliegue bajo. Se necesita decidir el estilo y la granularidad del sistema.
+El núcleo debe soportar consultas de comparación mucho más frecuentes que los registros (EC-04), mantener actualizados los precios (EC-02), calcular la confianza de datos colaborativos (EC-03) y absorber en el corte 3 un módulo comercial sin rediseño estructural (EC-05). El equipo tiene dos integrantes, un periodo académico y un presupuesto de despliegue bajo. Se necesita decidir el estilo y la granularidad del sistema.
 
 ### Factores de decisión
 

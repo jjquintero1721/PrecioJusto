@@ -151,7 +151,7 @@ function recolectarEtiquetas(tokens: Token[], refs: Referencias): void {
   for (const t of tokens) {
     if (t.type === 'heading') {
       const h = t as Tokens.Heading;
-      if (RE_SIN_NUMERO.test(h.text)) continue;
+      if (RE_SIN_NUMERO.test(h.text) || h.depth >= 4) continue;
       const numero = numerar(contadores, h.depth);
       const m = h.text.match(RE_ETIQUETA);
       if (m?.[1]) refs.registrar(m[1], `sección ${numero}`);
@@ -362,7 +362,7 @@ class Constructor {
   private encabezado(h: Tokens.Heading): Paragraph {
     const sinNumero = RE_SIN_NUMERO.test(h.text);
     const texto = decodificar(h.text.replace(RE_SIN_NUMERO, '').replace(RE_ETIQUETA, '').trim());
-    const prefijo = sinNumero ? '' : `${numerar(this.contadores, h.depth)}${h.depth === 1 ? '.' : ''} `;
+    const prefijo = sinNumero || h.depth >= 4 ? '' : `${numerar(this.contadores, h.depth)}${h.depth === 1 ? '.' : ''} `;
     const niveles = [HeadingLevel.HEADING_1, HeadingLevel.HEADING_2, HeadingLevel.HEADING_3, HeadingLevel.HEADING_4];
     return new Paragraph({
       heading: niveles[Math.min(h.depth, 4) - 1],
@@ -443,16 +443,45 @@ class Constructor {
     return salida;
   }
 
+  /**
+   * Reparte el ancho útil en proporción al largo del contenido, garantizando que ninguna columna sea
+   * más angosta que su palabra más larga (para que no se corten palabras como «EC-01» o «Prioridad»).
+   */
+  private anchosColumnas(t: Tokens.Table): number[] {
+    const DXA_POR_CARACTER = 105; // Arial 9 pt; los encabezados van en negrita
+    const RELLENO_DXA = 220;
+    const celdas = (c: number): string[] => [t.header[c]!.text, ...t.rows.map((r) => r[c]?.text ?? '')];
+    const columnas = t.header.length;
+    const pesos = Array.from({ length: columnas }, (_, c) => Math.min(Math.max(...celdas(c).map((x) => x.length), 4), 60));
+    const minimos = Array.from({ length: columnas }, (_, c) => {
+      const palabra = Math.max(...celdas(c).flatMap((x) => x.replace(/[*`]/g, '').split(/\s+/).map((p) => p.length)));
+      return Math.min(palabra * DXA_POR_CARACTER + RELLENO_DXA, this.anchoUtil * 0.4);
+    });
+    const anchos = pesos.map(() => 0);
+    let libres = Array.from({ length: columnas }, (_, c) => c);
+    let disponible = this.anchoUtil;
+    // Las columnas cuyo reparto proporcional quedaría bajo su mínimo se fijan en el mínimo y se reparte el resto.
+    for (let cambio = true; cambio; ) {
+      cambio = false;
+      const total = libres.reduce((s, c) => s + pesos[c]!, 0);
+      for (const c of libres) {
+        if ((pesos[c]! / total) * disponible < minimos[c]!) {
+          anchos[c] = minimos[c]!;
+          disponible -= minimos[c]!;
+          libres = libres.filter((x) => x !== c);
+          cambio = true;
+          break;
+        }
+      }
+    }
+    const total = libres.reduce((s, c) => s + pesos[c]!, 0);
+    for (const c of libres) anchos[c] = (pesos[c]! / total) * disponible;
+    return anchos.map((a) => Math.round(a));
+  }
+
   private tabla(t: Tokens.Table): Bloque[] {
     const columnas = t.header.length;
-    const pesos = Array.from({ length: columnas }, (_, c) => {
-      const largos = [t.header[c]!.text.length, ...t.rows.map((r) => r[c]?.text.length ?? 0)];
-      // Ninguna columna más angosta que la palabra más larga de su encabezado (en negrita, +2).
-      const minimo = Math.max(6, ...t.header[c]!.text.split(/\s+/).map((p) => p.length + 2));
-      return Math.min(Math.max(...largos, minimo), 60);
-    });
-    const total = pesos.reduce((a, b) => a + b, 0);
-    const anchos = pesos.map((p) => Math.round((p / total) * this.anchoUtil));
+    const anchos = this.anchosColumnas(t);
     const alineacion = (a: string | null): (typeof AlignmentType)[keyof typeof AlignmentType] =>
       a === 'center' ? AlignmentType.CENTER : a === 'right' ? AlignmentType.RIGHT : AlignmentType.LEFT;
     const borde = { style: BorderStyle.SINGLE, size: 4, color: '8EAADB' };

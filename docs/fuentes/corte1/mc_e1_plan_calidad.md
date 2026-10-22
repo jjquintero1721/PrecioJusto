@@ -17,7 +17,7 @@ historial:
 
 ## Propósito
 
-Este plan define cómo el equipo hará que la calidad de PrecioJusto Quindío sea un **objetivo explícito y verificable desde el inicio** y no una revisión al final. Establece el modelo de calidad adoptado y su justificación frente a modelos clásicos, las características y subcaracterísticas de ISO/IEC 25010:2023 priorizadas, las métricas con sus umbrales de aceptación, la estrategia de pruebas y las actividades de aseguramiento del proceso. Corresponde al entregable 1 de Modelos de Calidad (corte 1) y se complementa con la especificación de requisitos y calidad de datos (MC-E2).
+Este plan define cómo el equipo hará que la calidad de PrecioJusto sea un **objetivo explícito y verificable desde el inicio** y no una revisión al final. Establece el modelo de calidad adoptado y su justificación frente a modelos clásicos, las características y subcaracterísticas de ISO/IEC 25010:2023 priorizadas, las métricas con sus umbrales de aceptación, la estrategia de pruebas y las actividades de aseguramiento del proceso. Corresponde al entregable 1 de Modelos de Calidad (corte 1) y se complementa con la especificación de requisitos y calidad de datos (MC-E2).
 
 ## Alcance
 
@@ -224,12 +224,10 @@ Tabla: Responsabilidades de calidad (propuesta, a ajustar por el equipo) {#tab:r
 
 | Rol | Responsabilidades | Integrante |
 |---|---|---|
-| Responsable de calidad | Mantener este plan, métricas, registro de incidencias y puertas de CI | [Integrante 1] |
-| Responsable de arquitectura | ADR, documento de arquitectura, reglas de dependencia, evaluación tipo ATAM | [Integrante 2] |
-| Responsable de pruebas | Estrategia de pruebas, conjuntos de datos de prueba, carga y usabilidad | [Integrante 3] |
-| Responsable de datos y cumplimiento | Calidad de datos (ISO/IEC 25012), privacidad, documentos legales | [Integrante 4] |
+| Responsable de calidad y de datos | Mantener este plan, métricas, registro de incidencias y puertas de CI; calidad de datos (ISO/IEC 25012), privacidad y documentos legales | Juan Jose Quintero Velasquez |
+| Responsable de arquitectura y pruebas | ADR, documento de arquitectura, reglas de dependencia, evaluación tipo ATAM; estrategia de pruebas, carga y usabilidad | Nicolas Santiago Carmona |
 
-Todos los integrantes escriben código con TDD y revisan el trabajo de los demás.
+Ambos integrantes escriben código con TDD y revisan el trabajo del otro.
 
 # Cronograma de actividades de calidad
 

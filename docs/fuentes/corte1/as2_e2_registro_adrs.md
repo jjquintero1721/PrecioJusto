@@ -15,7 +15,7 @@ historial:
 
 # Introducción
 
-Este documento compila el registro de decisiones arquitectónicas (ADR) del núcleo de PrecioJusto Quindío al cierre del corte 1. Corresponde al entregable 2 de Arquitectura de Software II. Cada ADR documenta una decisión estructural con su contexto, los factores de decisión, las alternativas consideradas y descartadas con su razón, la decisión adoptada, sus consecuencias y la forma de verificarla.
+Este documento compila el registro de decisiones arquitectónicas (ADR) del núcleo de PrecioJusto al cierre del corte 1. Corresponde al entregable 2 de Arquitectura de Software II. Cada ADR documenta una decisión estructural con su contexto, los factores de decisión, las alternativas consideradas y descartadas con su razón, la decisión adoptada, sus consecuencias y la forma de verificarla.
 
 ## Formato y gobierno de los ADR
 

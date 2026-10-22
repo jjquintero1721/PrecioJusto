@@ -72,7 +72,7 @@ Tabla: Comparación de soluciones según origen del dato y mecanismos de confiab
 
 ## Patrones de confiabilidad observados
 
-Tabla: Patrones de confiabilidad y su adopción en PrecioJusto Quindío {#tab:patrones}
+Tabla: Patrones de confiabilidad y su adopción en PrecioJusto {#tab:patrones}
 
 | Patrón | Ejemplos | Adopción en el proyecto |
 |---|---|---|

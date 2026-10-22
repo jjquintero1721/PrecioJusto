@@ -1,7 +1,7 @@
 flowchart TB
   usuarios["<b>Consumidor · Reportante · Comercio · Moderador</b><br/>[Personas]"]:::persona
 
-  subgraph sistema["PrecioJusto Quindío [Sistema de software]"]
+  subgraph sistema["PrecioJusto [Sistema de software]"]
     direction TB
     web["<b>Aplicación web progresiva</b><br/>[Contenedor: React + TypeScript + Vite, PWA]<br/>Interfaz mobile-first; cola local de registros<br/>sin conexión (IndexedDB); mapa Leaflet"]:::contenedor
     proxy["<b>Proxy inverso</b><br/>[Contenedor: Caddy]<br/>TLS, archivos estáticos, compresión,<br/>caché HTTP de lecturas públicas"]:::contenedor

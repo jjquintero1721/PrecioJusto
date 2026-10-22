@@ -1,4 +1,4 @@
-# PrecioJusto Quindío
+# PrecioJusto
 
 Plataforma colaborativa de comparación de precios de productos de consumo masivo entre tiendas de barrio, minimercados y supermercados de Armenia y el Quindío.
 

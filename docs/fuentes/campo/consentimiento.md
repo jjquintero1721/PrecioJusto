@@ -13,7 +13,7 @@ salida: entregables/corte1/campo/CAMPO-03_Consentimiento_Informado.docx
 
 > [!IMPORTANTE] Este formato es un borrador académico elaborado por estudiantes. No constituye asesoría jurídica y debe revisarse con la dependencia institucional competente antes de su uso.
 
-**Proyecto:** PrecioJusto Quindío — plataforma colaborativa de comparación de precios entre tiendas y supermercados.
+**Proyecto:** PrecioJusto — plataforma colaborativa de comparación de precios entre tiendas y supermercados.
 **Responsables:** estudiantes del Seminario Nuclear 4 del programa de Ingeniería de Software de la Corporación Universitaria Empresarial Alexander von Humboldt, bajo la orientación del docente Rubén Darío Díaz Bautista.
 
 ## Propósito

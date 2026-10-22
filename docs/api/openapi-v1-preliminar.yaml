@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: PrecioJusto Quindío — API del núcleo
+  title: PrecioJusto — API del núcleo
   version: 0.1.0-preliminar
   summary: Contrato preliminar (corte 1) de la API REST de la plataforma colaborativa de comparación de precios.
   description: |

@@ -18,11 +18,11 @@ historial:
 
 ## Propósito
 
-Este documento especifica los requisitos funcionales y no funcionales del **núcleo** de la plataforma PrecioJusto Quindío (catálogo, registro colaborativo de precios, directorio de establecimientos y comparación), refina y prioriza los escenarios de calidad de referencia EC-01 a EC-06 de la guía, agrega los escenarios que el análisis identificó (EC-07 a EC-13), define las características de calidad de datos críticas según ISO/IEC 25012 y establece la matriz de trazabilidad entre requisitos, escenarios, decisiones de arquitectura y pruebas. Corresponde al entregable 2 de Modelos de Calidad (corte 1).
+Este documento especifica los requisitos funcionales y no funcionales del **núcleo** de la plataforma PrecioJusto (catálogo, registro colaborativo de precios, directorio de establecimientos y comparación), refina y prioriza los escenarios de calidad de referencia EC-01 a EC-06 de la guía, agrega los escenarios que el análisis identificó (EC-07 a EC-13), define las características de calidad de datos críticas según ISO/IEC 25012 y establece la matriz de trazabilidad entre requisitos, escenarios, decisiones de arquitectura y pruebas. Corresponde al entregable 2 de Modelos de Calidad (corte 1).
 
 ## Alcance del producto
 
-PrecioJusto Quindío es una plataforma **informativa** que permite registrar, consultar y comparar precios de productos de consumo masivo entre tiendas de barrio, minimercados y supermercados de Armenia y el Quindío. Los requisitos del **módulo comercial** (perfiles de comercio, precios oficiales y promociones) se enuncian de forma preliminar en la @sec:comercial porque condicionan decisiones del núcleo, pero se especifican en detalle en el corte 2 (análisis de impacto, AS2-E4).
+PrecioJusto es una plataforma **informativa** que permite registrar, consultar y comparar precios de productos de consumo masivo entre tiendas de barrio, minimercados y supermercados de Armenia y el Quindío. Los requisitos del **módulo comercial** (perfiles de comercio, precios oficiales y promociones) se enuncian de forma preliminar en la @sec:comercial porque condicionan decisiones del núcleo, pero se especifican en detalle en el corte 2 (análisis de impacto, AS2-E4).
 
 **Fuera del alcance** (guía, §4.3): venta en línea, carrito, pagos, pedidos, domicilios, recomendaciones basadas en perfilamiento y cualquier función de intermediación comercial. Tampoco se pretende constituir un sistema oficial de precios.
 
@@ -163,7 +163,7 @@ Tabla: Restricciones del proyecto {#tab:restricciones}
 | R-05 | No facilitar acuerdos ni coordinación de precios entre competidores (Ley 155 de 1959, Ley 1340 de 2009): no se ofrecen a los comercios vistas de precios de competidores distintas de las que ve cualquier consumidor, ni alertas dirigidas a competidores. | Guía §12 |
 | R-06 | Respeto de licencias de componentes y términos de uso de fuentes de datos y mapas (OSM/ODbL, términos del DANE). | Guía §12 |
 | R-07 | Despliegue de bajo costo, ejecutable localmente con un solo comando. | Decisión del equipo |
-| R-08 | Equipo de 4 integrantes y un periodo académico; stack TypeScript. | Contexto |
+| R-08 | Equipo de 2 integrantes y un periodo académico; stack TypeScript. | Contexto |
 | R-09 | Accesibilidad con referencia a WCAG 2.2 AA. | Guía §12 |
 
 # Escenarios de calidad refinados {#sec:escenarios}

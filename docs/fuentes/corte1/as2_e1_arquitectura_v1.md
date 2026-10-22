@@ -18,7 +18,7 @@ historial:
 
 ## Propósito y alcance
 
-Este documento describe la arquitectura del **núcleo** de PrecioJusto Quindío —catálogo de productos, registro colaborativo de precios, directorio de establecimientos con ubicación y comparación de precios— y la justifica frente a los escenarios de calidad priorizados. Corresponde al entregable 1 de Arquitectura de Software II (corte 1). El módulo comercial (perfiles, precios oficiales y promociones) se analiza en el corte 2 (AS2-E4); aquí solo se identifican los puntos de extensión que lo anticipan.
+Este documento describe la arquitectura del **núcleo** de PrecioJusto —catálogo de productos, registro colaborativo de precios, directorio de establecimientos con ubicación y comparación de precios— y la justifica frente a los escenarios de calidad priorizados. Corresponde al entregable 1 de Arquitectura de Software II (corte 1). El módulo comercial (perfiles, precios oficiales y promociones) se analiza en el corte 2 (AS2-E4); aquí solo se identifican los puntos de extensión que lo anticipan.
 
 ## Audiencia y convenciones
 
@@ -77,7 +77,7 @@ Tabla: Escenarios de calidad priorizados {#tab:escenarios}
 
 ## Restricciones
 
-Plataforma informativa sin ventas ni pagos (R-01); cumplimiento de las leyes 1581 de 2012, 1480 de 2011, 527 de 1999 y de libre competencia (R-02 a R-05); respeto de licencias y términos de datos y mapas (R-06); despliegue de bajo costo con un solo comando (R-07); equipo de cuatro personas, un periodo y stack TypeScript (R-08); accesibilidad WCAG 2.2 AA (R-09).
+Plataforma informativa sin ventas ni pagos (R-01); cumplimiento de las leyes 1581 de 2012, 1480 de 2011, 527 de 1999 y de libre competencia (R-02 a R-05); respeto de licencias y términos de datos y mapas (R-06); despliegue de bajo costo con un solo comando (R-07); equipo de dos personas, un periodo y stack TypeScript (R-08); accesibilidad WCAG 2.2 AA (R-09).
 
 # Alternativas candidatas {#sec:alternativas}
 
