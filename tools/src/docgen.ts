@@ -50,7 +50,7 @@ const ANCHO_UTIL_HORIZONTAL_DXA = 13006; // Carta horizontal con márgenes de 2,
 const ANCHO_MAX_IMG_PX = 620;
 const ALTO_MAX_IMG_PX = 780;
 const ANCHO_MAX_IMG_HORIZONTAL_PX = 860;
-const ALTO_MAX_IMG_HORIZONTAL_PX = 520;
+const ALTO_MAX_IMG_HORIZONTAL_PX = 400;
 const COLOR_PRIMARIO = '1F3864';
 const FUENTE = 'Arial';
 
@@ -447,7 +447,9 @@ class Constructor {
     const columnas = t.header.length;
     const pesos = Array.from({ length: columnas }, (_, c) => {
       const largos = [t.header[c]!.text.length, ...t.rows.map((r) => r[c]?.text.length ?? 0)];
-      return Math.min(Math.max(...largos, 4), 60);
+      // Ninguna columna más angosta que la palabra más larga de su encabezado (en negrita, +2).
+      const minimo = Math.max(6, ...t.header[c]!.text.split(/\s+/).map((p) => p.length + 2));
+      return Math.min(Math.max(...largos, minimo), 60);
     });
     const total = pesos.reduce((a, b) => a + b, 0);
     const anchos = pesos.map((p) => Math.round((p / total) * this.anchoUtil));
