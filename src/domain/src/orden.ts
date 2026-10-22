@@ -2,9 +2,14 @@ export type CodigoCriterio = 'precio_unidad' | 'distancia' | 'precio_desplazamie
 
 export interface CriterioOrden {
   codigo: CodigoCriterio;
+  /** Pesos por km recorrido, declarados por el usuario (solo para precio + desplazamiento). */
   tarifaKm?: number;
 }
 
+/**
+ * Únicos atributos que pueden intervenir en el orden (ADR-0013). Cualquier otro atributo del elemento
+ * (perfil de comercio, promociones, reputación) se ignora por construcción.
+ */
 export interface ElementoComparable {
   id: string;
   valorCop: number;
@@ -13,25 +18,36 @@ export interface ElementoComparable {
   observadoEn: Date;
 }
 
-export function ordenarComparacion<T extends ElementoComparable>(items: readonly T[], criterio: CriterioOrden): T[] {
-  const tarifa = criterio.tarifaKm ?? 0;
-  const clave = (x: T): number => {
-    if (criterio.codigo === 'precio_unidad') return x.precioUnidad;
-    if (criterio.codigo === 'distancia') return x.distanciaM ?? Number.POSITIVE_INFINITY;
-    if (tarifa > 0 && x.distanciaM === null) return Number.POSITIVE_INFINITY;
-    return x.valorCop + 2 * ((x.distanciaM ?? 0) / 1000) * tarifa;
-  };
-  return [...items].sort(
-    (a, b) =>
-      clave(a) - clave(b) ||
-      a.precioUnidad - b.precioUnidad ||
-      b.observadoEn.getTime() - a.observadoEn.getTime() ||
-      (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
-  );
+type Clave = (x: ElementoComparable, criterio: CriterioOrden) => number;
+const SIN_DATO = Number.POSITIVE_INFINITY;
+
+const CLAVES: Record<CodigoCriterio, Clave> = {
+  precio_unidad: (x) => x.precioUnidad,
+  distancia: (x) => x.distanciaM ?? SIN_DATO,
+  precio_desplazamiento: (x, { tarifaKm = 0 }) => {
+    if (tarifaKm === 0) return x.valorCop;
+    return x.distanciaM === null ? SIN_DATO : x.valorCop + 2 * (x.distanciaM / 1000) * tarifaKm;
+  },
+};
+
+/** Desempate total y estable: precio por unidad, observación más reciente, identificador. */
+function desempate(a: ElementoComparable, b: ElementoComparable): number {
+  return a.precioUnidad - b.precioUnidad || b.observadoEn.getTime() - a.observadoEn.getTime() || a.id.localeCompare(b.id);
 }
 
+/** RN-12: ordena una copia según el criterio declarado; no modifica la entrada. */
+export function ordenarComparacion<T extends ElementoComparable>(items: readonly T[], criterio: CriterioOrden): T[] {
+  const clave = CLAVES[criterio.codigo];
+  return [...items].sort((a, b) => clave(a, criterio) - clave(b, criterio) || desempate(a, b));
+}
+
+const DESCRIPCIONES: Record<CodigoCriterio, (criterio: CriterioOrden, unidadBase: string) => string> = {
+  precio_unidad: (_, unidadBase) => `Precio por ${unidadBase}, de menor a mayor`,
+  distancia: () => 'Distancia, de la más cercana a la más lejana',
+  precio_desplazamiento: ({ tarifaKm = 0 }) => `Precio + desplazamiento (ida y vuelta a $${tarifaKm} por km), de menor a mayor`,
+};
+
+/** Texto que la interfaz muestra encima de los resultados (EC-06: criterio declarado). */
 export function describirCriterio(criterio: CriterioOrden, unidadBase: string): string {
-  if (criterio.codigo === 'precio_unidad') return `Precio por ${unidadBase}, de menor a mayor`;
-  if (criterio.codigo === 'distancia') return 'Distancia, de la más cercana a la más lejana';
-  return `Precio + desplazamiento (ida y vuelta a $${criterio.tarifaKm ?? 0} por km), de menor a mayor`;
+  return DESCRIPCIONES[criterio.codigo](criterio, unidadBase);
 }
