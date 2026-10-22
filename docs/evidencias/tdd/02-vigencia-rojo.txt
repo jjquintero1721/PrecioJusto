@@ -1,0 +1,28 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.5 C:/Users/juanj/OneDrive/Desktop/Proyecto Nuclear 4/src/domain
+
+ ❯ src/vigencia.spec.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/vigencia.spec.ts [ src/vigencia.spec.ts ]
+Error: Cannot find module './vigencia' imported from C:/Users/juanj/OneDrive/Desktop/Proyecto Nuclear 4/src/domain/src/vigencia.spec.ts
+ ❯ src/vigencia.spec.ts:3:1
+      1| import { describe, expect, it } from 'vitest';
+      2| import { ErrorDominio } from './errores';
+      3| import { edadEnDias, etapaVigencia, factorDecaimiento } from './vigenc…
+       | ^
+      4|
+      5| const ahora = new Date('2026-10-21T12:00:00-05:00');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  19:30:32
+   Duration  172ms (worker 94%, environment 6%)
+
