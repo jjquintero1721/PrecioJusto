@@ -1,0 +1,208 @@
+/**
+ * Contratos de la API v1 (ADR-0005). Los mismos esquemas validan las entradas en la API, tipan el
+ * cliente de la PWA y generan el documento OpenAPI 3.1.
+ */
+import { z } from 'zod';
+
+export const UnidadSchema = z.enum(['g', 'kg', 'lb_co', 'lb', 'ml', 'cc', 'L', 'und', 'docena']);
+export const EstadoPrecioSchema = z.enum(['vigente', 'advertencia', 'pendiente', 'no_vigente']);
+export const OrigenSchema = z.enum(['comunidad', 'referencia', 'sintetico']);
+export const TipoEstablecimientoSchema = z.enum(['tienda', 'minimercado', 'supermercado', 'plaza', 'otro']);
+export const CriterioSchema = z.enum(['precio_unidad', 'distancia', 'precio_desplazamiento']);
+
+const Latitud = z.coerce.number().min(-90).max(90);
+const Longitud = z.coerce.number().min(-180).max(180);
+
+export const PuntoSchema = z.object({ lat: Latitud, lon: Longitud });
+
+export const PresentacionSchema = z.object({
+  id: z.uuid(),
+  gtin: z.string().nullable(),
+  cantidad: z.number(),
+  unidad: UnidadSchema,
+  unidadesPorEmpaque: z.number().int(),
+  descripcion: z.string(),
+});
+
+export const ProductoSchema = z.object({
+  id: z.uuid(),
+  nombre: z.string(),
+  marca: z.string().nullable(),
+  categoria: z.string(),
+  tipoVigencia: z.enum(['fresco', 'empacado']),
+  estado: z.enum(['activo', 'pendiente']),
+  presentaciones: z.array(PresentacionSchema),
+});
+
+export const EstablecimientoSchema = z.object({
+  id: z.uuid(),
+  nombre: z.string(),
+  tipo: TipoEstablecimientoSchema,
+  direccion: z.string().nullable(),
+  barrio: z.string().nullable(),
+  ubicacion: PuntoSchema,
+  estado: z.enum(['activo', 'pendiente']),
+});
+
+export const PropuestaEstablecimientoSchema = z.object({
+  nombre: z.string().trim().min(2).max(100),
+  tipo: TipoEstablecimientoSchema,
+  direccion: z.string().trim().max(150).optional(),
+  barrio: z.string().trim().max(80).optional(),
+  ubicacion: PuntoSchema,
+});
+
+export const PropuestaProductoSchema = z.object({
+  nombre: z.string().trim().min(2).max(120),
+  marca: z.string().trim().max(60).optional(),
+  categoriaId: z.uuid(),
+  gtin: z.string().regex(/^[0-9]{8,14}$/).optional(),
+  cantidad: z.number().positive(),
+  unidad: UnidadSchema,
+  unidadesPorEmpaque: z.number().int().positive().default(1),
+});
+
+export const NuevoReporteSchema = z.object({
+  presentacionId: z.uuid(),
+  establecimientoId: z.uuid(),
+  valorCop: z.number().int().min(50).max(5_000_000),
+  observadoEn: z.iso.datetime({ offset: true }),
+  cercaniaVerificada: z.boolean().default(false),
+  precisionUbicacion: z.enum(['alta', 'media', 'baja', 'desconocida']).default('desconocida'),
+  conFoto: z.boolean().default(false),
+});
+
+export const ResultadoReporteSchema = z.object({
+  reporteId: z.uuid(),
+  estado: EstadoPrecioSchema,
+  confianza: z.number(),
+  fuentes: z.number().int(),
+  precioUnidad: z.number(),
+  unidadBase: z.enum(['kg', 'L', 'und']),
+  anomalo: z.boolean(),
+  mensaje: z.string(),
+});
+
+export const VotoSchema = z.object({
+  tipo: z.enum(['confirma', 'refuta']),
+  cercaniaVerificada: z.boolean().default(false),
+});
+
+export const PrecioComparadoSchema = z.object({
+  reporteId: z.uuid(),
+  establecimiento: EstablecimientoSchema,
+  presentacion: PresentacionSchema,
+  valorCop: z.number().int(),
+  precioUnidad: z.number(),
+  unidadBase: z.enum(['kg', 'L', 'und']),
+  estado: EstadoPrecioSchema,
+  confianza: z.number(),
+  fuentes: z.number().int(),
+  confirmaciones: z.number().int(),
+  observadoEn: z.string(),
+  origen: OrigenSchema,
+  explicacion: z.string(),
+  distanciaM: z.number().nullable(),
+});
+
+export const ComparacionSchema = z.object({
+  criterio: z.object({ codigo: CriterioSchema, descripcion: z.string() }),
+  items: z.array(PrecioComparadoSchema),
+  referenciaMayorista: z
+    .object({ precioKg: z.number(), mercado: z.string(), fecha: z.string(), fuente: z.string() })
+    .nullable(),
+});
+
+export const ConsultaComparacionSchema = z
+  .object({
+    producto: z.uuid().optional(),
+    presentacion: z.uuid().optional(),
+    orden: CriterioSchema.default('precio_unidad'),
+    tarifaKm: z.coerce.number().int().min(0).max(20_000).default(0),
+    lat: Latitud.optional(),
+    lon: Longitud.optional(),
+    radio: z.coerce.number().int().min(100).max(10_000).default(2000),
+    incluirAdvertencia: z
+      .enum(['true', 'false'])
+      .default('true')
+      .transform((v) => v === 'true'),
+  })
+  .refine((q) => q.producto || q.presentacion, { message: 'Indique producto o presentacion' })
+  .refine((q) => (q.lat === undefined) === (q.lon === undefined), { message: 'lat y lon van juntos' });
+
+export const ConsultaProductosSchema = z.object({
+  q: z.string().trim().min(2).max(80),
+  limite: z.coerce.number().int().min(1).max(50).default(20),
+});
+
+export const ConsultaEstablecimientosSchema = z.object({
+  lat: Latitud.optional(),
+  lon: Longitud.optional(),
+  radio: z.coerce.number().int().min(100).max(10_000).default(2000),
+  limite: z.coerce.number().int().min(1).max(200).default(100),
+});
+
+export const DenunciaSchema = z.object({
+  tipoObjeto: z.enum(['reporte', 'establecimiento', 'producto']),
+  objetoId: z.uuid(),
+  motivo: z.enum(['valor_erroneo', 'producto_erroneo', 'establecimiento_erroneo', 'duplicado', 'spam', 'otro']),
+  detalle: z.string().max(500).optional(),
+});
+
+export const CorreccionSchema = z.object({
+  establecimientoId: z.uuid(),
+  reporteId: z.uuid().optional(),
+  descripcion: z.string().trim().min(5).max(1000),
+  contacto: z.string().trim().min(5).max(120),
+});
+
+export const DecisionModeracionSchema = z.object({
+  accion: z.enum(['ocultar', 'restaurar', 'fusionar', 'suspender_cuenta', 'descartar']),
+  destinoId: z.uuid().optional(),
+  nota: z.string().max(500).optional(),
+});
+
+export const RegistroSchema = z.object({
+  correo: z.email(),
+  contrasena: z.string().min(10).max(128),
+  seudonimo: z
+    .string()
+    .trim()
+    .min(3)
+    .max(30)
+    .regex(/^[\p{L}\p{N}_.-]+$/u),
+  autorizaciones: z.object({
+    tratamientoDatos: z.literal(true),
+    comunicaciones: z.boolean().default(false),
+    versionPolitica: z.string().min(1),
+  }),
+});
+
+export const SesionSchema = z.object({ correo: z.email(), contrasena: z.string().min(1) });
+
+export const ProblemaSchema = z.object({
+  type: z.string(),
+  title: z.string(),
+  status: z.number().int(),
+  detail: z.string().optional(),
+  errores: z.array(z.object({ campo: z.string(), mensaje: z.string() })).optional(),
+});
+
+export type Unidad = z.infer<typeof UnidadSchema>;
+export type EstadoPrecio = z.infer<typeof EstadoPrecioSchema>;
+export type Producto = z.infer<typeof ProductoSchema>;
+export type Presentacion = z.infer<typeof PresentacionSchema>;
+export type Establecimiento = z.infer<typeof EstablecimientoSchema>;
+export type PropuestaEstablecimiento = z.infer<typeof PropuestaEstablecimientoSchema>;
+export type PropuestaProducto = z.infer<typeof PropuestaProductoSchema>;
+export type NuevoReporte = z.infer<typeof NuevoReporteSchema>;
+export type NuevoReporteEntrada = z.input<typeof NuevoReporteSchema>;
+export type ResultadoReporte = z.infer<typeof ResultadoReporteSchema>;
+export type PrecioComparado = z.infer<typeof PrecioComparadoSchema>;
+export type Comparacion = z.infer<typeof ComparacionSchema>;
+export type ConsultaComparacion = z.infer<typeof ConsultaComparacionSchema>;
+export type Denuncia = z.infer<typeof DenunciaSchema>;
+export type Correccion = z.infer<typeof CorreccionSchema>;
+export type DecisionModeracion = z.infer<typeof DecisionModeracionSchema>;
+export type Registro = z.infer<typeof RegistroSchema>;
+export type Problema = z.infer<typeof ProblemaSchema>;
