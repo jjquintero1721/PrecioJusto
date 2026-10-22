@@ -1,0 +1,117 @@
+/**
+ * Pruebas de sistema de extremo a extremo sobre el despliegue local:
+ * PUX-01 (EC-01, medición automatizada), PS-03 (EC-10), PS-04 (EC-08), PS-06 (EC-06) y PA-ACC-01 (EC-13).
+ */
+import { mkdirSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { limitarRed, nuevaCuentaEIngresar, primerProducto } from './ayudas';
+
+const SALIDA = path.resolve(import.meta.dirname, '../../docs/evidencias/sistema');
+mkdirSync(SALIDA, { recursive: true });
+
+// Productos distintos en cada intento para no chocar con el límite de un reporte por par cada 24 h.
+const BUSQUEDAS = ['arroz', 'aceite', 'panela', 'lenteja', 'azúcar', 'café', 'pasta', 'sal', 'detergente', 'papel', 'gaseosa', 'agua', 'atún', 'chocolate', 'harina'];
+/** Botones de establecimiento sugeridos por cercanía, p. ej. «Tienda El Cafetal · a 221 m». */
+const ESTABLECIMIENTO_CERCANO = / · a \d+ m$/;
+const RESULTADOS ='ol[aria-label="Resultados de la comparación"]';
+
+test('PUX-01 EC-01: registrar un precio con red móvil limitada (medición automatizada)', async ({ page }) => {
+  await nuevaCuentaEIngresar(page);
+  await limitarRed(page);
+  const tiempos: Array<{ intento: number; producto: string; segundos: number }> = [];
+  for (const [i, q] of BUSQUEDAS.entries()) {
+    const inicio = Date.now();
+    await page.goto('/#registrar');
+    await page.getByLabel('¿Qué producto buscas?').fill(q);
+    await primerProducto(page).click();
+    const presentaciones = page.locator('fieldset button.elegible');
+    if ((await presentaciones.count()) > 1) await presentaciones.first().click();
+    const sugerir = page.getByRole('button', { name: 'Sugerir los más cercanos' });
+    if (await sugerir.isVisible()) {
+      await sugerir.click();
+      await page.getByRole('button', { name: ESTABLECIMIENTO_CERCANO }).first().click();
+    }
+    await page.getByLabel('Precio en la etiqueta (pesos)').fill(String(3000 + i * 10));
+    await page.getByRole('button', { name: 'Registrar precio' }).click();
+    await expect(page.locator('.aviso').first()).toContainText(/Gracias|Sin conexión/);
+    tiempos.push({ intento: i + 1, producto: q, segundos: (Date.now() - inicio) / 1000 });
+  }
+  const dentro = tiempos.filter((t) => t.segundos <= 15).length;
+  const informe = { tipo: 'medición automatizada (sin tiempo humano de lectura ni de búsqueda visual)', red: '400 ms de latencia, 400 kbit/s', tiempos, dentroDe15s: dentro, total: tiempos.length };
+  writeFileSync(path.join(SALIDA, 'pux01-tiempos-registro.json'), `${JSON.stringify(informe, null, 2)}\n`);
+  expect(dentro / tiempos.length).toBeGreaterThanOrEqual(0.8);
+});
+
+test('PS-03 EC-10: un registro sin conexión se encola y se sincroniza al volver la señal, sin duplicados', async ({ page, context }) => {
+  await nuevaCuentaEIngresar(page);
+  await page.goto('/#registrar');
+  await page.getByLabel('¿Qué producto buscas?').fill('leche entera');
+  await primerProducto(page).click();
+  const pres = page.locator('fieldset button.elegible');
+  if ((await pres.count()) > 1) await pres.first().click();
+  const sugerir = page.getByRole('button', { name: 'Sugerir los más cercanos' });
+  if (await sugerir.isVisible()) {
+    await sugerir.click();
+    await page.getByRole('button', { name: ESTABLECIMIENTO_CERCANO }).first().click();
+  }
+  await page.getByLabel('Precio en la etiqueta (pesos)').fill('4350');
+  await context.setOffline(true);
+  await page.getByRole('button', { name: 'Registrar precio' }).click();
+  await expect(page.locator('.aviso').first()).toContainText('Sin conexión');
+  await context.setOffline(false);
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect(page.getByText(/Se enviaron 1 precio/)).toBeVisible({ timeout: 20_000 });
+  const token = await page.evaluate(() => (JSON.parse(sessionStorage.getItem('pj.sesion') ?? '{}') as { token: string }).token);
+  const aportes = await page.request.get('/api/v1/me/aportes', { headers: { authorization: `Bearer ${token}` } });
+  expect(((await aportes.json()) as { reportes: number }).reportes).toBe(1);
+});
+
+test('PS-04 EC-08: si el proveedor de teselas falla, la comparación sigue disponible con aviso', async ({ page }) => {
+  await page.route('https://tile.openstreetmap.org/**', (r) => r.abort());
+  await page.goto('/');
+  await page.getByLabel('¿Qué producto buscas?').fill('arroz');
+  await primerProducto(page).click();
+  await expect(page.locator(`${RESULTADOS} > li`).first()).toBeVisible();
+  const inicio = Date.now();
+  await page.getByRole('button', { name: 'Ver en el mapa' }).click();
+  await expect(page.getByText('El mapa no está disponible en este momento')).toBeVisible({ timeout: 8000 });
+  const segundos = (Date.now() - inicio) / 1000;
+  expect(segundos).toBeLessThanOrEqual(6);
+  await expect(page.locator(`${RESULTADOS} > li`).first()).toBeVisible();
+  writeFileSync(path.join(SALIDA, 'ps04-mapa-caido.json'), `${JSON.stringify({ avisoEnSegundos: segundos, listaDisponible: true }, null, 2)}\n`);
+});
+
+test('PS-06 EC-06: el criterio de orden se declara y el orden respeta el criterio elegido', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('¿Qué producto buscas?').fill('aceite');
+  await primerProducto(page).click();
+  await expect(page.locator('.criterio')).toContainText('Ordenado por: Precio por L, de menor a mayor');
+  const textos = await page.locator(`${RESULTADOS} .fila .unidad`).allTextContents();
+  const unitarios = textos.filter((t) => t.includes(' por L')).map((t) => Number(t.split(' por ')[0]!.replace(/\D/g, '')));
+  expect(unitarios.length).toBeGreaterThan(1);
+  expect([...unitarios].sort((a, b) => a - b)).toEqual(unitarios);
+});
+
+test('PA-ACC-01 EC-13: sin violaciones críticas ni graves de WCAG 2.2 AA en las vistas principales', async ({ page }) => {
+  const resumen: Record<string, unknown> = {};
+  const graves: unknown[] = [];
+  const auditar = async (nombre: string) => {
+    const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+    resumen[nombre] = r.violations.map((v) => ({ id: v.id, impacto: v.impact, nodos: v.nodes.length, ayuda: v.help }));
+    graves.push(...r.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious').map((v) => `${nombre}: ${v.id}`));
+  };
+  await page.goto('/');
+  await auditar('inicio');
+  await page.getByLabel('¿Qué producto buscas?').fill('arroz');
+  await primerProducto(page).click();
+  await expect(page.locator('.criterio')).toBeVisible();
+  await auditar('comparacion');
+  await nuevaCuentaEIngresar(page);
+  await auditar('cuenta');
+  await page.goto('/#registrar');
+  await auditar('registro');
+  writeFileSync(path.join(SALIDA, 'pa-acc-01-axe.json'), `${JSON.stringify(resumen, null, 2)}\n`);
+  expect(graves).toEqual([]);
+});

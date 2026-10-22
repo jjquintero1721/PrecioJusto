@@ -34,8 +34,8 @@ export function App() {
 
   const pestanas: Array<[Vista, string]> = [
     ['comparar', 'Comparar'],
-    ['registrar', 'Registrar precio'],
-    ['cuenta', s ? 'Mi cuenta' : 'Ingresar'],
+    ['registrar', 'Registrar'],
+    ['cuenta', s ? 'Mi cuenta' : 'Cuenta'],
     ...(s?.usuario.rol === 'moderador' ? ([['moderacion', 'Moderación']] as Array<[Vista, string]>) : []),
   ];
 
