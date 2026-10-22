@@ -1,0 +1,101 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.5 C:/Users/juanj/OneDrive/Desktop/Proyecto Nuclear 4/src/domain
+
+ ❯ src/anomalias.spec.ts (8 tests | 1 failed) 13ms
+   ❯ RN-07 v2: referencia del propio par (ADR-0023) (2)
+     × PU-ANO-07 marca un cambio mayor al 25 % frente al precio establecido del par aunque sea plausible en la ciudad 8ms
+ ❯ src/confianza.spec.ts (15 tests | 3 failed) 15ms
+   ❯ Modelo de confianza v2 (ADR-0023) (3)
+     × PU-CNF-13 con dos grupos de precios con confianza, el publicado queda como máximo «con advertencia» (conflicto) 4ms
+     × PU-CNF-14 un grupo minoritario de baja confianza (< 0,30) no genera conflicto 1ms
+     × PU-CNF-15 solo las fuentes calificadas (reputación ≥ 0,6 y cercanía) corroboran una anomalía: cuentas nuevas no la liberan 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/anomalias.spec.ts > RN-07 v2: referencia del propio par (ADR-0023) > PU-ANO-07 marca un cambio mayor al 25 % frente al precio establecido del par aunque sea plausible en la ciudad
+AssertionError: expected { anomalo: false, …(2) } to match object { anomalo: true, …(1) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "anomalo": true,
+-   "motivo": "cambio_frente_al_par",
++   "anomalo": false,
++   "motivo": "desviacion",
+  }
+
+ ❯ src/anomalias.spec.ts:49:15
+     47|   it('PU-ANO-07 marca un cambio mayor al 25 % frente al precio estable…
+     48|     const r = detectarAnomalia(10_900, { estadistica: est, precioDelPa…
+     49|     expect(r).toMatchObject({ anomalo: true, motivo: 'cambio_frente_al…
+       |               ^
+     50|     expect(detectarAnomalia(10_900, { estadistica: est }).anomalo).toB…
+     51|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/confianza.spec.ts > Modelo de confianza v2 (ADR-0023) > PU-CNF-13 con dos grupos de precios con confianza, el publicado queda como máximo «con advertencia» (conflicto)
+AssertionError: expected undefined to be true // Object.is equality
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ src/confianza.spec.ts:163:27
+    161|     const atacantes = [0, 1, 2].map((k) => reporte({ valorCop: 5600, f…
+    162|     const r = evaluar({ evidencias: [...legit, ...atacantes], tipoVige…
+    163|     expect(r.enConflicto).toBe(true);
+       |                           ^
+    164|     expect(r.estado).toBe('advertencia');
+    165|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/confianza.spec.ts > Modelo de confianza v2 (ADR-0023) > PU-CNF-14 un grupo minoritario de baja confianza (< 0,30) no genera conflicto
+AssertionError: expected undefined to be false // Object.is equality
+
+- Expected:
+false
+
++ Received:
+undefined
+
+ ❯ src/confianza.spec.ts:173:27
+    171|       ahora,
+    172|     });
+    173|     expect(r.enConflicto).toBe(false);
+       |                           ^
+    174|     expect(r.estado).toBe('vigente');
+    175|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/confianza.spec.ts > Modelo de confianza v2 (ADR-0023) > PU-CNF-15 solo las fuentes calificadas (reputación ≥ 0,6 y cercanía) corroboran una anomalía: cuentas nuevas no la liberan
+AssertionError: expected 'vigente' to be 'pendiente' // Object.is equality
+
+Expected: "pendiente"
+Received: "vigente"
+
+ ❯ src/confianza.spec.ts:179:84
+    177|   it('PU-CNF-15 solo las fuentes calificadas (reputación ≥ 0,6 y cerca…
+    178|     const sybil = Array.from({ length: 8 }, (_, k) => reporte({ valorC…
+    179|     expect(evaluar({ evidencias: sybil, tipoVigencia: 'empacado', ahor…
+       |                                                                                    ^
+    180|     const calificadas = Array.from({ length: 3 }, (_, k) => reporte({ …
+    181|     expect(evaluar({ evidencias: calificadas, tipoVigencia: 'empacado'…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed | 5 passed (7)
+      Tests  4 failed | 48 passed (52)
+   Start at  20:18:08
+   Duration  306ms (import 43%, transform 31%, tests 13%, worker 12%)
+

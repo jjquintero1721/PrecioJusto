@@ -39,3 +39,19 @@ describe('RN-07 Detección de anomalías', () => {
     expect(detectarAnomalia(4000, {})).toEqual({ anomalo: false, motivo: 'sin_referencia' });
   });
 });
+
+describe('RN-07 v2: referencia del propio par (ADR-0023)', () => {
+  // Dispersión realista entre tiendas (±20 %): 10 900 es plausible a nivel de ciudad (z ≈ 2,2).
+  const est = estadisticaRobusta([6800, 7200, 7600, 8000, 8200, 8400, 8800, 9200, 9600, 10_000]);
+
+  it('PU-ANO-07 marca un cambio mayor al 25 % frente al precio establecido del par aunque sea plausible en la ciudad', () => {
+    const r = detectarAnomalia(10_900, { estadistica: est, precioDelPar: { precioUnidad: 8000, fuentes: 2 } });
+    expect(r).toMatchObject({ anomalo: true, motivo: 'cambio_frente_al_par' });
+    expect(detectarAnomalia(10_900, { estadistica: est }).anomalo).toBe(false);
+  });
+
+  it('PU-ANO-08 tolera cambios reales moderados (≤ 25 %) y no usa pares sin precio establecido (< 2 fuentes)', () => {
+    expect(detectarAnomalia(9600, { estadistica: est, precioDelPar: { precioUnidad: 8000, fuentes: 3 } }).anomalo).toBe(false);
+    expect(detectarAnomalia(10_900, { estadistica: est, precioDelPar: { precioUnidad: 8000, fuentes: 1 } }).anomalo).toBe(false);
+  });
+});

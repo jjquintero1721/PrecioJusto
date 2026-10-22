@@ -154,3 +154,30 @@ describe('RN-05 / RN-06 Confianza y estado del precio', () => {
     expect(evaluarPrecio({ evidencias: [], tipoVigencia: 'fresco', ahora })).toBeNull();
   });
 });
+
+describe('Modelo de confianza v2 (ADR-0023)', () => {
+  it('PU-CNF-13 con dos grupos de precios con confianza, el publicado queda como máximo «con advertencia» (conflicto)', () => {
+    const legit = [reporte({ valorCop: 4100, fuente: 'a', pesoReputacion: 0.8 }), reporte({ valorCop: 4100, fuente: 'b', pesoReputacion: 0.8 })];
+    const atacantes = [0, 1, 2].map((k) => reporte({ valorCop: 5600, fuente: `x${k}`, pesoReputacion: 0.9 }));
+    const r = evaluar({ evidencias: [...legit, ...atacantes], tipoVigencia: 'empacado', ahora });
+    expect(r.enConflicto).toBe(true);
+    expect(r.estado).toBe('advertencia');
+  });
+
+  it('PU-CNF-14 un grupo minoritario de baja confianza (< 0,30) no genera conflicto', () => {
+    const r = evaluar({
+      evidencias: [reporte({ valorCop: 4100, fuente: 'a', pesoReputacion: 1 }), reporte({ valorCop: 4100, fuente: 'b', pesoReputacion: 1 }), reporte({ valorCop: 4100, fuente: 'c', pesoReputacion: 1 }), reporte({ valorCop: 5600, fuente: 'z', pesoReputacion: 0.4, cercaniaVerificada: false })],
+      tipoVigencia: 'empacado',
+      ahora,
+    });
+    expect(r.enConflicto).toBe(false);
+    expect(r.estado).toBe('vigente');
+  });
+
+  it('PU-CNF-15 solo las fuentes calificadas (reputación ≥ 0,6 y cercanía) corroboran una anomalía: cuentas nuevas no la liberan', () => {
+    const sybil = Array.from({ length: 8 }, (_, k) => reporte({ valorCop: 2400, fuente: `s${k}`, pesoReputacion: 0.4, cercaniaVerificada: false, pendiente: true }));
+    expect(evaluar({ evidencias: sybil, tipoVigencia: 'empacado', ahora }).estado).toBe('pendiente');
+    const calificadas = Array.from({ length: 3 }, (_, k) => reporte({ valorCop: 2400, fuente: `q${k}`, pesoReputacion: 0.7, cercaniaVerificada: true, pendiente: true }));
+    expect(evaluar({ evidencias: calificadas, tipoVigencia: 'empacado', ahora }).estado).not.toBe('pendiente');
+  });
+});
