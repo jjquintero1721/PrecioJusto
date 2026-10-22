@@ -4,7 +4,7 @@ import { defineConfig } from 'vitest/config';
 
 // SWC conserva los metadatos de decoradores que NestJS necesita para la inyección de dependencias.
 export default defineConfig({
-  plugins: [swc.vite({ module: { type: 'commonjs' } })],
+  plugins: [swc.vite({ module: { type: 'es6' } })],
   resolve: {
     alias: {
       '@pj/domain': path.resolve(__dirname, '../domain/src/index.ts'),

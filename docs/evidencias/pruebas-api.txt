@@ -1,0 +1,61 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.5 C:/Users/juanj/OneDrive/Desktop/Proyecto Nuclear 4/src/api
+      Coverage enabled with v8
+
+
+ Test Files  2 passed (2)
+      Tests  23 passed (23)
+   Start at  19:57:48
+   Duration  12.68s (tests 73%, import 22%, transform 4%)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   78.34 |    62.85 |   79.23 |   83.03 |                   
+ src               |      50 |      100 |      50 |      50 |                   
+  app.modulo.ts    |      50 |      100 |      50 |      50 | 24-31             
+ src/comun         |   91.34 |    80.85 |   93.54 |   94.56 |                   
+  auth.ts          |   89.28 |    85.71 |     100 |   95.83 | 44                
+  cache.ts         |     100 |     90.9 |     100 |     100 | 23                
+  eventos.ts       |      80 |      100 |      75 |     100 |                   
+  http.ts          |   81.81 |       50 |     100 |   85.71 | 41-42,51          
+  reloj.ts         |       0 |      100 |       0 |       0 | 8                 
+ src/infra         |   74.13 |      100 |   59.45 |   72.72 |                   
+  esquema.ts       |   68.08 |      100 |   46.42 |    65.9 | ...73-175,203,214 
+ ...dulos/catalogo |   54.76 |    26.31 |   68.75 |   56.75 |                   
+  ...ontrolador.ts |      60 |      100 |      50 |      60 | 21-28             
+  ...o.servicio.ts |   54.05 |    26.31 |      75 |   56.25 | 50,75,111-139     
+ ...os/comparacion |   84.78 |    66.66 |     100 |   91.89 |                   
+  ...n.servicio.ts |      85 |    67.64 |     100 |   90.62 | 14-16             
+  index.ts         |   83.33 |       50 |     100 |     100 | 22                
+ ...ulos/confianza |   73.68 |    67.85 |   88.88 |   75.86 |                   
+  ...a.servicio.ts |   73.68 |    67.85 |   88.88 |   75.86 | 74-93,134         
+ ...tablecimientos |   88.88 |       72 |   91.66 |      92 |                   
+  ...ontrolador.ts |      60 |      100 |      75 |      60 | 19-20             
+  ...s.servicio.ts |   95.45 |       72 |     100 |     100 | 34-42,47,62       
+ ...ulos/identidad |   61.33 |    41.66 |      60 |   68.18 |                   
+  ...d.servicio.ts |   64.28 |    44.11 |   63.63 |   72.91 | ...-73,88-106,119 
+  index.ts         |   52.63 |        0 |   55.55 |   55.55 | 25,40-56          
+ ...los/moderacion |   66.66 |    43.33 |   93.75 |   76.05 |                   
+  index.ts         |     100 |       50 |     100 |     100 | 29                
+  ...n.servicio.ts |   64.47 |     43.1 |    90.9 |   74.24 | ...34,137,140-142 
+ ...odulos/precios |   89.39 |    69.36 |   86.95 |   95.79 |                   
+  ...ra-precios.ts |      75 |    72.22 |      60 |   81.81 | 81-85             
+  ...ontrolador.ts |   83.33 |       75 |      75 |    90.9 | 46                
+  proyector.ts     |     100 |    64.28 |     100 |     100 | 54,73-74,109      
+  ...ar-reporte.ts |   89.65 |    68.08 |     100 |   98.03 | 51                
+  votar-precio.ts  |      88 |    71.42 |     100 |   95.45 | 29                
+ src/openapi       |     100 |    86.36 |     100 |     100 |                   
+  documento.ts     |     100 |    86.36 |     100 |     100 | 59,64-65          
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 78.34% ( 492/628 )
+Branches     : 62.85% ( 242/385 )
+Functions    : 79.23% ( 145/183 )
+Lines        : 83.03% ( 460/554 )
+================================================================================

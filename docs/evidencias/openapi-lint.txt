@@ -1,0 +1,9 @@
+npm notice run preciojusto-quindio@0.1.0 npx
+npm notice run openapi lint docs/api/openapi.json --format=stylish
+No configurations were provided -- using built in recommended configuration by default.
+
+validating docs\api\openapi.json...
+docs\api\openapi.json: validated in 33ms
+
+Woohoo! Your API description is valid. 🎉
+

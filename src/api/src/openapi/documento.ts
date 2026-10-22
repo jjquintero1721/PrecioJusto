@@ -66,17 +66,21 @@ export function documentoOpenApi(): Record<string, unknown> {
         ...(r.respuesta?.esquema ? { content: { 'application/json': { schema: esquema(r.respuesta.esquema, 'output') } } } : {}),
       },
     };
-    for (const e of r.errores ?? []) {
+    // 400 si hay entrada que validar y 429 siempre: el límite general por IP aplica a todas las rutas.
+    const errores = new Set([...(r.errores ?? []), ...(r.consulta || r.cuerpo ? [400] : []), 429]);
+    for (const e of [...errores].sort()) {
       respuestas[String(e)] = { description: 'Error (RFC 9457)', content: { 'application/problem+json': { schema: { $ref: '#/components/schemas/Problema' } } } };
     }
     paths[r.ruta] ??= {};
     paths[r.ruta]![r.metodo] = {
+      operationId: `${r.metodo}${r.ruta.replace(/\{(\w+)\}/g, 'Por_$1').replace(/[^a-zA-Z0-9]+(\w)/g, (_, c: string) => c.toUpperCase())}`,
       tags: [r.etiqueta],
       summary: r.resumen,
       ...(parametros.length > 0 ? { parameters: parametros } : {}),
       ...(r.cuerpo ? { requestBody: { required: true, content: { 'application/json': { schema: esquema(r.cuerpo, 'input') } } } } : {}),
       responses: respuestas,
-      ...(r.seguridad ? { security: [{ bearer: [] }] } : {}),
+      // Lista vacía = ruta pública explícita.
+      security: r.seguridad ? [{ bearer: [] }] : [],
     };
   }
   return {
