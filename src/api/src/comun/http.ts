@@ -43,7 +43,7 @@ export class FiltroProblemas implements ExceptionFilter {
     } else if (error instanceof HttpException) {
       status = error.getStatus();
       const r = error.getResponse();
-      cuerpo = typeof r === 'string' ? { title: r } : { title: error.message, ...(r as object) };
+      cuerpo = typeof r === 'string' ? { title: r } : { title: error.message, ...r };
       delete cuerpo['statusCode'];
       delete cuerpo['message'];
       if (!cuerpo['title']) cuerpo['title'] = error.message;

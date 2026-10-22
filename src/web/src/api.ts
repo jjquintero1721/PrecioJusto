@@ -40,6 +40,6 @@ export async function api<T>(ruta: string, opciones: { metodo?: string; cuerpo?:
   if (r.status === 401 && token && opciones.reintento !== false && (await renovar())) {
     return api<T>(ruta, { ...opciones, reintento: false });
   }
-  if (!r.ok) throw new ErrorApi(r.status, await r.json().catch(() => ({ title: r.statusText })));
+  if (!r.ok) throw new ErrorApi(r.status, (await r.json().catch(() => ({ title: r.statusText }))) as ErrorApi['problema']);
   return (r.status === 204 ? undefined : await r.json()) as T;
 }

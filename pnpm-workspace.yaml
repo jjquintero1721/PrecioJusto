@@ -9,3 +9,8 @@ allowBuilds:
   cpu-features: false
   protobufjs: false
   ssh2: false
+
+# Corrección de seguridad (INC-02): fastify < 5.12.5 tiene avisos altos (GHSA); se fuerza la versión corregida
+# también para @nestjs/platform-fastify.
+overrides:
+  fastify: ^5.12.5

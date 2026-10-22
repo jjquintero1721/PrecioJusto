@@ -45,6 +45,15 @@ export const RUTAS: Ruta[] = [
   { metodo: 'get', ruta: '/salud', resumen: 'Estado del servicio y de la base de datos', etiqueta: 'operacion', respuesta: { codigo: 200, descripcion: 'En servicio' } },
 ];
 
+/** Identificador de operación: getEstablecimientosPorId, postReportesPorIdVotos… (sin expresiones regulares). */
+function idOperacion(r: Ruta): string {
+  const palabras = r.ruta
+    .split('/')
+    .filter(Boolean)
+    .flatMap((p) => (p.startsWith('{') ? ['por', p.slice(1, -1)] : p.split('-')));
+  return r.metodo + palabras.map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join('');
+}
+
 function esquema(s: ZodType, io: 'input' | 'output'): Record<string, unknown> {
   const { $schema: _omitido, ...resto } = z.toJSONSchema(s, { io, unrepresentable: 'any' }) as Record<string, unknown>;
   return resto;
@@ -68,12 +77,12 @@ export function documentoOpenApi(): Record<string, unknown> {
     };
     // 400 si hay entrada que validar y 429 siempre: el límite general por IP aplica a todas las rutas.
     const errores = new Set([...(r.errores ?? []), ...(r.consulta || r.cuerpo ? [400] : []), 429]);
-    for (const e of [...errores].sort()) {
+    for (const e of [...errores].sort((a, b) => a - b)) {
       respuestas[String(e)] = { description: 'Error (RFC 9457)', content: { 'application/problem+json': { schema: { $ref: '#/components/schemas/Problema' } } } };
     }
     paths[r.ruta] ??= {};
     paths[r.ruta]![r.metodo] = {
-      operationId: `${r.metodo}${r.ruta.replace(/\{(\w+)\}/g, 'Por_$1').replace(/[^a-zA-Z0-9]+(\w)/g, (_, c: string) => c.toUpperCase())}`,
+      operationId: idOperacion(r),
       tags: [r.etiqueta],
       summary: r.resumen,
       ...(parametros.length > 0 ? { parameters: parametros } : {}),

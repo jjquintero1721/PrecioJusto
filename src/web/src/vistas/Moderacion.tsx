@@ -68,7 +68,7 @@ export function Moderacion() {
             )}
             <div className="grupo-botones">
               {ACCIONES.filter(([a]) => c.objeto_tipo === 'reporte' || a === 'descartar').map(([a, texto]) => (
-                <button key={a} className="secundario" onClick={() => decidir(c, a)}>
+                <button key={a} className="secundario" onClick={() => void decidir(c, a)}>
                   {texto}
                 </button>
               ))}

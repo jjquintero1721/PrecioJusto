@@ -64,8 +64,8 @@ async function principal(): Promise<void> {
     await app.close();
     process.exit(0);
   };
-  process.on('SIGTERM', detener);
-  process.on('SIGINT', detener);
+  process.on('SIGTERM', () => void detener());
+  process.on('SIGINT', () => void detener());
 }
 
 if (require.main === module) void principal();

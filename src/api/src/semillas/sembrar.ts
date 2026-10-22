@@ -119,6 +119,7 @@ export async function sembrar(db: Db, opciones: { ahora: Date; contrasenaDemo: s
   }
 
   // Referencia mayorista real (SIPSA, DANE) para los productos frescos mapeados.
+  // eslint-disable-next-line security/detect-non-literal-fs-filename -- ruta fija derivada de __dirname
   const csv = readFileSync(path.resolve(__dirname, '../../semillas/sipsa_armenia_mercar.csv'), 'utf8').trim().split('\n').slice(1);
   for (const linea of csv) {
     const m = linea.match(/^([^,]+),"([^"]+)","([^"]+)",([\d.]+)$/);

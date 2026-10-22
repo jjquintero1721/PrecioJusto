@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { CircleMarker, MapContainer, Popup, TileLayer } from 'react-leaflet';
 
 /** Proveedor de teselas configurable (ADR-0007); por defecto, teselas públicas de OpenStreetMap. */
-const URL_TESELAS = import.meta.env['VITE_TILE_URL'] ?? 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-const ATRIBUCION = import.meta.env['VITE_TILE_ATTRIBUTION'] ?? '&copy; <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a>';
+const URL_TESELAS = import.meta.env.VITE_TILE_URL ?? 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const ATRIBUCION = import.meta.env.VITE_TILE_ATTRIBUTION ?? '&copy; <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a>';
 const ESPERA_MS = 5000;
 
 export interface Marcador {

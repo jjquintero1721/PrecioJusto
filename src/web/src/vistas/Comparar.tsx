@@ -73,7 +73,7 @@ export function Comparar() {
         </p>
       )}
       {!producto ? (
-        <BuscarProducto alElegir={setProducto} enfocar />
+        <BuscarProducto alElegir={setProducto} />
       ) : (
         <>
           <div className="fila">
@@ -110,7 +110,7 @@ export function Comparar() {
           <fieldset>
             <legend>Dónde buscar</legend>
             <div className="grupo-botones">
-              <button className="secundario" onClick={usarUbicacion}>
+              <button className="secundario" onClick={() => void usarUbicacion()}>
                 Usar mi ubicación
               </button>
             </div>
@@ -197,8 +197,8 @@ function Resultado({
 }: {
   p: PrecioComparado;
   puedeVotar: boolean;
-  votar: (p: PrecioComparado, t: 'confirma' | 'refuta') => void;
-  denunciar: (p: PrecioComparado) => void;
+  votar: (p: PrecioComparado, t: 'confirma' | 'refuta') => Promise<void>;
+  denunciar: (p: PrecioComparado) => Promise<void>;
   corregir: (p: PrecioComparado) => void;
 }) {
   return (
@@ -223,15 +223,15 @@ function Resultado({
       <div className="grupo-botones">
         {puedeVotar && (
           <>
-            <button className="secundario" onClick={() => votar(p, 'confirma')} aria-label={`Confirmar el precio de ${p.establecimiento.nombre}`}>
+            <button className="secundario" onClick={() => void votar(p, 'confirma')} aria-label={`Confirmar el precio de ${p.establecimiento.nombre}`}>
               Lo vi igual
             </button>
-            <button className="secundario" onClick={() => votar(p, 'refuta')} aria-label={`Refutar el precio de ${p.establecimiento.nombre}`}>
+            <button className="secundario" onClick={() => void votar(p, 'refuta')} aria-label={`Refutar el precio de ${p.establecimiento.nombre}`}>
               Ya no es así
             </button>
           </>
         )}
-        <button className="secundario" onClick={() => denunciar(p)}>
+        <button className="secundario" onClick={() => void denunciar(p)}>
           Reportar error
         </button>
         <button className="secundario" onClick={() => corregir(p)}>
@@ -281,7 +281,7 @@ function SolicitudCorreccion({ precio, cerrar, alEnviar }: { precio: PrecioCompa
       <label htmlFor="contacto-corr">Correo o teléfono de contacto</label>
       <input id="contacto-corr" value={contacto} onChange={(e) => setContacto(e.target.value)} autoComplete="email" />
       <div className="grupo-botones">
-        <button className="primario" onClick={enviar} disabled={descripcion.trim().length < 5 || contacto.trim().length < 5}>
+        <button className="primario" onClick={() => void enviar()} disabled={descripcion.trim().length < 5 || contacto.trim().length < 5}>
           Enviar solicitud
         </button>
         <button className="secundario" onClick={cerrar}>

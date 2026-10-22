@@ -3,7 +3,7 @@ import { useEffect, useId, useState } from 'react';
 import { api } from '../api';
 
 /** Búsqueda de productos tolerante a errores de escritura (RF-01). */
-export function BuscarProducto({ alElegir, enfocar = false }: { alElegir: (p: Producto) => void; enfocar?: boolean }) {
+export function BuscarProducto({ alElegir }: { alElegir: (p: Producto) => void }) {
   const id = useId();
   const [texto, setTexto] = useState('');
   const [resultados, setResultados] = useState<Producto[]>([]);
@@ -14,7 +14,7 @@ export function BuscarProducto({ alElegir, enfocar = false }: { alElegir: (p: Pr
       setResultados([]);
       return;
     }
-    const t = setTimeout(async () => {
+    const buscar = async () => {
       setEstado('buscando');
       try {
         const r = await api<{ items: Producto[] }>(`/productos?q=${encodeURIComponent(texto.trim())}&limite=8`);
@@ -23,7 +23,8 @@ export function BuscarProducto({ alElegir, enfocar = false }: { alElegir: (p: Pr
       } catch {
         setEstado('error');
       }
-    }, 250);
+    };
+    const t = setTimeout(() => void buscar(), 250);
     return () => clearTimeout(t);
   }, [texto]);
 
@@ -33,7 +34,6 @@ export function BuscarProducto({ alElegir, enfocar = false }: { alElegir: (p: Pr
       <input
         id={id}
         type="search"
-        autoFocus={enfocar}
         autoComplete="off"
         placeholder="Ej.: arroz, aceite, tomate"
         value={texto}

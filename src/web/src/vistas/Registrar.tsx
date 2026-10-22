@@ -123,7 +123,7 @@ export function Registrar() {
 
       <h3>1. Producto</h3>
       {!producto ? (
-        <BuscarProducto alElegir={elegirProducto} enfocar />
+        <BuscarProducto alElegir={elegirProducto} />
       ) : (
         <div>
           <div className="fila">
@@ -157,7 +157,7 @@ export function Registrar() {
       ) : (
         <div>
           <div className="grupo-botones">
-            <button className="secundario" onClick={usarUbicacion}>
+            <button className="secundario" onClick={() => void usarUbicacion()}>
               Sugerir los más cercanos
             </button>
           </div>
@@ -178,7 +178,7 @@ export function Registrar() {
         {unitario ? `Equivale a ${pesos.format(unitario.valor)} por ${unitario.unidadBase}.` : 'Escribe solo números, sin puntos.'}
       </p>
       <div className="grupo-botones">
-        <button className="primario" onClick={enviar} disabled={!presentacion || !establecimiento || !unitario || enviando}>
+        <button className="primario" onClick={() => void enviar()} disabled={!presentacion || !establecimiento || !unitario || enviando}>
           {enviando ? 'Enviando…' : 'Registrar precio'}
         </button>
       </div>

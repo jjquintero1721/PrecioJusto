@@ -73,7 +73,7 @@ function Ingreso() {
       <div className="grupo-botones">
         {modo === 'ingresar' ? (
           <>
-            <button className="primario" onClick={ingresar}>
+            <button className="primario" onClick={() => void ingresar()}>
               Ingresar
             </button>
             <button className="secundario" onClick={() => setModo('registrarse')}>
@@ -82,7 +82,7 @@ function Ingreso() {
           </>
         ) : (
           <>
-            <button className="primario" onClick={registrarse} disabled={!autoriza}>
+            <button className="primario" onClick={() => void registrarse()} disabled={!autoriza}>
               Crear cuenta
             </button>
             <button className="secundario" onClick={() => setModo('ingresar')}>
@@ -131,13 +131,13 @@ function MiCuenta({ s }: { s: DatosSesion }) {
       )}
       {enCola > 0 && <p className="aviso advertencia">Tienes {enCola} precio(s) guardados sin conexión, pendientes de envío.</p>}
       <div className="grupo-botones">
-        <button className="secundario" onClick={() => api<Record<string, unknown>>('/me/datos').then(setDatos)}>
+        <button className="secundario" onClick={() => void api<Record<string, unknown>>('/me/datos').then(setDatos)}>
           Ver mis datos personales
         </button>
-        <button className="secundario" onClick={cerrar}>
+        <button className="secundario" onClick={() => void cerrar()}>
           Cerrar sesión
         </button>
-        <button className="secundario" onClick={suprimir}>
+        <button className="secundario" onClick={() => void suprimir()}>
           Eliminar mi cuenta
         </button>
       </div>

@@ -26,9 +26,10 @@ export function App() {
       const r = await sincronizar().catch(() => null);
       if (r && r.enviados > 0) setAnuncio(`Se enviaron ${r.enviados} precio(s) que estaban pendientes.`);
     };
-    void enviar();
-    addEventListener('online', enviar);
-    return () => removeEventListener('online', enviar);
+    const alConectar = () => void enviar();
+    alConectar();
+    addEventListener('online', alConectar);
+    return () => removeEventListener('online', alConectar);
   }, [s]);
 
   const pestanas: Array<[Vista, string]> = [

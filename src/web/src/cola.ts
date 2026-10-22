@@ -50,5 +50,5 @@ export async function sincronizar(): Promise<{ enviados: number; rechazados: num
       }
     }
   }
-  return { enviados, rechazados, restantes: (await db.count('pendientes')) as number };
+  return { enviados, rechazados, restantes: await db.count('pendientes') };
 }

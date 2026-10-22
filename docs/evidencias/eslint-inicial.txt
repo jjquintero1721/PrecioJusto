@@ -1,0 +1,85 @@
+
+C:\Users\juanj\OneDrive\Desktop\Proyecto Nuclear 4\src\api\src\api.int.spec.ts
+   48:12  error  Unsafe call of an `any` typed value                                                @typescript-eslint/no-unsafe-call
+  117:12  error  This assertion is unnecessary since it does not change the type of the expression  @typescript-eslint/no-unnecessary-type-assertion
+  147:12  error  Unsafe call of an `any` typed value                                                @typescript-eslint/no-unsafe-call
+  248:12  error  Unsafe call of an `any` typed value                                                @typescript-eslint/no-unsafe-call
+
+C:\Users\juanj\OneDrive\Desktop\Proyecto Nuclear 4\src\api\src\comun\http.ts
+  46:83  error  This assertion is unnecessary since it does not change the type of the expression  @typescript-eslint/no-unnecessary-type-assertion
+
+C:\Users\juanj\OneDrive\Desktop\Proyecto Nuclear 4\src\api\src\modulos\identidad\index.ts
+  40:19  warning  Variable Assigned to Object Injection Sink  security/detect-object-injection
+
+C:\Users\juanj\OneDrive\Desktop\Proyecto Nuclear 4\src\api\src\modulos\precios\registrar-reporte.ts
+  103:18   warning  Generic Object Injection Sink  security/detect-object-injection
+  145:159  warning  Generic Object Injection Sink  security/detect-object-injection
+
+C:\Users\juanj\OneDrive\Desktop\Proyecto Nuclear 4\src\api\src\openapi\exportar.ts
+  6:1  warning  Found writeFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+
+C:\Users\juanj\OneDrive\Desktop\Proyecto Nuclear 4\src\api\src\semillas\sembrar.ts
+  122:15   warning  Found readFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+  151:79   warning  Generic Object Injection Sink                                                   security/detect-object-injection
+  151:103  warning  Generic Object Injection Sink                                                   security/detect-object-injection
+  160:79   warning  Generic Object Injection Sink                                                   security/detect-object-injection
+  160:109  warning  Generic Object Injection Sink                                                   security/detect-object-injection
+
+C:\Users\juanj\OneDrive\Desktop\Proyecto Nuclear 4\src\api\src\worker.ts
+  67:25  error  Promise returned in function argument where a void return was expected  @typescript-eslint/no-misused-promises
+  68:24  error  Promise returned in function argument where a void return was expected  @typescript-eslint/no-misused-promises
+
+C:\Users\juanj\OneDrive\Desktop\Proyecto Nuclear 4\src\domain\src\estadistica.ts
+  5:31  warning  Generic Object Injection Sink  security/detect-object-injection
+  5:52  warning  Generic Object Injection Sink  security/detect-object-injection
+
+C:\Users\juanj\OneDrive\Desktop\Proyecto Nuclear 4\src\domain\src\unidades.ts
+  36:10  warning  Generic Object Injection Sink  security/detect-object-injection
+  40:21  warning  Generic Object Injection Sink  security/detect-object-injection
+
+C:\Users\juanj\OneDrive\Desktop\Proyecto Nuclear 4\src\domain\src\vigencia.ts
+  29:45  warning  Variable Assigned to Object Injection Sink  security/detect-object-injection
+  37:57  warning  Generic Object Injection Sink               security/detect-object-injection
+
+C:\Users\juanj\OneDrive\Desktop\Proyecto Nuclear 4\src\web\src\App.tsx
+  30:32  error  Promise returned in function argument where a void return was expected  @typescript-eslint/no-misused-promises
+  31:48  error  Promise returned in function argument where a void return was expected  @typescript-eslint/no-misused-promises
+
+C:\Users\juanj\OneDrive\Desktop\Proyecto Nuclear 4\src\web\src\api.ts
+  43:43  error  Unsafe argument of type `any` assigned to a parameter of type `{ title?: string | undefined; detail?: string | undefined; errores?: { campo: string; mensaje: string; }[] | undefined; candidatos?: unknown[] | undefined; }`  @typescript-eslint/no-unsafe-argument
+
+C:\Users\juanj\OneDrive\Desktop\Proyecto Nuclear 4\src\web\src\cola.ts
+  53:45  error  The type arguments for this generic call may be inferred from the assertion. Specify them explicitly instead  @typescript-eslint/no-unnecessary-type-assertion
+
+C:\Users\juanj\OneDrive\Desktop\Proyecto Nuclear 4\src\web\src\vistas\BuscarProducto.tsx
+  17:26  error  Promise returned in function argument where a void return was expected  @typescript-eslint/no-misused-promises
+
+C:\Users\juanj\OneDrive\Desktop\Proyecto Nuclear 4\src\web\src\vistas\Comparar.tsx
+  113:54   error  Promise-returning function provided to attribute where a void return was expected  @typescript-eslint/no-misused-promises
+  178:139  error  Promise-returning function provided to attribute where a void return was expected  @typescript-eslint/no-misused-promises
+  178:157  error  Promise-returning function provided to attribute where a void return was expected  @typescript-eslint/no-misused-promises
+  284:46   error  Promise-returning function provided to attribute where a void return was expected  @typescript-eslint/no-misused-promises
+
+C:\Users\juanj\OneDrive\Desktop\Proyecto Nuclear 4\src\web\src\vistas\Cuenta.tsx
+   76:50  error  Promise-returning function provided to attribute where a void return was expected  @typescript-eslint/no-misused-promises
+   85:50  error  Promise-returning function provided to attribute where a void return was expected  @typescript-eslint/no-misused-promises
+  134:48  error  Promise-returning function provided to attribute where a void return was expected  @typescript-eslint/no-misused-promises
+  137:48  error  Promise-returning function provided to attribute where a void return was expected  @typescript-eslint/no-misused-promises
+  140:48  error  Promise-returning function provided to attribute where a void return was expected  @typescript-eslint/no-misused-promises
+
+C:\Users\juanj\OneDrive\Desktop\Proyecto Nuclear 4\src\web\src\vistas\Mapa.tsx
+   5:7   error  Unsafe assignment of an `any` value  @typescript-eslint/no-unsafe-assignment
+   6:7   error  Unsafe assignment of an `any` value  @typescript-eslint/no-unsafe-assignment
+  39:16  error  Unsafe assignment of an `any` value  @typescript-eslint/no-unsafe-assignment
+  40:24  error  Unsafe assignment of an `any` value  @typescript-eslint/no-unsafe-assignment
+
+C:\Users\juanj\OneDrive\Desktop\Proyecto Nuclear 4\src\web\src\vistas\Moderacion.tsx
+  71:64  error  Promise-returning function provided to attribute where a void return was expected  @typescript-eslint/no-misused-promises
+
+C:\Users\juanj\OneDrive\Desktop\Proyecto Nuclear 4\src\web\src\vistas\Registrar.tsx
+  160:52  error  Promise-returning function provided to attribute where a void return was expected  @typescript-eslint/no-misused-promises
+  181:46  error  Promise-returning function provided to attribute where a void return was expected  @typescript-eslint/no-misused-promises
+
+✖ 43 problems (28 errors, 15 warnings)
+  2 errors and 0 warnings potentially fixable with the `--fix` option.
+

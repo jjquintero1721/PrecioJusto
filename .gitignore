@@ -67,3 +67,6 @@ desktop.ini
 # --- Material de terceros (guía del docente; se consulta localmente) ---
 GUIA_PROYECTO.pdf
 tools/.lo-perfil/
+
+# Reportes temporales de análisis
+reportes/

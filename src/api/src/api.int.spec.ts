@@ -114,7 +114,7 @@ describe('Registro de precios y confianza', () => {
       expect(ultimo.status).toBe(201);
       if (i === 0) expect((await pedir(e, 'POST', `/reportes/${r.cuerpo.reporteId}/votos`, { cuerpo: { tipo: 'confirma' }, token: votante.token })).status).toBe(409);
     }
-    expect(ultimo!.cuerpo.estado).toBe('vigente');
+    expect(ultimo?.cuerpo.estado).toBe('vigente');
   });
 
   it('PI-LIM-01 se rechazan con 429 los excesos de aportes (20 en 10 min; mismo par en 24 h)', async () => {
