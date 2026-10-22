@@ -29,6 +29,8 @@ export interface ResultadoPrecio {
   observadoEn: Date;
   reporteIds: string[];
   gruposAlternativos: number;
+  /** Hay otro grupo publicado con confianza suficiente: ningún precio se muestra como vigente (ADR-0023). */
+  enConflicto: boolean;
 }
 
 /** Parámetros del modelo de confianza (ADR-0009). Son hipótesis iniciales a calibrar. */
@@ -40,6 +42,7 @@ export const PARAMETROS_CONFIANZA = {
   toleranciaRelativa: 0.02,
   toleranciaAbsolutaCop: 50,
   fuentesParaCorroborarAnomalia: 3, // el autor + dos fuentes independientes
+  reputacionCalificada: 0.6, // solo estas fuentes, con cercanía verificada, corroboran una anomalía (ADR-0023)
   reputacion: { minimo: 0.4, inicial: 0.6, maximo: 1, horasCuentaNueva: 72, aceptadosParaMaximo: 20 },
 } as const;
 
@@ -104,7 +107,8 @@ function evaluarGrupo(grupo: Evidencia[], evidencias: Evidencia[], tipoVigencia:
   const pesosFavor = pesosPorFuente(aFavor, tipoVigencia, ahora);
   const confianza = combinar(pesosFavor, pesosPorFuente(votos.filter((v) => v.tipo === 'refutacion'), tipoVigencia, ahora));
   const observadoEn = new Date(Math.max(...aFavor.map((e) => e.observadoEn.getTime())));
-  const pendiente = grupo.some((r) => r.pendiente) && pesosFavor.length < P.fuentesParaCorroborarAnomalia;
+  const calificadas = new Set(aFavor.filter((e) => e.pesoReputacion >= P.reputacionCalificada && e.cercaniaVerificada).map((e) => e.fuente));
+  const pendiente = grupo.some((r) => r.pendiente) && calificadas.size < P.fuentesParaCorroborarAnomalia;
   return {
     valorCop: Math.round(mediana(grupo.map((r) => r.valorCop))),
     confianza,
@@ -122,8 +126,11 @@ export function evaluarPrecio(entrada: { evidencias: Evidencia[]; tipoVigencia: 
   const reportes = evidencias.filter((e) => e.tipo === 'reporte' || e.tipo === 'reporte_con_foto');
   if (reportes.length === 0) return null;
   const grupos = agruparPorCoincidencia(reportes);
-  const [mejor] = grupos
+  // Un grupo pendiente de corroboración nunca desplaza a uno publicado.
+  const [mejor, ...otros] = grupos
     .map((g) => evaluarGrupo(g, evidencias, tipoVigencia, ahora))
-    .sort((a, b) => b.confianza - a.confianza || b.observadoEn.getTime() - a.observadoEn.getTime());
-  return { ...mejor!, gruposAlternativos: grupos.length - 1 };
+    .sort((a, b) => Number(a.estado === 'pendiente') - Number(b.estado === 'pendiente') || b.confianza - a.confianza || b.observadoEn.getTime() - a.observadoEn.getTime());
+  const enConflicto = otros.some((g) => g.estado !== 'pendiente' && g.estado !== 'no_vigente' && g.confianza >= P.umbralAdvertencia);
+  const estado = enConflicto && mejor!.estado === 'vigente' ? 'advertencia' : mejor!.estado;
+  return { ...mejor!, estado, enConflicto, gruposAlternativos: grupos.length - 1 };
 }
