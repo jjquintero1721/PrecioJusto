@@ -66,7 +66,10 @@ export class ComparacionServicio {
   private aContrato(f: FilaPrecioVigente, ahora: Date): PrecioComparado {
     const observado = new Date(f.observado_en);
     const partes = [`${f.fuentes} ${f.fuentes === 1 ? 'fuente' : 'fuentes'}`, haceTexto(observado, ahora)];
-    if (f.estado === 'advertencia') partes.push(f.confianza < 0.6 ? 'pocas confirmaciones' : 'puede estar desactualizado');
+    if (f.estado === 'advertencia') {
+      const motivo = Number(f.confianza) >= 0.6 ? 'puede estar desactualizado' : f.fuentes > 1 ? 'confianza media' : 'pocas confirmaciones';
+      partes.push(motivo);
+    }
     if (f.en_revision) partes.push('en revisión por solicitud del comercio');
     if (f.origen === 'sintetico') partes.push('dato de demostración');
     return {

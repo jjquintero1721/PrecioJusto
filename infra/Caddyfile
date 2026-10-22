@@ -1,0 +1,32 @@
+# Proxy inverso (ADR-0017, ADR-0019). Sin bitácora de accesos: la API registra rutas sin cadena de
+# consulta, de modo que las coordenadas de las consultas de cercanía nunca se registran (ADR-0018).
+{
+	admin off
+}
+
+:80 {
+	encode zstd gzip
+
+	header {
+		Content-Security-Policy "default-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Content-Type-Options "nosniff"
+		Permissions-Policy "geolocation=(self), camera=(), microphone=()"
+		-Server
+	}
+
+	handle /api/* {
+		# Reparte la carga entre las réplicas de la API que resuelve el DNS de Docker.
+		reverse_proxy {
+			dynamic a api 3000
+			lb_policy round_robin
+			health_uri /api/v1/salud
+		}
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

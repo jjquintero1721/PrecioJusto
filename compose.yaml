@@ -1,0 +1,68 @@
+# Despliegue reproducible (ADR-0017): `docker compose up --build` levanta la base, carga las semillas,
+# y arranca dos réplicas de la API, el worker y el proxy con la PWA en http://localhost:8080.
+# Los valores por defecto son SOLO para desarrollo local; en un servidor se definen en .env (ver .env.example).
+name: preciojusto
+
+x-entorno: &entorno
+  DATABASE_URL: postgres://${POSTGRES_USER:-pj}:${POSTGRES_PASSWORD:-pj-solo-desarrollo}@db:5432/${POSTGRES_DB:-preciojusto}
+  JWT_SECRETO: ${JWT_SECRETO:-solo-desarrollo-cambiar-en-produccion-0000000}
+  CLAVE_CIFRADO: ${CLAVE_CIFRADO:-00000000000000000000000000000000000000000000000000000000000000aa}
+  MOSTRAR_SINTETICOS: ${MOSTRAR_SINTETICOS:-true}
+  VERIFICACION_AUTOMATICA: ${VERIFICACION_AUTOMATICA:-true}
+  MIGRAR_AL_INICIAR: "false"
+  SEMILLA_CONTRASENA_DEMO: ${SEMILLA_CONTRASENA_DEMO:-PrecioJusto-demo-2026}
+  LIMITE_LECTURAS_POR_MINUTO: ${LIMITE_LECTURAS_POR_MINUTO:-120}
+
+services:
+  db:
+    image: postgis/postgis:16-3.4-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-pj}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pj-solo-desarrollo}
+      POSTGRES_DB: ${POSTGRES_DB:-preciojusto}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  semillas:
+    build: { context: ., dockerfile: infra/Dockerfile, target: api }
+    image: preciojusto-api
+    command: ["node", "dist/semillas/sembrar.js"]
+    environment: *entorno
+    depends_on:
+      db: { condition: service_healthy }
+    restart: "no"
+
+  api:
+    image: preciojusto-api
+    environment: *entorno
+    depends_on:
+      semillas: { condition: service_completed_successfully }
+    deploy:
+      replicas: 2
+    restart: unless-stopped
+
+  worker:
+    image: preciojusto-api
+    command: ["node", "dist/worker.js"]
+    environment: *entorno
+    healthcheck: { disable: true }
+    depends_on:
+      semillas: { condition: service_completed_successfully }
+    restart: unless-stopped
+
+  web:
+    build: { context: ., dockerfile: infra/Dockerfile, target: web }
+    ports:
+      - "${PUERTO_WEB:-8080}:80"
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+
+volumes:
+  pgdata:

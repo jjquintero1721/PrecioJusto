@@ -1,0 +1,12 @@
+**/node_modules
+**/dist
+**/coverage
+.git
+.claude
+docs
+entregables
+tools/.lo-perfil
+tests/carga/resultados
+**/*.log
+.env
+.env.*
