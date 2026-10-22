@@ -18,6 +18,7 @@ export type FilaPrecioVigente = {
   observado_en: Date;
   origen: 'comunidad' | 'referencia' | 'sintetico';
   en_revision: boolean;
+  en_conflicto: boolean;
   e_nombre: string;
   e_tipo: string;
   e_direccion: string | null;
@@ -53,7 +54,7 @@ export class LecturaPrecios {
     const estados = q.incluirAdvertencia ? sql`('vigente', 'advertencia')` : sql`('vigente')`;
     const filas = await this.db.execute<FilaPrecioVigente>(sql`
       SELECT pv.reporte_id, pv.presentacion_id, pv.establecimiento_id, pv.producto_id, pv.valor_cop, pv.precio_unidad,
-             pv.unidad_base, pv.confianza, pv.estado, pv.fuentes, pv.confirmaciones, pv.observado_en, pv.origen, pv.en_revision,
+             pv.unidad_base, pv.confianza, pv.estado, pv.fuentes, pv.confirmaciones, pv.observado_en, pv.origen, pv.en_revision, pv.en_conflicto,
              e.nombre AS e_nombre, e.tipo AS e_tipo, e.direccion AS e_direccion, e.barrio AS e_barrio, e.estado AS e_estado,
              pv.lat, pv.lon,
              p.gtin AS p_gtin, p.cantidad AS p_cantidad, p.unidad AS p_unidad, p.unidades_por_empaque AS p_empaque, p.descripcion AS p_descripcion,

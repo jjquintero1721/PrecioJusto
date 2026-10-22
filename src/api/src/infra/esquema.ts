@@ -184,6 +184,7 @@ export const precioVigente = pgTable(
     observadoEn: timestamp('observado_en', { withTimezone: true }).notNull(),
     origen: text('origen').notNull(),
     enRevision: boolean('en_revision').notNull().default(false),
+    enConflicto: boolean('en_conflicto').notNull().default(false),
     lat: doublePrecision('lat').notNull(),
     lon: doublePrecision('lon').notNull(),
     ubicacion: ubicacionGenerada(),

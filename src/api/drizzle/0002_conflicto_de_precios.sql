@@ -1,0 +1,1 @@
+ALTER TABLE "precio_vigente" ADD COLUMN "en_conflicto" boolean DEFAULT false NOT NULL;

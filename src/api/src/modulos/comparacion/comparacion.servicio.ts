@@ -70,6 +70,7 @@ export class ComparacionServicio {
       const motivo = Number(f.confianza) >= 0.6 ? 'puede estar desactualizado' : f.fuentes > 1 ? 'confianza media' : 'pocas confirmaciones';
       partes.push(motivo);
     }
+    if (f.en_conflicto) partes.push('hay reportes con otro precio');
     if (f.en_revision) partes.push('en revisión por solicitud del comercio');
     if (f.origen === 'sintetico') partes.push('dato de demostración');
     return {

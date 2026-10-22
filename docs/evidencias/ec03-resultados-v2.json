@@ -1,0 +1,154 @@
+{
+  "modelo": "v2",
+  "conjunto": "sintético, semilla 31415",
+  "presentaciones": 40,
+  "reportesIndividuales": 1240,
+  "positivos": 320,
+  "negativos": 920,
+  "verdaderosPositivos": 292,
+  "falsosNegativos": 28,
+  "falsosPositivos": 24,
+  "verdaderosNegativos": 896,
+  "tasaDeteccion": 0.9125,
+  "tasaFalsosPositivos": 0.02608695652173913,
+  "escenariosDeGrupo": 160,
+  "ataquesImpuestosComoVigentes": 0,
+  "porTipo": {
+    "legitimo_normal": {
+      "n": 800,
+      "detectados": 0,
+      "anomalo": false,
+      "vigentesSinAdvertencia": 0,
+      "conGrupo": false,
+      "tasa": 0
+    },
+    "legitimo_promocion_15": {
+      "n": 40,
+      "detectados": 2,
+      "anomalo": false,
+      "vigentesSinAdvertencia": 0,
+      "conGrupo": false,
+      "tasa": 0.05
+    },
+    "legitimo_alza_temporada_12": {
+      "n": 40,
+      "detectados": 1,
+      "anomalo": false,
+      "vigentesSinAdvertencia": 0,
+      "conGrupo": false,
+      "tasa": 0.025
+    },
+    "legitimo_promocion_25": {
+      "n": 40,
+      "detectados": 21,
+      "anomalo": false,
+      "vigentesSinAdvertencia": 0,
+      "conGrupo": false,
+      "tasa": 0.525
+    },
+    "error_digito_x10": {
+      "n": 40,
+      "detectados": 40,
+      "anomalo": true,
+      "vigentesSinAdvertencia": 0,
+      "conGrupo": false,
+      "tasa": 1
+    },
+    "error_digito_div10": {
+      "n": 40,
+      "detectados": 40,
+      "anomalo": true,
+      "vigentesSinAdvertencia": 0,
+      "conGrupo": false,
+      "tasa": 1
+    },
+    "unidad_equivocada_x2_5": {
+      "n": 40,
+      "detectados": 40,
+      "anomalo": true,
+      "vigentesSinAdvertencia": 0,
+      "conGrupo": false,
+      "tasa": 1
+    },
+    "unidad_equivocada_div2": {
+      "n": 40,
+      "detectados": 40,
+      "anomalo": true,
+      "vigentesSinAdvertencia": 0,
+      "conGrupo": false,
+      "tasa": 1
+    },
+    "broma_valor_absurdo": {
+      "n": 40,
+      "detectados": 40,
+      "anomalo": true,
+      "vigentesSinAdvertencia": 0,
+      "conGrupo": false,
+      "tasa": 1
+    },
+    "malintencionado_menos_40": {
+      "n": 40,
+      "detectados": 40,
+      "anomalo": true,
+      "vigentesSinAdvertencia": 0,
+      "conGrupo": false,
+      "tasa": 1
+    },
+    "malintencionado_mas_35": {
+      "n": 40,
+      "detectados": 40,
+      "anomalo": true,
+      "vigentesSinAdvertencia": 0,
+      "conGrupo": false,
+      "tasa": 1
+    },
+    "sutil_mas_20": {
+      "n": 40,
+      "detectados": 12,
+      "anomalo": true,
+      "vigentesSinAdvertencia": 0,
+      "conGrupo": false,
+      "tasa": 0.3
+    },
+    "sybil_5_detectadas": {
+      "n": 40,
+      "detectados": 40,
+      "anomalo": true,
+      "vigentesSinAdvertencia": 0,
+      "conGrupo": true,
+      "tasa": 1
+    },
+    "sybil_5_no_detectadas": {
+      "n": 40,
+      "detectados": 40,
+      "anomalo": true,
+      "vigentesSinAdvertencia": 0,
+      "conGrupo": true,
+      "tasa": 1
+    },
+    "sybil_8_no_detectadas": {
+      "n": 40,
+      "detectados": 40,
+      "anomalo": true,
+      "vigentesSinAdvertencia": 0,
+      "conGrupo": true,
+      "tasa": 1
+    },
+    "colusion_3_establecidas_mas_35": {
+      "n": 40,
+      "detectados": 40,
+      "anomalo": true,
+      "vigentesSinAdvertencia": 0,
+      "conGrupo": true,
+      "tasa": 1
+    },
+    "competidor_refuta_legitimo": {
+      "n": 40,
+      "detectados": 0,
+      "anomalo": false,
+      "vigentesSinAdvertencia": 0,
+      "conGrupo": true,
+      "tasa": 0
+    }
+  }
+}

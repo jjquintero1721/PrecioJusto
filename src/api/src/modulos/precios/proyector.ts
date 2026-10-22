@@ -107,6 +107,7 @@ export class ProyectorPrecioVigente {
       observadoEn: resultado.observadoEn,
       origen: representativo.origen,
       enRevision: enRevision.rows[0]?.existe ?? false,
+      enConflicto: resultado.enConflicto,
       lat: est.ubicacion.lat,
       lon: est.ubicacion.lon,
       actualizadoEn: ahora,

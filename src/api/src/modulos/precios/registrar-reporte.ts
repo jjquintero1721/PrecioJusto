@@ -57,6 +57,14 @@ export class RegistrarReporte {
     if (est.fusionadoEn) est = await this.establecimientos.obtener(est.fusionadoEn);
     const { valor: precioUnidad, unidadBase } = precioPorUnidad(dto.valorCop, pres);
     const refs = await this.confianza.referenciasAnomalia({ presentacionId: pres.id, productoId: pres.productoId, categoriaId: pres.categoriaId, unidadBase }, ahora);
+    // ADR-0023: un cambio grande frente al precio establecido del mismo establecimiento exige corroboración.
+    const [publicado] = await this.db
+      .select({ precioUnidad: precioVigente.precioUnidad, fuentes: precioVigente.fuentes, estado: precioVigente.estado })
+      .from(precioVigente)
+      .where(and(eq(precioVigente.presentacionId, pres.id), eq(precioVigente.establecimientoId, est.id)));
+    if (publicado && (publicado.estado === 'vigente' || publicado.estado === 'advertencia')) {
+      refs.precioDelPar = { precioUnidad: publicado.precioUnidad, fuentes: publicado.fuentes };
+    }
     const anomalia = detectarAnomalia(precioUnidad, refs);
 
     const { reporteId, resultado } = await this.db.transaction(async (tx) => {

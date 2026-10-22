@@ -85,6 +85,17 @@ describe('Registro de precios y confianza', () => {
     expect(caso?.tipo).toBe('anomalia');
   });
 
+  it('PI-REP-03 un cambio de +35 % frente al precio establecido del mismo establecimiento queda pendiente y no desplaza el publicado (ADR-0023)', async () => {
+    const { presentaciones } = await crearProducto(e.db, 'Producto par establecido', [{ cantidad: 1, unidad: 'kg' }]);
+    const p = presentaciones[0]!;
+    const tienda = await crearEstablecimiento(e.db, 'Tienda par', centro.lat, centro.lon);
+    for (let i = 0; i < 2; i++) await reportar(e, (await crearCuenta(e, { aceptados: 20 })).token, reporte(p.id, tienda.id, 8000, e.reloj.ahora()));
+    const r = await reportar(e, (await crearCuenta(e, { aceptados: 20 })).token, reporte(p.id, tienda.id, 10_800, e.reloj.ahora()));
+    expect(r.cuerpo.anomalo).toBe(true);
+    expect(r.cuerpo.estado).toBe('pendiente');
+    expect((await filaVigente(p.id, tienda.id))?.valorCop).toBe(8000);
+  });
+
   it('PI-REP-02 la sincronización sin conexión es idempotente: reenviar con la misma clave no duplica', async () => {
     const { presentaciones } = await crearProducto(e.db, 'Producto idempotencia', [{ cantidad: 500, unidad: 'g' }]);
     const tienda = await crearEstablecimiento(e.db, 'Tienda idempotencia', centro.lat, centro.lon);
