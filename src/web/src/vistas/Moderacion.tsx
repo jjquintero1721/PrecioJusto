@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, ErrorApi } from '../api';
-import { Aviso, EncabezadoVista, pesos } from '../componentes';
+import { Aviso, EncabezadoVista, Paginacion, pesos, usePaginacion } from '../componentes';
 
 interface Caso {
   id: string;
@@ -22,6 +22,8 @@ const ACCIONES: Array<[string, string]> = [
   ['suspender_cuenta', 'Suspender cuenta'],
   ['descartar', 'Cerrar sin cambios'],
 ];
+const CASOS_POR_PAGINA = 5;
+const TIPOS_CASO: Record<string, string> = { anomalia: 'precio anómalo', denuncia: 'denuncia', correccion_comercio: 'corrección pedida por el comercio' };
 const RESUELTO: Record<string, string> = {
   ocultar: 'Precio ocultado.',
   restaurar: 'Valor aceptado.',
@@ -51,6 +53,8 @@ export function Moderacion() {
     }
   };
 
+  const paginado = usePaginacion(casos ?? [], CASOS_POR_PAGINA);
+
   const dato = (titulo: string, valor: string) => (
     <div>
       <span>{titulo}</span>
@@ -71,11 +75,11 @@ export function Moderacion() {
         </div>
       )}
       <ol className="casos">
-        {casos?.map((c) => (
+        {paginado.visibles.map((c) => (
           <li key={c.id} className={`caso p${Math.min(c.prioridad, 3)}`}>
             <div className="cabecera">
               <h2 style={{ fontSize: 'var(--t-l)' }}>
-                Prioridad {c.prioridad}: {c.tipo.replaceAll('_', ' ')}
+                Prioridad {c.prioridad}: {TIPOS_CASO[c.tipo] ?? c.tipo.replaceAll('_', ' ')}
               </h2>
               <span className="dato">{new Date(c.creado_en).toLocaleString('es-CO')}</span>
             </div>
@@ -99,6 +103,15 @@ export function Moderacion() {
           </li>
         ))}
       </ol>
+      <Paginacion
+        pagina={paginado.pagina}
+        paginas={paginado.paginas}
+        desde={paginado.desde}
+        visibles={paginado.visibles.length}
+        total={paginado.total}
+        nombre="los casos"
+        alCambiar={(p) => (paginado.setPagina(p), scrollTo({ top: 0 }))}
+      />
     </section>
   );
 }

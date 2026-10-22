@@ -2,7 +2,7 @@ import { CircleCheck, FileText, LogOut, Trash2 } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { api, ErrorApi } from '../api';
 import { pendientes } from '../cola';
-import { Aviso } from '../componentes';
+import { Aviso, Confirmar } from '../componentes';
 import { sesion, useSesion, type DatosSesion } from '../sesion';
 
 const VERSION_POLITICA = '1.0';
@@ -144,10 +144,33 @@ interface Aportes {
   nivel: string;
 }
 
+interface Autorizacion {
+  finalidad: string;
+  versionPolitica: string;
+  otorgadoEn: string;
+  revocadoEn: string | null;
+}
+
+/** Respuesta de GET /me/datos (derecho de consulta, Ley 1581). */
+interface DatosPersonales {
+  seudonimo: string;
+  correo: string;
+  rol: string;
+  creadoEn: string;
+  autorizaciones: Autorizacion[];
+  ubicacionAlmacenada: string;
+}
+
+const ROLES: Record<string, string> = { reportante: 'Reportante', moderador: 'Moderador', comercio: 'Comercio' };
+const FINALIDADES: Record<string, string> = { tratamiento_datos: 'Tratamiento de datos personales', comunicaciones: 'Recibir comunicaciones' };
+const fecha = (iso: string) => new Date(iso).toLocaleString('es-CO', { dateStyle: 'long', timeStyle: 'short' });
+
 function MiCuenta({ s }: { s: DatosSesion }) {
   const [aportes, setAportes] = useState<Aportes | null>(null);
   const [enCola, setEnCola] = useState(0);
-  const [datos, setDatos] = useState<Record<string, unknown> | null>(null);
+  const [datos, setDatos] = useState<DatosPersonales | null>(null);
+  const [confirmarBorrado, setConfirmarBorrado] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (s.usuario.rol === 'reportante') api<Aportes>('/me/aportes').then(setAportes).catch(() => undefined);
@@ -156,15 +179,28 @@ function MiCuenta({ s }: { s: DatosSesion }) {
       .catch(() => undefined);
   }, [s]);
 
+  const verDatos = async () => {
+    if (datos) return setDatos(null);
+    try {
+      setDatos(await api<DatosPersonales>('/me/datos'));
+    } catch {
+      setError('No se pudieron cargar tus datos. Inténtalo de nuevo.');
+    }
+  };
+
   const cerrar = async () => {
     await api('/auth/cerrar', { metodo: 'POST' }).catch(() => undefined);
     sesion.cerrar();
   };
 
   const suprimir = async () => {
-    if (!confirm('¿Eliminar tu cuenta? Tus precios se conservarán sin vínculo contigo. Esta acción no se puede deshacer.')) return;
-    await api('/me/datos', { metodo: 'DELETE' });
-    sesion.cerrar();
+    try {
+      await api('/me/datos', { metodo: 'DELETE' });
+      sesion.cerrar();
+    } catch (e) {
+      setConfirmarBorrado(false);
+      setError(e instanceof ErrorApi ? e.message : 'No se pudo eliminar la cuenta. Inténtalo de nuevo.');
+    }
   };
 
   return (
@@ -178,6 +214,7 @@ function MiCuenta({ s }: { s: DatosSesion }) {
         )}
       </header>
       {enCola > 0 && <Aviso tipo="advertencia">Tienes {enCola} precio(s) guardados sin conexión, pendientes de envío.</Aviso>}
+      {error && <Aviso tipo="error">{error}</Aviso>}
       {aportes && (
         <div className="metricas">
           <div className="metrica">
@@ -197,30 +234,66 @@ function MiCuenta({ s }: { s: DatosSesion }) {
       <div className="panel" style={{ display: 'grid', gap: '1rem' }}>
         <h2 style={{ fontSize: 'var(--t-xl)' }}>Tus datos y tu cuenta</h2>
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-          <button type="button" className="boton boton-secundario" onClick={() => void api<Record<string, unknown>>('/me/datos').then(setDatos)}>
+          <button type="button" className="boton boton-secundario" aria-expanded={datos !== null} onClick={() => void verDatos()}>
             <FileText aria-hidden="true" />
-            Ver mis datos personales
+            {datos ? 'Ocultar mis datos personales' : 'Ver mis datos personales'}
           </button>
           <button type="button" className="boton boton-secundario" onClick={() => void cerrar()}>
             <LogOut aria-hidden="true" />
             Cerrar sesión
           </button>
-          <button type="button" className="boton boton-fantasma" onClick={() => void suprimir()} style={{ color: 'var(--alerta)' }}>
+          <button type="button" className="boton boton-fantasma" onClick={() => setConfirmarBorrado(true)} style={{ color: 'var(--alerta)' }}>
             <Trash2 aria-hidden="true" />
             Eliminar mi cuenta
           </button>
         </div>
         {datos && (
           <dl className="datos-personales">
-            {Object.entries(datos).map(([k, v]) => (
-              <div key={k} style={{ display: 'contents' }}>
-                <dt>{k}</dt>
-                <dd>{typeof v === 'string' ? v : JSON.stringify(v)}</dd>
-              </div>
-            ))}
+            <dt>Seudónimo</dt>
+            <dd>{datos.seudonimo}</dd>
+            <dt>Correo</dt>
+            <dd>{datos.correo}</dd>
+            <dt>Rol</dt>
+            <dd>{ROLES[datos.rol] ?? datos.rol}</dd>
+            <dt>Cuenta creada</dt>
+            <dd>{fecha(datos.creadoEn)}</dd>
+            <dt>Autorizaciones</dt>
+            <dd>
+              {datos.autorizaciones.length === 0 ? (
+                'Ninguna'
+              ) : (
+                <ul>
+                  {datos.autorizaciones.map((a) => (
+                    <li key={`${a.finalidad}${a.otorgadoEn}`}>
+                      <strong>{FINALIDADES[a.finalidad] ?? a.finalidad}</strong>
+                      <br />
+                      <span className="ayuda">
+                        Política versión {a.versionPolitica}. Otorgada el {fecha(a.otorgadoEn)}
+                        {a.revocadoEn ? `; revocada el ${fecha(a.revocadoEn)}` : ''}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </dd>
+            <dt>Ubicación guardada</dt>
+            <dd>{datos.ubicacionAlmacenada}</dd>
           </dl>
         )}
       </div>
+      <Confirmar
+        abierto={confirmarBorrado}
+        titulo="¿Eliminar tu cuenta?"
+        textoConfirmar="Sí, eliminar mi cuenta"
+        peligrosa
+        alConfirmar={suprimir}
+        cerrar={() => setConfirmarBorrado(false)}
+      >
+        <p>Se borrarán tu correo, tu seudónimo y tus autorizaciones. Los precios que registraste se conservan sin ningún vínculo contigo.</p>
+        <p>
+          <strong>Esta acción no se puede deshacer.</strong>
+        </p>
+      </Confirmar>
     </section>
   );
 }

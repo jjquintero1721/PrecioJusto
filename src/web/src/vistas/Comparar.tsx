@@ -19,14 +19,14 @@ import {
   Users,
   Wheat,
 } from 'lucide-react';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api, ErrorApi } from '../api';
-import { Aviso, EncabezadoVista, Esqueleto, EstadoPrecio, EtiquetaPrecio, pesos } from '../componentes';
+import { Aviso, Dialogo, EncabezadoVista, Esqueleto, EstadoPrecio, EtiquetaPrecio, Paginacion, pesos, usePaginacion } from '../componentes';
 import { enlace } from '../rutas';
 import { useSesion } from '../sesion';
 import { BARRIOS, obtenerUbicacion } from '../ubicacion';
 import { BuscarProducto } from './BuscarProducto';
-import { Mapa } from './Mapa';
+import { Mapa, type Marcador } from './Mapa';
 
 type Criterio = 'precio_unidad' | 'distancia' | 'precio_desplazamiento';
 type Mensaje = { tipo: 'error' | 'exito' | 'advertencia'; texto: string };
@@ -44,6 +44,7 @@ const PRIMERO: Record<Criterio, string> = {
 const TIPOS: Record<string, string> = { tienda: 'Tienda', minimercado: 'Minimercado', supermercado: 'Supermercado', plaza: 'Plaza de mercado', otro: 'Comercio' };
 const RADIOS = [1000, 2000, 3000, 5000, 10000];
 const MAPA_FIJO = '(min-width: 1280px)';
+const POR_PAGINA = 8;
 
 function iconoDato(texto: string): ReactNode {
   if (/fuente/.test(texto)) return <Users aria-hidden="true" />;
@@ -86,6 +87,40 @@ export function Comparar({ consultaInicial = '' }: { consultaInicial?: string })
       vigente = false;
     };
   }, [producto, criterio, tarifaKm, radio, punto, recarga]);
+
+  // Con columna para el mapa (≥ 1280 px) se muestra al lado; si no, en una ventana flotante.
+  const [pantallaAncha, setPantallaAncha] = useState(() => matchMedia(MAPA_FIJO).matches);
+  useEffect(() => {
+    const consulta = matchMedia(MAPA_FIJO);
+    const alCambiar = () => {
+      setPantallaAncha(consulta.matches);
+      setVerMapa(consulta.matches);
+    };
+    consulta.addEventListener('change', alCambiar);
+    return () => consulta.removeEventListener('change', alCambiar);
+  }, []);
+
+  // Votar recarga los datos sin perder la página; cambiar de producto o de filtros vuelve a la primera.
+  const paginado = usePaginacion(datos?.items ?? [], POR_PAGINA, `${producto?.id}|${criterio}|${tarifaKm}|${radio}|${punto?.lat}|${punto?.lon}`);
+  const inicioResultados = useRef<HTMLDivElement>(null);
+  const cambiarPagina = (p: number) => {
+    paginado.setPagina(p);
+    inicioResultados.current?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+  const { visibles, desde } = paginado;
+  const marcadores = useMemo<Marcador[]>(
+    () =>
+      visibles.map((i, n) => ({
+        id: `${i.establecimiento.id}${i.presentacion.id}`,
+        lat: i.establecimiento.ubicacion.lat,
+        lon: i.establecimiento.ubicacion.lon,
+        titulo: `${desde + n + 1}. ${i.establecimiento.nombre}`,
+        detalle: `${pesos.format(i.valorCop)}, ${i.presentacion.descripcion}`,
+        precio: pesos.format(i.valorCop),
+        mejor: desde + n === 0,
+      })),
+    [visibles, desde],
+  );
 
   const usarUbicacion = async () => {
     try {
@@ -239,7 +274,7 @@ export function Comparar({ consultaInicial = '' }: { consultaInicial?: string })
                 </span>
               </p>
             )}
-            <div className="barra-resultados">
+            <div className="barra-resultados" ref={inicioResultados} style={{ scrollMarginTop: 88 }}>
               <h2>
                 {datos.items.length} {datos.items.length === 1 ? 'precio' : 'precios'}
                 {cargando && <span className="oculto-visual"> (actualizando)</span>}
@@ -260,40 +295,43 @@ export function Comparar({ consultaInicial = '' }: { consultaInicial?: string })
                 </a>
               </div>
             ) : (
-              <div className={`zona-resultados${verMapa ? ' con-mapa' : ''}`} style={{ opacity: cargando ? 0.6 : 1, transition: 'opacity .2s' }}>
-                <ol className="lista-precios" aria-label="Resultados de la comparación">
-                  {datos.items.map((i, n) => (
-                    <Resultado
-                      key={`${i.establecimiento.id}${i.presentacion.id}`}
-                      p={i}
-                      puesto={n + 1}
-                      primero={n === 0 ? PRIMERO[datos.criterio.codigo] : null}
-                      puedeVotar={s?.usuario.rol === 'reportante'}
-                      votar={votar}
-                      denunciar={denunciar}
-                      corregir={setCorreccion}
-                    />
-                  ))}
-                </ol>
-                {verMapa && (
-                  <Mapa
-                    centro={punto ?? BARRIOS[0]!}
-                    marcadores={datos.items.map((i, n) => ({
-                      id: `${i.establecimiento.id}${i.presentacion.id}`,
-                      lat: i.establecimiento.ubicacion.lat,
-                      lon: i.establecimiento.ubicacion.lon,
-                      titulo: i.establecimiento.nombre,
-                      detalle: `${pesos.format(i.valorCop)}, ${i.presentacion.descripcion}`,
-                      precio: pesos.format(i.valorCop),
-                      mejor: n === 0,
-                    }))}
+              <div className={`zona-resultados${verMapa && pantallaAncha ? ' con-mapa' : ''}`} style={{ opacity: cargando ? 0.6 : 1, transition: 'opacity .2s' }}>
+                <div style={{ display: 'grid', gap: '1rem', minWidth: 0 }}>
+                  <ol className="lista-precios" aria-label="Resultados de la comparación" start={paginado.desde + 1}>
+                    {paginado.visibles.map((i, n) => (
+                      <Resultado
+                        key={`${i.establecimiento.id}${i.presentacion.id}`}
+                        p={i}
+                        puesto={paginado.desde + n + 1}
+                        primero={paginado.desde + n === 0 ? PRIMERO[datos.criterio.codigo] : null}
+                        puedeVotar={s?.usuario.rol === 'reportante'}
+                        votar={votar}
+                        denunciar={denunciar}
+                        corregir={setCorreccion}
+                      />
+                    ))}
+                  </ol>
+                  <Paginacion
+                    pagina={paginado.pagina}
+                    paginas={paginado.paginas}
+                    desde={paginado.desde}
+                    visibles={paginado.visibles.length}
+                    total={paginado.total}
+                    nombre="los precios"
+                    alCambiar={cambiarPagina}
                   />
-                )}
+                </div>
+                {verMapa && pantallaAncha && <Mapa centro={punto ?? BARRIOS[0]!} marcadores={marcadores} />}
               </div>
             )}
           </>
         )}
       </div>
+      {/* En pantallas sin columna para el mapa, se abre en una ventana flotante. */}
+      <Dialogo abierto={verMapa && !pantallaAncha} titulo={`Mapa de ${producto.nombre}`} cerrar={() => setVerMapa(false)} clase="dialogo-mapa">
+        <Mapa centro={punto ?? BARRIOS[0]!} marcadores={marcadores} />
+        <p className="ayuda">Se muestran los precios de la página {paginado.pagina} de la lista.</p>
+      </Dialogo>
       <SolicitudCorreccion precio={correccion} cerrar={() => setCorreccion(null)} alEnviar={(t) => setMensaje({ tipo: 'exito', texto: t })} />
     </section>
   );
@@ -390,15 +428,9 @@ function Resultado({
 
 /** RF-16: un comercio, con o sin cuenta, pide corregir información de su negocio. */
 function SolicitudCorreccion({ precio, cerrar, alEnviar }: { precio: PrecioComparado | null; cerrar: () => void; alEnviar: (t: string) => void }) {
-  const ref = useRef<HTMLDialogElement>(null);
   const [descripcion, setDescripcion] = useState('');
   const [contacto, setContacto] = useState('');
   const [error, setError] = useState('');
-
-  useEffect(() => {
-    if (precio) ref.current?.showModal();
-    else ref.current?.close();
-  }, [precio]);
 
   const enviar = async () => {
     if (!precio) return;
@@ -414,9 +446,8 @@ function SolicitudCorreccion({ precio, cerrar, alEnviar }: { precio: PrecioCompa
   };
 
   return (
-    <dialog ref={ref} onClose={cerrar} aria-labelledby="titulo-correccion">
-      <div className="dialogo-cuerpo">
-        <h2 id="titulo-correccion">Solicitar corrección{precio ? ` de ${precio.establecimiento.nombre}` : ''}</h2>
+    <Dialogo abierto={precio !== null} titulo={`Solicitar corrección${precio ? ` de ${precio.establecimiento.nombre}` : ''}`} cerrar={cerrar}>
+      <>
         <p className="ayuda">No necesitas cuenta. Usaremos tu contacto solo para responderte.</p>
         {error && <Aviso tipo="error">{error}</Aviso>}
         <div className="campo">
@@ -427,15 +458,15 @@ function SolicitudCorreccion({ precio, cerrar, alEnviar }: { precio: PrecioCompa
           <label htmlFor="contacto-corr">Correo o teléfono de contacto</label>
           <input id="contacto-corr" value={contacto} onChange={(e) => setContacto(e.target.value)} autoComplete="email" />
         </div>
-        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-          <button type="button" className="boton boton-principal" onClick={() => void enviar()} disabled={descripcion.trim().length < 5 || contacto.trim().length < 5}>
-            Enviar solicitud
-          </button>
+        <div className="dialogo-acciones">
           <button type="button" className="boton boton-secundario" onClick={cerrar}>
             Cancelar
           </button>
+          <button type="button" className="boton boton-principal" onClick={() => void enviar()} disabled={descripcion.trim().length < 5 || contacto.trim().length < 5}>
+            Enviar solicitud
+          </button>
         </div>
-      </div>
-    </dialog>
+      </>
+    </Dialogo>
   );
 }

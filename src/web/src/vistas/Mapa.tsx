@@ -23,8 +23,12 @@ export interface Marcador {
 function Encuadre({ marcadores }: { marcadores: Marcador[] }) {
   const mapa = useMap();
   useEffect(() => {
-    if (marcadores.length === 0) return;
-    mapa.fitBounds(L.latLngBounds(marcadores.map((m) => [m.lat, m.lon])), { padding: [48, 48], maxZoom: 16 });
+    // Dentro de una ventana flotante el contenedor aún no tiene tamaño al crearse el mapa: se recalcula en el siguiente cuadro.
+    const cuadro = requestAnimationFrame(() => {
+      mapa.invalidateSize();
+      if (marcadores.length > 0) mapa.fitBounds(L.latLngBounds(marcadores.map((m) => [m.lat, m.lon])), { padding: [48, 48], maxZoom: 16 });
+    });
+    return () => cancelAnimationFrame(cuadro);
   }, [mapa, marcadores]);
   return null;
 }
