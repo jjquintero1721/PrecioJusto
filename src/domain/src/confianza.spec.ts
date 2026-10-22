@@ -2,6 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { coinciden, evaluarPrecio, pesoReputacion, type Evidencia } from './confianza';
 
 const ahora = new Date('2026-10-21T12:00:00-05:00');
+
+function evaluar(entrada: Parameters<typeof evaluarPrecio>[0]) {
+  const r = evaluarPrecio(entrada);
+  if (!r) throw new Error('se esperaba un precio');
+  return r;
+}
 const hace = (dias: number) => new Date(ahora.getTime() - dias * 86_400_000);
 
 let secuencia = 0;
@@ -53,7 +59,7 @@ describe('Reputación acotada (ADR-0009)', () => {
 
 describe('RN-05 / RN-06 Confianza y estado del precio', () => {
   it('PU-CNF-03 un reporte de una cuenta nueva sin cercanía no queda vigente (C = 0,16)', () => {
-    const r = evaluarPrecio({
+    const r = evaluar({
       evidencias: [reporte({ valorCop: 4100, fuente: 'a', pesoReputacion: 0.4, cercaniaVerificada: false })],
       tipoVigencia: 'empacado',
       ahora,
@@ -63,7 +69,7 @@ describe('RN-05 / RN-06 Confianza y estado del precio', () => {
   });
 
   it('PU-CNF-04 un reporte de una cuenta establecida queda con advertencia (C = 0,30)', () => {
-    const r = evaluarPrecio({ evidencias: [reporte({ valorCop: 4100, fuente: 'a' })], tipoVigencia: 'empacado', ahora });
+    const r = evaluar({ evidencias: [reporte({ valorCop: 4100, fuente: 'a' })], tipoVigencia: 'empacado', ahora });
     expect(r.confianza).toBeCloseTo(0.3, 10);
     expect(r.estado).toBe('advertencia');
   });
@@ -71,7 +77,7 @@ describe('RN-05 / RN-06 Confianza y estado del precio', () => {
   it('PU-CNF-05 dos reportes independientes coincidentes y una confirmación dejan el precio vigente', () => {
     const r1 = reporte({ valorCop: 4100, fuente: 'a' });
     const r2 = reporte({ valorCop: 4150, fuente: 'b' });
-    const r = evaluarPrecio({ evidencias: [r1, r2, voto(r1.id, 'c', 'confirmacion')], tipoVigencia: 'empacado', ahora });
+    const r = evaluar({ evidencias: [r1, r2, voto(r1.id, 'c', 'confirmacion')], tipoVigencia: 'empacado', ahora });
     expect(r.confianza).toBeCloseTo(1 - 0.7 * 0.7 * 0.79, 10);
     expect(r.estado).toBe('vigente');
     expect(r.fuentes).toBe(3);
@@ -80,7 +86,7 @@ describe('RN-05 / RN-06 Confianza y estado del precio', () => {
   });
 
   it('PU-CNF-06 varios reportes de la misma fuente cuentan como uno (RN-08)', () => {
-    const r = evaluarPrecio({
+    const r = evaluar({
       evidencias: [reporte({ valorCop: 4100, fuente: 'a' }), reporte({ valorCop: 4100, fuente: 'a' }), reporte({ valorCop: 4100, fuente: 'a' })],
       tipoVigencia: 'empacado',
       ahora,
@@ -92,7 +98,7 @@ describe('RN-05 / RN-06 Confianza y estado del precio', () => {
   it('PU-CNF-07 una refutación reduce la confianza sin ocultar el precio por sí sola', () => {
     const r1 = reporte({ valorCop: 4100, fuente: 'a' });
     const r2 = reporte({ valorCop: 4100, fuente: 'b' });
-    const r = evaluarPrecio({
+    const r = evaluar({
       evidencias: [r1, r2, voto(r1.id, 'c', 'confirmacion'), voto(r2.id, 'd', 'refutacion')],
       tipoVigencia: 'empacado',
       ahora,
@@ -105,7 +111,7 @@ describe('RN-05 / RN-06 Confianza y estado del precio', () => {
     const viejo = (dias: number) => {
       const r1 = reporte({ valorCop: 4100, fuente: 'a', observadoEn: hace(dias), pesoReputacion: 1 });
       const r2 = reporte({ valorCop: 4100, fuente: 'b', observadoEn: hace(dias), pesoReputacion: 1 });
-      return evaluarPrecio({ evidencias: [r1, r2, voto(r1.id, 'c', 'confirmacion', dias)], tipoVigencia: 'fresco', ahora });
+      return evaluar({ evidencias: [r1, r2, voto(r1.id, 'c', 'confirmacion', dias)], tipoVigencia: 'fresco', ahora });
     };
     expect(viejo(4).estado).toBe('advertencia');
     expect(viejo(8).estado).toBe('no_vigente');
@@ -113,7 +119,7 @@ describe('RN-05 / RN-06 Confianza y estado del precio', () => {
 
   it('PU-CNF-09 una confirmación reciente renueva un precio envejecido', () => {
     const r1 = reporte({ valorCop: 4100, fuente: 'a', observadoEn: hace(5), pesoReputacion: 1 });
-    const r = evaluarPrecio({ evidencias: [r1, voto(r1.id, 'b', 'confirmacion', 0), voto(r1.id, 'c', 'confirmacion', 0)], tipoVigencia: 'fresco', ahora });
+    const r = evaluar({ evidencias: [r1, voto(r1.id, 'b', 'confirmacion', 0), voto(r1.id, 'c', 'confirmacion', 0)], tipoVigencia: 'fresco', ahora });
     expect(r.observadoEn).toEqual(ahora);
   });
 
@@ -123,20 +129,20 @@ describe('RN-05 / RN-06 Confianza y estado del precio', () => {
       reporte({ valorCop: 4120, fuente: 'b' }),
       reporte({ valorCop: 5600, fuente: 'c' }),
     ];
-    const r = evaluarPrecio({ evidencias, tipoVigencia: 'empacado', ahora });
+    const r = evaluar({ evidencias, tipoVigencia: 'empacado', ahora });
     expect(r.valorCop).toBe(4110);
     expect(r.gruposAlternativos).toBe(1);
   });
 
   it('PU-CNF-11 un reporte anómalo queda pendiente hasta que lo corroboran dos fuentes independientes', () => {
     const anomalo = reporte({ valorCop: 900, fuente: 'a', pendiente: true });
-    const unaConfirmacion = evaluarPrecio({
+    const unaConfirmacion = evaluar({
       evidencias: [anomalo, voto(anomalo.id, 'b', 'confirmacion')],
       tipoVigencia: 'empacado',
       ahora,
     });
     expect(unaConfirmacion.estado).toBe('pendiente');
-    const corroborado = evaluarPrecio({
+    const corroborado = evaluar({
       evidencias: [anomalo, voto(anomalo.id, 'b', 'confirmacion'), reporte({ valorCop: 910, fuente: 'c', pendiente: true })],
       tipoVigencia: 'empacado',
       ahora,
