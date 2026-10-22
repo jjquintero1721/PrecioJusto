@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, ErrorApi } from '../api';
+import { Aviso, EncabezadoVista, pesos } from '../componentes';
 
 interface Caso {
   id: string;
@@ -21,54 +22,76 @@ const ACCIONES: Array<[string, string]> = [
   ['suspender_cuenta', 'Suspender cuenta'],
   ['descartar', 'Cerrar sin cambios'],
 ];
+const RESUELTO: Record<string, string> = {
+  ocultar: 'Precio ocultado.',
+  restaurar: 'Valor aceptado.',
+  suspender_cuenta: 'Cuenta suspendida.',
+  descartar: 'Caso cerrado sin cambios.',
+};
 
 /** RF-14: cola priorizada con el contexto necesario para decidir rápido (entrevista M-01). */
 export function Moderacion() {
-  const [casos, setCasos] = useState<Caso[]>([]);
-  const [mensaje, setMensaje] = useState('');
+  const [casos, setCasos] = useState<Caso[] | null>(null);
+  const [mensaje, setMensaje] = useState<{ tipo: 'exito' | 'error'; texto: string } | null>(null);
 
   const cargar = useCallback(() => {
     api<{ items: Caso[] }>('/moderacion/casos')
       .then((r) => setCasos(r.items))
-      .catch(() => setMensaje('No se pudo cargar la cola.'));
+      .catch(() => setMensaje({ tipo: 'error', texto: 'No se pudo cargar la cola.' }));
   }, []);
   useEffect(cargar, [cargar]);
 
   const decidir = async (c: Caso, accion: string) => {
     try {
       await api(`/moderacion/casos/${c.id}/decision`, { metodo: 'POST', cuerpo: { accion } });
-      setMensaje(`Caso resuelto: ${accion}.`);
+      setMensaje({ tipo: 'exito', texto: RESUELTO[accion] ?? 'Caso resuelto.' });
       cargar();
     } catch (e) {
-      setMensaje(e instanceof ErrorApi ? e.message : 'No se pudo aplicar la decisión.');
+      setMensaje({ tipo: 'error', texto: e instanceof ErrorApi ? e.message : 'No se pudo aplicar la decisión.' });
     }
   };
 
+  const dato = (titulo: string, valor: string) => (
+    <div>
+      <span>{titulo}</span>
+      <strong>{valor}</strong>
+    </div>
+  );
+
   return (
-    <section aria-labelledby="titulo-mod">
-      <h2 id="titulo-mod">Cola de moderación ({casos.length})</h2>
-      <p role="status" className={mensaje ? 'aviso' : 'oculto-visual'}>
-        {mensaje}
-      </p>
-      <ol className="lista">
-        {casos.map((c) => (
-          <li key={c.id}>
-            <div className="fila">
-              <strong>
-                Prioridad {c.prioridad} · {c.tipo.replace('_', ' ')}
-              </strong>
-              <span className="unidad">{new Date(c.creado_en).toLocaleString('es-CO')}</span>
+    <section aria-labelledby="titulo-mod" style={{ display: 'grid', gap: '1rem', maxWidth: 900 }}>
+      <EncabezadoVista titulo="Cola de moderación" id="titulo-mod">
+        {casos ? `${casos.length} caso(s) por revisar, del más urgente al menos urgente.` : 'Cargando casos…'}
+      </EncabezadoVista>
+      {mensaje && <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso>}
+      {casos?.length === 0 && (
+        <div className="vacio">
+          <h2 style={{ fontSize: 'var(--t-xl)' }}>No hay casos pendientes</h2>
+          <p>Las denuncias, solicitudes de comercios y precios anómalos aparecerán aquí.</p>
+        </div>
+      )}
+      <ol className="casos">
+        {casos?.map((c) => (
+          <li key={c.id} className={`caso p${Math.min(c.prioridad, 3)}`}>
+            <div className="cabecera">
+              <h2 style={{ fontSize: 'var(--t-l)' }}>
+                Prioridad {c.prioridad}: {c.tipo.replaceAll('_', ' ')}
+              </h2>
+              <span className="dato">{new Date(c.creado_en).toLocaleString('es-CO')}</span>
             </div>
             <p>{c.motivo}</p>
             {c.valor_cop !== null && (
-              <p className="ayuda">
-                Valor reportado: ${c.valor_cop} · publicado: {c.valor_publicado ?? '—'} · desviación robusta: {c.desviacion?.toFixed(1) ?? '—'} · confirmaciones: {c.confirmaciones ?? 0} · antigüedad de la cuenta:{' '}
-                {c.antiguedad_cuenta_dias ?? '—'} días
-              </p>
+              <div className="contexto">
+                {dato('Valor reportado', pesos.format(c.valor_cop))}
+                {dato('Valor publicado', c.valor_publicado !== null ? pesos.format(c.valor_publicado) : 'Ninguno')}
+                {dato('Desviación robusta', c.desviacion?.toFixed(1) ?? 'Sin dato')}
+                {dato('Confirmaciones', String(c.confirmaciones ?? 0))}
+                {dato('Antigüedad de la cuenta', c.antiguedad_cuenta_dias !== null ? `${c.antiguedad_cuenta_dias} días` : 'Sin dato')}
+              </div>
             )}
-            <div className="grupo-botones">
+            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
               {ACCIONES.filter(([a]) => c.objeto_tipo === 'reporte' || a === 'descartar').map(([a, texto]) => (
-                <button key={a} className="secundario" onClick={() => void decidir(c, a)}>
+                <button key={a} type="button" className={`boton ${a === 'descartar' ? 'boton-fantasma' : 'boton-secundario'}`} onClick={() => void decidir(c, a)}>
                   {texto}
                 </button>
               ))}

@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react';
+import { CircleCheck, FileText, LogOut, Trash2 } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { api, ErrorApi } from '../api';
 import { pendientes } from '../cola';
+import { Aviso } from '../componentes';
 import { sesion, useSesion, type DatosSesion } from '../sesion';
 
 const VERSION_POLITICA = '1.0';
@@ -17,6 +19,7 @@ function Ingreso() {
   const [seudonimo, setSeudonimo] = useState('');
   const [autoriza, setAutoriza] = useState(false);
   const [comunicaciones, setComunicaciones] = useState(false);
+  const [enviando, setEnviando] = useState(false);
   const [mensaje, setMensaje] = useState<{ tipo: 'error' | 'exito'; texto: string } | null>(null);
 
   const ingresar = async () => {
@@ -41,67 +44,113 @@ function Ingreso() {
     }
   };
 
+  const enviar = async (e: FormEvent) => {
+    e.preventDefault();
+    setEnviando(true);
+    setMensaje(null);
+    await (modo === 'ingresar' ? ingresar() : registrarse());
+    setEnviando(false);
+  };
+
+  const cambiar = (m: typeof modo) => {
+    setModo(m);
+    setMensaje(null);
+  };
+
   return (
-    <section aria-labelledby="titulo-cuenta">
-      <h2 id="titulo-cuenta">{modo === 'ingresar' ? 'Ingresar' : 'Crear cuenta de reportante'}</h2>
-      {mensaje && (
-        <p className={`aviso ${mensaje.tipo}`} role={mensaje.tipo === 'error' ? 'alert' : 'status'}>
-          {mensaje.texto}
-        </p>
-      )}
-      <label htmlFor="correo">Correo electrónico</label>
-      <input id="correo" type="email" autoComplete="email" value={correo} onChange={(e) => setCorreo(e.target.value)} />
-      <label htmlFor="contrasena">Contraseña</label>
-      <input id="contrasena" type="password" autoComplete={modo === 'ingresar' ? 'current-password' : 'new-password'} value={contrasena} onChange={(e) => setContrasena(e.target.value)} aria-describedby="contrasena-ayuda" />
-      {modo === 'registrarse' && (
-        <>
-          <p id="contrasena-ayuda" className="ayuda">
-            Mínimo 10 caracteres.
-          </p>
-          <label htmlFor="seudonimo">Seudónimo (es lo único que otros pueden ver)</label>
-          <input id="seudonimo" autoComplete="nickname" value={seudonimo} onChange={(e) => setSeudonimo(e.target.value)} />
-          <label className="opcion" style={{ fontWeight: 400 }}>
-            <input type="checkbox" checked={autoriza} onChange={(e) => setAutoriza(e.target.checked)} />
-            Autorizo el tratamiento de mis datos según la política de tratamiento de datos (Ley 1581 de 2012). No guardamos tu ubicación.
-          </label>
-          <label className="opcion" style={{ fontWeight: 400 }}>
-            <input type="checkbox" checked={comunicaciones} onChange={(e) => setComunicaciones(e.target.checked)} />
-            Quiero recibir comunicaciones (opcional).
-          </label>
-        </>
-      )}
-      <div className="grupo-botones">
-        {modo === 'ingresar' ? (
-          <>
-            <button className="primario" onClick={() => void ingresar()}>
-              Ingresar
-            </button>
-            <button className="secundario" onClick={() => setModo('registrarse')}>
-              Crear cuenta
-            </button>
-          </>
-        ) : (
-          <>
-            <button className="primario" onClick={() => void registrarse()} disabled={!autoriza}>
-              Crear cuenta
-            </button>
-            <button className="secundario" onClick={() => setModo('ingresar')}>
-              Ya tengo cuenta
-            </button>
-          </>
-        )}
+    <section aria-labelledby="titulo-cuenta" className="cuenta anonima">
+      <div className="lado-cuenta">
+        <h1 id="titulo-cuenta" style={{ fontSize: 'var(--t-3xl)' }}>
+          {modo === 'ingresar' ? 'Ingresar' : 'Crear cuenta de reportante'}
+        </h1>
+        <p>Con una cuenta puedes registrar precios y confirmar los que ven otras personas. Para consultar no la necesitas.</p>
+        <ul>
+          <li>
+            <CircleCheck aria-hidden="true" />
+            Solo pedimos correo y un seudónimo. El seudónimo es lo único que otros ven.
+          </li>
+          <li>
+            <CircleCheck aria-hidden="true" />
+            Nunca guardamos tu ubicación.
+          </li>
+          <li>
+            <CircleCheck aria-hidden="true" />
+            Puedes ver tus datos o eliminar tu cuenta cuando quieras.
+          </li>
+        </ul>
+      </div>
+
+      <div className="panel">
+        <div className="pestanas-cuenta" role="tablist" aria-label="Tipo de acceso">
+          <button type="button" role="tab" aria-selected={modo === 'ingresar'} onClick={() => cambiar('ingresar')}>
+            Ya tengo cuenta
+          </button>
+          <button type="button" role="tab" aria-selected={modo === 'registrarse'} onClick={() => cambiar('registrarse')}>
+            Soy nuevo aquí
+          </button>
+        </div>
+        <form className="formulario" onSubmit={(e) => void enviar(e)}>
+          {mensaje && <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso>}
+          <div className="campo">
+            <label htmlFor="correo">Correo electrónico</label>
+            <input id="correo" type="email" autoComplete="email" required value={correo} onChange={(e) => setCorreo(e.target.value)} />
+          </div>
+          <div className="campo">
+            <label htmlFor="contrasena">Contraseña</label>
+            <input
+              id="contrasena"
+              type="password"
+              required
+              autoComplete={modo === 'ingresar' ? 'current-password' : 'new-password'}
+              value={contrasena}
+              onChange={(e) => setContrasena(e.target.value)}
+              aria-describedby={modo === 'registrarse' ? 'contrasena-ayuda' : undefined}
+            />
+            {modo === 'registrarse' && (
+              <p id="contrasena-ayuda" className="ayuda">
+                Mínimo 10 caracteres.
+              </p>
+            )}
+          </div>
+          {modo === 'registrarse' && (
+            <>
+              <div className="campo">
+                <label htmlFor="seudonimo">Seudónimo (es lo único que otros pueden ver)</label>
+                <input id="seudonimo" autoComplete="nickname" required value={seudonimo} onChange={(e) => setSeudonimo(e.target.value)} />
+              </div>
+              <label className="casilla">
+                <input type="checkbox" checked={autoriza} onChange={(e) => setAutoriza(e.target.checked)} />
+                Autorizo el tratamiento de mis datos según la política de tratamiento de datos (Ley 1581 de 2012). No guardamos tu ubicación.
+              </label>
+              <label className="casilla">
+                <input type="checkbox" checked={comunicaciones} onChange={(e) => setComunicaciones(e.target.checked)} />
+                Quiero recibir comunicaciones (opcional).
+              </label>
+            </>
+          )}
+          <button type="submit" className="boton boton-principal boton-ancho" disabled={enviando || (modo === 'registrarse' && !autoriza)}>
+            {modo === 'ingresar' ? 'Ingresar' : 'Crear mi cuenta'}
+          </button>
+        </form>
       </div>
     </section>
   );
 }
 
+interface Aportes {
+  reportes: number;
+  preciosVigentesConTuAporte: number;
+  confirmacionesRecibidas: number;
+  nivel: string;
+}
+
 function MiCuenta({ s }: { s: DatosSesion }) {
-  const [aportes, setAportes] = useState<{ reportes: number; preciosVigentesConTuAporte: number; confirmacionesRecibidas: number; nivel: string } | null>(null);
+  const [aportes, setAportes] = useState<Aportes | null>(null);
   const [enCola, setEnCola] = useState(0);
   const [datos, setDatos] = useState<Record<string, unknown> | null>(null);
 
   useEffect(() => {
-    if (s.usuario.rol === 'reportante') api<typeof aportes>('/me/aportes').then(setAportes).catch(() => undefined);
+    if (s.usuario.rol === 'reportante') api<Aportes>('/me/aportes').then(setAportes).catch(() => undefined);
     pendientes()
       .then((p) => setEnCola(p.length))
       .catch(() => undefined);
@@ -119,29 +168,59 @@ function MiCuenta({ s }: { s: DatosSesion }) {
   };
 
   return (
-    <section aria-labelledby="titulo-mi-cuenta">
-      <h2 id="titulo-mi-cuenta">Hola, {s.usuario.seudonimo}</h2>
+    <section aria-labelledby="titulo-mi-cuenta" className="cuenta">
+      <header className="encabezado-vista" style={{ marginBottom: 0 }}>
+        <h1 id="titulo-mi-cuenta">Hola, {s.usuario.seudonimo}</h1>
+        {aportes && (
+          <p>
+            Tu nivel: <span className="nivel">{aportes.nivel.replace('_', ' ')}</span> <span className="ayuda">Es privado: nadie más lo ve.</span>
+          </p>
+        )}
+      </header>
+      {enCola > 0 && <Aviso tipo="advertencia">Tienes {enCola} precio(s) guardados sin conexión, pendientes de envío.</Aviso>}
       {aportes && (
-        <ul className="lista">
-          <li>Has registrado {aportes.reportes} precio(s).</li>
-          <li>{aportes.preciosVigentesConTuAporte} precio(s) vigentes se apoyan en tus aportes.</li>
-          <li>Otras personas confirmaron tus precios {aportes.confirmacionesRecibidas} vez/veces.</li>
-          <li>Nivel: {aportes.nivel.replace('_', ' ')} (privado: nadie más lo ve).</li>
-        </ul>
+        <div className="metricas">
+          <div className="metrica">
+            <div className="numero">{aportes.reportes}</div>
+            <div className="texto">precios registrados</div>
+          </div>
+          <div className="metrica">
+            <div className="numero">{aportes.preciosVigentesConTuAporte}</div>
+            <div className="texto">precios vigentes se apoyan en tus aportes</div>
+          </div>
+          <div className="metrica">
+            <div className="numero">{aportes.confirmacionesRecibidas}</div>
+            <div className="texto">confirmaciones de otras personas</div>
+          </div>
+        </div>
       )}
-      {enCola > 0 && <p className="aviso advertencia">Tienes {enCola} precio(s) guardados sin conexión, pendientes de envío.</p>}
-      <div className="grupo-botones">
-        <button className="secundario" onClick={() => void api<Record<string, unknown>>('/me/datos').then(setDatos)}>
-          Ver mis datos personales
-        </button>
-        <button className="secundario" onClick={() => void cerrar()}>
-          Cerrar sesión
-        </button>
-        <button className="secundario" onClick={() => void suprimir()}>
-          Eliminar mi cuenta
-        </button>
+      <div className="panel" style={{ display: 'grid', gap: '1rem' }}>
+        <h2 style={{ fontSize: 'var(--t-xl)' }}>Tus datos y tu cuenta</h2>
+        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+          <button type="button" className="boton boton-secundario" onClick={() => void api<Record<string, unknown>>('/me/datos').then(setDatos)}>
+            <FileText aria-hidden="true" />
+            Ver mis datos personales
+          </button>
+          <button type="button" className="boton boton-secundario" onClick={() => void cerrar()}>
+            <LogOut aria-hidden="true" />
+            Cerrar sesión
+          </button>
+          <button type="button" className="boton boton-fantasma" onClick={() => void suprimir()} style={{ color: 'var(--alerta)' }}>
+            <Trash2 aria-hidden="true" />
+            Eliminar mi cuenta
+          </button>
+        </div>
+        {datos && (
+          <dl className="datos-personales">
+            {Object.entries(datos).map(([k, v]) => (
+              <div key={k} style={{ display: 'contents' }}>
+                <dt>{k}</dt>
+                <dd>{typeof v === 'string' ? v : JSON.stringify(v)}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
       </div>
-      {datos && <pre style={{ whiteSpace: 'pre-wrap' }}>{JSON.stringify(datos, null, 2)}</pre>}
     </section>
   );
 }
