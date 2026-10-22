@@ -1,0 +1,31 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.5 C:/Users/juanj/OneDrive/Desktop/Proyecto Nuclear 4/src/domain
+      Coverage enabled with v8
+
+
+ Test Files  7 passed (7)
+      Tests  52 passed (52)
+   Start at  20:18:57
+   Duration  403ms (transform 39%, worker 28%, import 26%, tests 7%)
+
+ % Coverage report from v8
+-----------------|---------|----------|---------|---------|-------------------
+File             | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-----------------|---------|----------|---------|---------|-------------------
+All files        |    98.5 |    95.34 |   98.63 |   99.37 |                   
+ coincidencia.ts |   96.96 |    86.95 |     100 |     100 | 53                
+ confianza.ts    |     100 |    97.61 |     100 |     100 | 132               
+ estadistica.ts  |   83.33 |       75 |     100 |     100 | 2                 
+ geo.ts          |      95 |      100 |   88.88 |   94.44 | 44                
+ orden.ts        |     100 |     92.3 |     100 |     100 | 35                
+-----------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 98.5% ( 198/201 )
+Branches     : 95.34% ( 123/129 )
+Functions    : 98.63% ( 72/73 )
+Lines        : 99.37% ( 159/160 )
+================================================================================

@@ -20,7 +20,7 @@ export interface ReferenciasAnomalia {
   precioDelPar?: { precioUnidad: number; fuentes: number };
 }
 
-/** Parámetros del detector (ADR-0009, RN-07). */
+/** Parámetros del detector (RN-07; ADR-0009, ajustados en ADR-0023). */
 export const PARAMETROS_ANOMALIA = {
   minimoObservaciones: 5,
   umbralDesviacion: 3.5, // Iglewicz y Hoaglin (1993)
@@ -45,8 +45,8 @@ export function bandaDesdeReferencia(precioMayoristaKg: number): { min: number; 
 }
 
 /**
- * RN-07: usa la referencia más informativa disponible, en este orden: desviación robusta frente a la
- * mediana local (≥ 5 observaciones), banda mayorista y, en su defecto, mediana de la categoría.
+ * RN-07: un valor es anómalo si se aparta del precio establecido del mismo establecimiento más de un 25 %
+ * (ADR-0023) o si es atípico en la ciudad según la referencia más informativa disponible.
  */
 export function detectarAnomalia(valor: number, ref: ReferenciasAnomalia): ResultadoAnomalia {
   const ciudad = detectarEnCiudad(valor, ref);
@@ -57,6 +57,7 @@ export function detectarAnomalia(valor: number, ref: ReferenciasAnomalia): Resul
   return ciudad;
 }
 
+/** Desviación robusta frente a la mediana de la ciudad (≥ 5 observaciones), banda mayorista o mediana de la categoría. */
 function detectarEnCiudad(valor: number, ref: ReferenciasAnomalia): ResultadoAnomalia {
   const { estadistica, banda, medianaCategoria } = ref;
   if (estadistica && estadistica.n >= P.minimoObservaciones) {

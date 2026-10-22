@@ -120,17 +120,27 @@ function evaluarGrupo(grupo: Evidencia[], evidencias: Evidencia[], tipoVigencia:
   };
 }
 
+type GrupoEvaluado = ReturnType<typeof evaluarGrupo>;
+
+/**
+ * Elige el grupo a publicar (ADR-0023): un grupo pendiente de corroboración nunca desplaza a uno publicado,
+ * y si otro grupo publicado tiene confianza suficiente hay conflicto y ninguno se muestra como vigente.
+ */
+function publicar(evaluados: GrupoEvaluado[]): ResultadoPrecio {
+  const pendiente = (g: GrupoEvaluado) => Number(g.estado === 'pendiente');
+  const [mejor, ...otros] = [...evaluados].sort(
+    (a, b) => pendiente(a) - pendiente(b) || b.confianza - a.confianza || b.observadoEn.getTime() - a.observadoEn.getTime(),
+  );
+  const enConflicto = otros.some((g) => g.estado !== 'pendiente' && g.estado !== 'no_vigente' && g.confianza >= P.umbralAdvertencia);
+  const estado: EstadoPrecio = enConflicto && mejor!.estado === 'vigente' ? 'advertencia' : mejor!.estado;
+  return { ...mejor!, estado, enConflicto, gruposAlternativos: evaluados.length - 1 };
+}
+
 /** Evalúa las evidencias de un par presentación–establecimiento y devuelve el precio a publicar. */
 export function evaluarPrecio(entrada: { evidencias: Evidencia[]; tipoVigencia: TipoVigencia; ahora: Date }): ResultadoPrecio | null {
   const { evidencias, tipoVigencia, ahora } = entrada;
   const reportes = evidencias.filter((e) => e.tipo === 'reporte' || e.tipo === 'reporte_con_foto');
   if (reportes.length === 0) return null;
   const grupos = agruparPorCoincidencia(reportes);
-  // Un grupo pendiente de corroboración nunca desplaza a uno publicado.
-  const [mejor, ...otros] = grupos
-    .map((g) => evaluarGrupo(g, evidencias, tipoVigencia, ahora))
-    .sort((a, b) => Number(a.estado === 'pendiente') - Number(b.estado === 'pendiente') || b.confianza - a.confianza || b.observadoEn.getTime() - a.observadoEn.getTime());
-  const enConflicto = otros.some((g) => g.estado !== 'pendiente' && g.estado !== 'no_vigente' && g.confianza >= P.umbralAdvertencia);
-  const estado = enConflicto && mejor!.estado === 'vigente' ? 'advertencia' : mejor!.estado;
-  return { ...mejor!, estado, enConflicto, gruposAlternativos: grupos.length - 1 };
+  return publicar(grupos.map((g) => evaluarGrupo(g, evidencias, tipoVigencia, ahora)));
 }
