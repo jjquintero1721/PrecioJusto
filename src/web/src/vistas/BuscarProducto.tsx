@@ -39,7 +39,7 @@ export function BuscarProducto({ alElegir, inicial = '' }: { alElegir: (p: Produ
           ? resultados.length === 0
             ? 'Ningún producto coincide. Prueba con otra palabra, por ejemplo la marca.'
             : `${resultados.length} producto(s) encontrados`
-          : 'Escribe al menos 2 letras. No importa si hay errores de ortografía.';
+          : 'Escribe al menos 2 letras. No importan las tildes ni el plural.';
 
   return (
     <div className="buscador campo">

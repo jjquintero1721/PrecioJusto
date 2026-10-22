@@ -13,8 +13,8 @@ mkdirSync(SALIDA, { recursive: true });
 
 // Productos distintos en cada intento para no chocar con el límite de un reporte por par cada 24 h.
 const BUSQUEDAS = ['arroz', 'aceite', 'panela', 'lenteja', 'azúcar', 'café', 'pasta', 'sal', 'detergente', 'papel', 'gaseosa', 'agua', 'atún', 'chocolate', 'harina'];
-/** Botones de establecimiento sugeridos por cercanía, p. ej. «Tienda El Cafetal · a 221 m». */
-const ESTABLECIMIENTO_CERCANO = / · a \d+ m$/;
+/** Botones de establecimiento sugeridos por cercanía, p. ej. «Tienda El Cafetal, a 221 m». */
+const ESTABLECIMIENTO_CERCANO = /, a \d+ m$/;
 const RESULTADOS ='ol[aria-label="Resultados de la comparación"]';
 
 test('PUX-01 EC-01: registrar un precio con red móvil limitada (medición automatizada)', async ({ page }) => {
@@ -23,7 +23,7 @@ test('PUX-01 EC-01: registrar un precio con red móvil limitada (medición autom
   const tiempos: Array<{ intento: number; producto: string; segundos: number }> = [];
   for (const [i, q] of BUSQUEDAS.entries()) {
     const inicio = Date.now();
-    await page.goto('/#registrar');
+    await page.goto('/#/registrar');
     await page.getByLabel('¿Qué producto buscas?').fill(q);
     await primerProducto(page).click();
     const presentaciones = page.locator('fieldset button.elegible');
@@ -35,8 +35,9 @@ test('PUX-01 EC-01: registrar un precio con red móvil limitada (medición autom
     }
     await page.getByLabel('Precio en la etiqueta (pesos)').fill(String(3000 + i * 10));
     await page.getByRole('button', { name: 'Registrar precio' }).click();
-    await expect(page.locator('.aviso').first()).toContainText(/Gracias|Sin conexión/);
+    await expect(page.locator('.confirmacion')).toContainText(/Gracias|Sin conexión/);
     tiempos.push({ intento: i + 1, producto: q, segundos: (Date.now() - inicio) / 1000 });
+    await page.getByRole('button', { name: 'Registrar otro precio' }).click();
   }
   const dentro = tiempos.filter((t) => t.segundos <= 15).length;
   const informe = { tipo: 'medición automatizada (sin tiempo humano de lectura ni de búsqueda visual)', red: '400 ms de latencia, 400 kbit/s', tiempos, dentroDe15s: dentro, total: tiempos.length };
@@ -46,7 +47,7 @@ test('PUX-01 EC-01: registrar un precio con red móvil limitada (medición autom
 
 test('PS-03 EC-10: un registro sin conexión se encola y se sincroniza al volver la señal, sin duplicados', async ({ page, context }) => {
   await nuevaCuentaEIngresar(page);
-  await page.goto('/#registrar');
+  await page.goto('/#/registrar');
   await page.getByLabel('¿Qué producto buscas?').fill('leche entera');
   await primerProducto(page).click();
   const pres = page.locator('fieldset button.elegible');
@@ -59,7 +60,7 @@ test('PS-03 EC-10: un registro sin conexión se encola y se sincroniza al volver
   await page.getByLabel('Precio en la etiqueta (pesos)').fill('4350');
   await context.setOffline(true);
   await page.getByRole('button', { name: 'Registrar precio' }).click();
-  await expect(page.locator('.aviso').first()).toContainText('Sin conexión');
+  await expect(page.locator('.confirmacion')).toContainText('Sin conexión');
   await context.setOffline(false);
   await page.evaluate(() => window.dispatchEvent(new Event('online')));
   await expect(page.getByText(/Se enviaron 1 precio/)).toBeVisible({ timeout: 20_000 });
@@ -70,7 +71,7 @@ test('PS-03 EC-10: un registro sin conexión se encola y se sincroniza al volver
 
 test('PS-04 EC-08: si el proveedor de teselas falla, la comparación sigue disponible con aviso', async ({ page }) => {
   await page.route('https://tile.openstreetmap.org/**', (r) => r.abort());
-  await page.goto('/');
+  await page.goto('/#/comparar');
   await page.getByLabel('¿Qué producto buscas?').fill('arroz');
   await primerProducto(page).click();
   await expect(page.locator(`${RESULTADOS} > li`).first()).toBeVisible();
@@ -84,11 +85,11 @@ test('PS-04 EC-08: si el proveedor de teselas falla, la comparación sigue dispo
 });
 
 test('PS-06 EC-06: el criterio de orden se declara y el orden respeta el criterio elegido', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/#/comparar');
   await page.getByLabel('¿Qué producto buscas?').fill('aceite');
   await primerProducto(page).click();
   await expect(page.locator('.criterio')).toContainText('Ordenado por: Precio por L, de menor a mayor');
-  const textos = await page.locator(`${RESULTADOS} .fila .unidad`).allTextContents();
+  const textos = await page.locator(`${RESULTADOS} .por-unidad`).allTextContents();
   const unitarios = textos.filter((t) => t.includes(' por L')).map((t) => Number(t.split(' por ')[0]!.replace(/\D/g, '')));
   expect(unitarios.length).toBeGreaterThan(1);
   expect([...unitarios].sort((a, b) => a - b)).toEqual(unitarios);
@@ -98,19 +99,22 @@ test('PA-ACC-01 EC-13: sin violaciones críticas ni graves de WCAG 2.2 AA en las
   const resumen: Record<string, unknown> = {};
   const graves: unknown[] = [];
   const auditar = async (nombre: string) => {
+    // Las animaciones de entrada dejan opacidades intermedias que falsean el cálculo de contraste.
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().iterations === Infinity));
     const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     resumen[nombre] = r.violations.map((v) => ({ id: v.id, impacto: v.impact, nodos: v.nodes.length, ayuda: v.help }));
     graves.push(...r.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious').map((v) => `${nombre}: ${v.id}`));
   };
   await page.goto('/');
   await auditar('inicio');
+  await page.goto('/#/comparar');
   await page.getByLabel('¿Qué producto buscas?').fill('arroz');
   await primerProducto(page).click();
   await expect(page.locator('.criterio')).toBeVisible();
   await auditar('comparacion');
   await nuevaCuentaEIngresar(page);
   await auditar('cuenta');
-  await page.goto('/#registrar');
+  await page.goto('/#/registrar');
   await auditar('registro');
   writeFileSync(path.join(SALIDA, 'pa-acc-01-axe.json'), `${JSON.stringify(resumen, null, 2)}\n`);
   expect(graves).toEqual([]);

@@ -5,77 +5,77 @@
     {
       "intento": 1,
       "producto": "arroz",
-      "segundos": 2.1
+      "segundos": 2.187
     },
     {
       "intento": 2,
       "producto": "aceite",
-      "segundos": 1.209
+      "segundos": 1.229
     },
     {
       "intento": 3,
       "producto": "panela",
-      "segundos": 1.193
+      "segundos": 1.19
     },
     {
       "intento": 4,
       "producto": "lenteja",
-      "segundos": 1.187
+      "segundos": 1.198
     },
     {
       "intento": 5,
       "producto": "azúcar",
-      "segundos": 1.196
+      "segundos": 1.233
     },
     {
       "intento": 6,
       "producto": "café",
-      "segundos": 1.208
+      "segundos": 1.232
     },
     {
       "intento": 7,
       "producto": "pasta",
-      "segundos": 1.188
+      "segundos": 1.165
     },
     {
       "intento": 8,
       "producto": "sal",
-      "segundos": 1.212
+      "segundos": 1.226
     },
     {
       "intento": 9,
       "producto": "detergente",
-      "segundos": 1.179
+      "segundos": 1.294
     },
     {
       "intento": 10,
       "producto": "papel",
-      "segundos": 1.205
+      "segundos": 1.22
     },
     {
       "intento": 11,
       "producto": "gaseosa",
-      "segundos": 1.207
+      "segundos": 1.284
     },
     {
       "intento": 12,
       "producto": "agua",
-      "segundos": 1.176
+      "segundos": 1.201
     },
     {
       "intento": 13,
       "producto": "atún",
-      "segundos": 1.199
+      "segundos": 1.247
     },
     {
       "intento": 14,
       "producto": "chocolate",
-      "segundos": 1.192
+      "segundos": 1.268
     },
     {
       "intento": 15,
       "producto": "harina",
-      "segundos": 1.172
+      "segundos": 1.274
     }
   ],
   "dentroDe15s": 15,

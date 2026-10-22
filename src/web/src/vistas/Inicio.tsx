@@ -105,7 +105,7 @@ export function Inicio() {
           <ol className="pasos">
             <li>
               <h3>Busca el producto</h3>
-              <p>Escribe como hablas: «aseite» o «panela» también sirven. Elige tu barrio o usa tu ubicación solo si quieres.</p>
+              <p>Escribe como hablas: sin tildes o en plural también sirve, como «azucar» o «tomates». Elige tu barrio o usa tu ubicación solo si quieres.</p>
             </li>
             <li>
               <h3>Compara de verdad</h3>

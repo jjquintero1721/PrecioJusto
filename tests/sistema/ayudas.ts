@@ -11,7 +11,7 @@ export async function nuevaCuentaEIngresar(page: Page): Promise<{ correo: string
     data: { correo, contrasena: CONTRASENA, seudonimo: `sistema_${sufijo}`, autorizaciones: { tratamientoDatos: true, versionPolitica: '1.0' } },
   });
   expect(r.status()).toBe(201);
-  await page.goto('/#cuenta');
+  await page.goto('/#/cuenta');
   await page.getByLabel('Correo electrónico').fill(correo);
   await page.getByLabel('Contraseña', { exact: true }).fill(CONTRASENA);
   await page.getByRole('button', { name: 'Ingresar', exact: true }).click();
