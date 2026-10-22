@@ -13,14 +13,16 @@ export default defineConfig({
         short_name: 'PrecioJusto',
         description: 'Compara y comparte precios de tiendas y supermercados de Armenia y el Quindío',
         lang: 'es-CO',
-        theme_color: '#1F3864',
-        background_color: '#ffffff',
+        theme_color: '#12372A',
+        background_color: '#F4F7F5',
         display: 'standalone',
         start_url: '/',
         icons: [{ src: '/icono.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
       },
       workbox: {
         navigateFallback: '/index.html',
+        // Solo el subconjunto latino de las fuentes: las demás se descargan si alguna vez se necesitan.
+        globPatterns: ['**/*.{js,css,html,svg}', '**/*-latin-wght-*.woff2'],
         // Las consultas de la API van siempre a la red; las teselas no se precargan (política de OSM).
         runtimeCaching: [{ urlPattern: ({ url }) => url.pathname.startsWith('/api/v1/productos'), handler: 'NetworkFirst', options: { cacheName: 'productos', expiration: { maxEntries: 50, maxAgeSeconds: 86_400 } } }],
       },
