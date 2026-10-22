@@ -1,3 +1,5 @@
+import { mediana } from './estadistica';
+
 export interface Estadistica {
   mediana: number;
   mad: number;
@@ -10,35 +12,49 @@ export interface ResultadoAnomalia {
   desviacion?: number;
 }
 
-function mediana(valores: number[]): number {
-  const v = [...valores].sort((a, b) => a - b);
-  const m = Math.floor(v.length / 2);
-  return v.length % 2 === 1 ? v[m]! : (v[m - 1]! + v[m]!) / 2;
+export interface ReferenciasAnomalia {
+  estadistica?: Estadistica;
+  banda?: { min: number; max: number };
+  medianaCategoria?: number;
 }
+
+/** Parámetros del detector (ADR-0009, RN-07). */
+export const PARAMETROS_ANOMALIA = {
+  minimoObservaciones: 5,
+  umbralDesviacion: 3.5, // Iglewicz y Hoaglin (1993)
+  consistenciaNormal: 1.4826, // MAD → desviación estándar bajo normalidad
+  madMinimaRelativa: 0.02,
+  bandaMayorista: { min: 0.8, max: 3 },
+  factorCategoria: 3,
+} as const;
+
+const P = PARAMETROS_ANOMALIA;
 
 export function estadisticaRobusta(valores: number[]): Estadistica {
   const med = mediana(valores);
   return { mediana: med, mad: mediana(valores.map((x) => Math.abs(x - med))), n: valores.length };
 }
 
+/** Banda plausible del precio minorista por kg a partir del precio mayorista de referencia (SIPSA). */
 export function bandaDesdeReferencia(precioMayoristaKg: number): { min: number; max: number } {
-  return { min: precioMayoristaKg * 0.8, max: precioMayoristaKg * 3 };
+  return { min: precioMayoristaKg * P.bandaMayorista.min, max: precioMayoristaKg * P.bandaMayorista.max };
 }
 
-export function detectarAnomalia(
-  valor: number,
-  ref: { estadistica?: Estadistica; banda?: { min: number; max: number }; medianaCategoria?: number },
-): ResultadoAnomalia {
-  if (ref.estadistica && ref.estadistica.n >= 5) {
-    const mad = Math.max(ref.estadistica.mad, 0.02 * ref.estadistica.mediana);
-    const z = Math.abs(valor - ref.estadistica.mediana) / (1.4826 * mad);
-    return { anomalo: z > 3.5, motivo: 'desviacion', desviacion: z };
+/**
+ * RN-07: usa la referencia más informativa disponible, en este orden: desviación robusta frente a la
+ * mediana local (≥ 5 observaciones), banda mayorista y, en su defecto, mediana de la categoría.
+ */
+export function detectarAnomalia(valor: number, ref: ReferenciasAnomalia): ResultadoAnomalia {
+  const { estadistica, banda, medianaCategoria } = ref;
+  if (estadistica && estadistica.n >= P.minimoObservaciones) {
+    const mad = Math.max(estadistica.mad, P.madMinimaRelativa * estadistica.mediana);
+    const desviacion = Math.abs(valor - estadistica.mediana) / (P.consistenciaNormal * mad);
+    return { anomalo: desviacion > P.umbralDesviacion, motivo: 'desviacion', desviacion };
   }
-  if (ref.banda) {
-    return { anomalo: valor < ref.banda.min || valor > ref.banda.max, motivo: 'fuera_de_banda' };
-  }
-  if (ref.medianaCategoria) {
-    return { anomalo: valor > ref.medianaCategoria * 3 || valor < ref.medianaCategoria / 3, motivo: 'categoria' };
+  if (banda) return { anomalo: valor < banda.min || valor > banda.max, motivo: 'fuera_de_banda' };
+  if (medianaCategoria) {
+    const fuera = valor > medianaCategoria * P.factorCategoria || valor < medianaCategoria / P.factorCategoria;
+    return { anomalo: fuera, motivo: 'categoria' };
   }
   return { anomalo: false, motivo: 'sin_referencia' };
 }

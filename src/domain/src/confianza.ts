@@ -1,3 +1,4 @@
+import { mediana } from './estadistica';
 import { etapaVigencia, factorDecaimiento, type EtapaVigencia, type TipoVigencia } from './vigencia';
 
 export type TipoEvidencia = 'reporte' | 'reporte_con_foto' | 'confirmacion' | 'refutacion';
@@ -64,12 +65,6 @@ function pesoEvidencia(e: Evidencia, tipoVigencia: TipoVigencia, ahora: Date): n
   return P.pesoBase[e.tipo] * e.pesoReputacion * factorDecaimiento(tipoVigencia, e.observadoEn, ahora) * cercania;
 }
 
-function mediana(valores: number[]): number {
-  const v = [...valores].sort((a, b) => a - b);
-  const m = Math.floor(v.length / 2);
-  return v.length % 2 === 1 ? v[m]! : Math.round((v[m - 1]! + v[m]!) / 2);
-}
-
 function agruparPorCoincidencia(reportes: Evidencia[]): Evidencia[][] {
   const grupos: Evidencia[][] = [];
   for (const r of [...reportes].sort((a, b) => a.valorCop - b.valorCop)) {
@@ -111,7 +106,7 @@ function evaluarGrupo(grupo: Evidencia[], evidencias: Evidencia[], tipoVigencia:
   const observadoEn = new Date(Math.max(...aFavor.map((e) => e.observadoEn.getTime())));
   const pendiente = grupo.some((r) => r.pendiente) && pesosFavor.length < P.fuentesParaCorroborarAnomalia;
   return {
-    valorCop: mediana(grupo.map((r) => r.valorCop)),
+    valorCop: Math.round(mediana(grupo.map((r) => r.valorCop))),
     confianza,
     estado: estadoDe(confianza, etapaVigencia(tipoVigencia, observadoEn, ahora), pendiente),
     fuentes: pesosFavor.length,
