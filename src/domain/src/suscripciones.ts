@@ -42,8 +42,16 @@ export function precioPlan(plan: PlanPago, periodo: Periodo): Monto {
   return { montoCentavos: PLANES[plan].precio[periodo] * 100, moneda: 'COP' };
 }
 
+/** Una suscripción cancelada conserva los beneficios hasta su fecha de fin. */
+const ESTADOS_CON_VIGENCIA: ReadonlySet<EstadoSuscripcion> = new Set(['activa', 'cancelada']);
+
+function finDeVigencia(s: Suscripcion): Date | null {
+  return ESTADOS_CON_VIGENCIA.has(s.estado) ? s.vigenteHasta : null;
+}
+
 function otorgaBeneficios(s: Suscripcion, ahora: Date): boolean {
-  return (s.estado === 'activa' || s.estado === 'cancelada') && s.vigenteHasta !== null && s.vigenteHasta > ahora;
+  const fin = finDeVigencia(s);
+  return fin !== null && fin > ahora;
 }
 
 /** RN-C05: una cuenta sin suscripción vigente tiene el plan Esencial. */
@@ -87,8 +95,8 @@ export function cancelarSuscripcion(s: Suscripcion): Suscripcion {
 
 /** RN-C08: al llegar la fecha de fin, la suscripción vence y la cuenta vuelve a Esencial. */
 export function vencerSuscripcion(s: Suscripcion, ahora: Date): Suscripcion {
-  const termino = (s.estado === 'activa' || s.estado === 'cancelada') && s.vigenteHasta !== null && s.vigenteHasta <= ahora;
-  return termino ? { ...s, estado: 'vencida' } : s;
+  const fin = finDeVigencia(s);
+  return fin !== null && fin <= ahora ? { ...s, estado: 'vencida' } : s;
 }
 
 /** RN-C09: referencia única por suscripción y número de pago. */
