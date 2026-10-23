@@ -180,6 +180,58 @@ export const RegistroSchema = z.object({
 
 export const SesionSchema = z.object({ correo: z.email(), contrasena: z.string().min(1) });
 
+/* Planes y suscripciones de comercios (ADR-0028 a ADR-0030). */
+
+export const PlanSchema = z.enum(['esencial', 'comercio', 'multisede']);
+export const PeriodoSchema = z.enum(['mensual', 'anual']);
+
+export const PlanCatalogoSchema = z.object({
+  plan: PlanSchema,
+  nombre: z.string(),
+  establecimientos: z.number().int(),
+  promocionesPorEstablecimiento: z.number().int(),
+  precio: z.object({ mensual: z.number().int(), anual: z.number().int() }),
+});
+
+export const NuevaSuscripcionSchema = z.object({
+  plan: z.enum(['comercio', 'multisede']),
+  periodo: PeriodoSchema,
+});
+
+export const PagoIniciadoSchema = z.object({ referencia: z.string(), urlPago: z.string() });
+
+export const MiSuscripcionSchema = z.object({
+  planVigente: PlanSchema,
+  limites: z.object({ establecimientos: z.number().int(), promocionesPorEstablecimiento: z.number().int() }),
+  suscripcion: z
+    .object({
+      id: z.uuid(),
+      plan: PlanSchema,
+      periodo: PeriodoSchema,
+      estado: z.enum(['pendiente_pago', 'activa', 'cancelada', 'vencida']),
+      vigenteHasta: z.string().nullable(),
+    })
+    .nullable(),
+  pagos: z.array(
+    z.object({
+      referencia: z.string(),
+      montoCentavos: z.number().int(),
+      moneda: z.string(),
+      estado: z.enum(['pendiente', 'aprobado', 'rechazado', 'abandonado']),
+      creadoEn: z.string(),
+    }),
+  ),
+  pasarela: z.enum(['simulada', 'wompi']),
+});
+
+/** Evento de la pasarela con el formato de Wompi (`transaction.updated`), firmado con un checksum SHA-256. */
+export const EventoPagoSchema = z.object({
+  event: z.string(),
+  data: z.record(z.string(), z.unknown()),
+  timestamp: z.number(),
+  signature: z.object({ properties: z.array(z.string()), checksum: z.string() }),
+});
+
 export const ProblemaSchema = z.object({
   type: z.string(),
   title: z.string(),
@@ -206,3 +258,10 @@ export type Correccion = z.infer<typeof CorreccionSchema>;
 export type DecisionModeracion = z.infer<typeof DecisionModeracionSchema>;
 export type Registro = z.infer<typeof RegistroSchema>;
 export type Problema = z.infer<typeof ProblemaSchema>;
+export type Plan = z.infer<typeof PlanSchema>;
+export type Periodo = z.infer<typeof PeriodoSchema>;
+export type PlanCatalogo = z.infer<typeof PlanCatalogoSchema>;
+export type NuevaSuscripcion = z.infer<typeof NuevaSuscripcionSchema>;
+export type PagoIniciado = z.infer<typeof PagoIniciadoSchema>;
+export type MiSuscripcion = z.infer<typeof MiSuscripcionSchema>;
+export type EventoPago = z.infer<typeof EventoPagoSchema>;

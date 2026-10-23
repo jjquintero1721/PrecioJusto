@@ -12,6 +12,14 @@ x-entorno: &entorno
   MIGRAR_AL_INICIAR: "false"
   SEMILLA_CONTRASENA_DEMO: ${SEMILLA_CONTRASENA_DEMO:-PrecioJusto-demo-2026}
   LIMITE_LECTURAS_POR_MINUTO: ${LIMITE_LECTURAS_POR_MINUTO:-120}
+  # Planes de comercio (ADR-0028/0029): pasarela simulada por defecto; Wompi solo con llaves de pruebas
+  PAGOS_HABILITADOS: ${PAGOS_HABILITADOS:-true}
+  PASARELA: ${PASARELA:-simulada}
+  PAGOS_SECRETO_EVENTOS: ${PAGOS_SECRETO_EVENTOS:-secreto-de-eventos-solo-para-la-pasarela-simulada}
+  URL_PUBLICA: ${URL_PUBLICA:-http://localhost:8080}
+  WOMPI_LLAVE_PUBLICA: ${WOMPI_LLAVE_PUBLICA:-}
+  WOMPI_LLAVE_PRIVADA: ${WOMPI_LLAVE_PRIVADA:-}
+  WOMPI_SECRETO_INTEGRIDAD: ${WOMPI_SECRETO_INTEGRIDAD:-}
 
 services:
   db:

@@ -11,6 +11,7 @@ import { EstablecimientosModulo } from './modulos/establecimientos';
 import { IdentidadModulo } from './modulos/identidad';
 import { ModeracionModulo } from './modulos/moderacion';
 import { PreciosModulo } from './modulos/precios';
+import { SuscripcionesModulo } from './modulos/suscripciones';
 import { documentoOpenApi } from './openapi/documento';
 
 @Controller()
@@ -46,6 +47,8 @@ export class OperacionControlador {
     ComparacionModulo,
     ModeracionModulo,
     IdentidadModulo,
+    // Módulo opcional (ADR-0028): el núcleo no depende de él.
+    SuscripcionesModulo,
   ],
   controllers: [OperacionControlador],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

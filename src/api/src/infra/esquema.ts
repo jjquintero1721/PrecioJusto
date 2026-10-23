@@ -250,3 +250,50 @@ export const auditoria = pgTable('auditoria', {
   despues: jsonb('despues'),
   en: timestamp('en', { withTimezone: true }).notNull().defaultNow(),
 });
+
+/* Suscripciones prepagadas de comercios (ADR-0028 a ADR-0030). El núcleo no lee estas tablas. */
+
+export const suscripcion = pgTable(
+  'suscripcion',
+  {
+    id: id(),
+    usuarioId: uuid('usuario_id')
+      .notNull()
+      .references(() => usuario.id, { onDelete: 'cascade' }),
+    plan: text('plan').notNull(),
+    periodo: text('periodo').notNull(),
+    estado: text('estado').notNull().default('pendiente_pago'),
+    vigenteHasta: timestamp('vigente_hasta', { withTimezone: true }),
+    canceladaEn: timestamp('cancelada_en', { withTimezone: true }),
+    creadoEn: creadoEn(),
+  },
+  (t) => [index('suscripcion_usuario').on(t.usuarioId, t.estado)],
+);
+
+export const pago = pgTable(
+  'pago',
+  {
+    id: id(),
+    suscripcionId: uuid('suscripcion_id')
+      .notNull()
+      .references(() => suscripcion.id, { onDelete: 'cascade' }),
+    referencia: text('referencia').notNull().unique(),
+    montoCentavos: integer('monto_centavos').notNull(),
+    moneda: text('moneda').notNull(),
+    pasarela: text('pasarela').notNull(),
+    transaccionId: text('transaccion_id'),
+    estado: text('estado').notNull().default('pendiente'),
+    aplicadoEn: timestamp('aplicado_en', { withTimezone: true }),
+    creadoEn: creadoEn(),
+  },
+  (t) => [index('pago_pendiente').on(t.estado, t.creadoEn)],
+);
+
+export const eventoPago = pgTable('evento_pago', {
+  id: id(),
+  /** Transacción y estado: un mismo evento repetido por la pasarela se registra una sola vez (ADR-0030). */
+  clave: text('clave').notNull().unique(),
+  pagoId: uuid('pago_id').references(() => pago.id, { onDelete: 'cascade' }),
+  carga: jsonb('carga').notNull(),
+  recibidoEn: timestamp('recibido_en', { withTimezone: true }).notNull().defaultNow(),
+});
