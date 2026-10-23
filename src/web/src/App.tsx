@@ -71,7 +71,7 @@ export function App() {
           <div>
             <Logo />
             <p style={{ marginTop: '0.75rem' }}>
-              Plataforma informativa de precios de Armenia y el Quindío. No vende, no cobra comisiones y no intermedia compras.
+              Plataforma informativa de precios de Armenia y el Quindío. No vende productos ni intermedia compras; los comercios pueden contratar planes de mayor escala.
             </p>
             <p>Los precios de demostración son datos sintéticos.</p>
           </div>

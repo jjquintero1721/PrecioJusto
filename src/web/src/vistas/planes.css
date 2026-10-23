@@ -1,0 +1,132 @@
+/* Planes de comercio (ADR-0028): la etiqueta de precio es la misma de la comparación. */
+.planes-seccion {
+  padding-top: 0;
+}
+.selector-periodo {
+  margin-top: 2rem;
+  grid-template-columns: 1fr 1fr;
+  max-width: 460px;
+}
+.planes {
+  margin-top: 1.5rem;
+  display: grid;
+  gap: 1rem;
+}
+@media (min-width: 900px) {
+  .planes {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.plan {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  padding: 1.5rem;
+  border-radius: var(--r-l);
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+}
+.plan h3 {
+  font-size: var(--t-xl);
+}
+.plan .etiqueta-precio {
+  justify-self: start;
+}
+.plan ul,
+.en-todos ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.55rem;
+}
+.plan li,
+.en-todos li {
+  display: flex;
+  gap: 0.55rem;
+  align-items: flex-start;
+  color: var(--tinta-2);
+}
+.plan li svg,
+.en-todos li svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin-top: 2px;
+  color: var(--hoja);
+}
+.en-todos {
+  margin-top: 1rem;
+  padding: 1.5rem;
+  border-radius: var(--r-l);
+  background: var(--hoja-suave);
+}
+.en-todos h3 {
+  font-size: var(--t-l);
+  margin-bottom: 1rem;
+}
+@media (min-width: 720px) {
+  .en-todos ul {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.nota-planes {
+  margin-top: 1rem;
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  font-size: var(--t-s);
+  color: var(--tinta-2);
+  max-width: 80ch;
+}
+.nota-planes svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: var(--tinta-3);
+}
+
+/* «Tu plan» en la cuenta del comercio */
+.mi-plan {
+  display: grid;
+  gap: 1rem;
+}
+.mi-plan .resumen-plan {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: center;
+}
+.mi-plan .resumen-plan strong {
+  font: 800 var(--t-2xl) / 1 var(--f-titulo);
+  color: var(--cordillera);
+}
+.mi-plan .planes {
+  margin-top: 0;
+}
+@media (min-width: 900px) {
+  .mi-plan .planes {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.tabla-pagos {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-s);
+}
+.tabla-pagos th,
+.tabla-pagos td {
+  padding: 0.6rem 0.5rem;
+  border-bottom: 1px solid var(--borde);
+  text-align: left;
+}
+.tabla-pagos th {
+  color: var(--tinta-2);
+  font-weight: 700;
+}
+.tabla-pagos td.cifra {
+  white-space: nowrap;
+}
+.envoltura-tabla {
+  overflow-x: auto;
+}

@@ -1,8 +1,8 @@
 /**
  * Pruebas de sistema de extremo a extremo sobre el despliegue local:
- * PUX-01 (EC-01, medición automatizada), PS-03 (EC-10), PS-04 (EC-08), PS-06 (EC-06) y PA-ACC-01 (EC-13).
+ * PUX-01 (EC-01, medición automatizada), PS-03 (EC-10), PS-04 (EC-08), PS-06 (EC-06), PA-ACC-01 (EC-13) y PS-07 (RF-C09).
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
@@ -118,4 +118,20 @@ test('PA-ACC-01 EC-13: sin violaciones críticas ni graves de WCAG 2.2 AA en las
   await auditar('registro');
   writeFileSync(path.join(SALIDA, 'pa-acc-01-axe.json'), `${JSON.stringify(resumen, null, 2)}\n`);
   expect(graves).toEqual([]);
+});
+
+test('PS-07 RF-C09: un comercio contrata un plan con la pasarela simulada y queda activo', async ({ page }) => {
+  // Cuenta de comercio de la semilla; su contraseña de desarrollo está en .env.example.
+  const contrasena = process.env['SEMILLA_CONTRASENA_DEMO'] ?? /^SEMILLA_CONTRASENA_DEMO=(.*)$/m.exec(readFileSync(path.resolve(import.meta.dirname, '../../.env.example'), 'utf8'))![1]!.trim();
+  await page.goto('/#/cuenta');
+  await page.getByLabel('Correo electrónico').fill('comercio@preciojusto.test');
+  await page.getByLabel('Contraseña', { exact: true }).fill(contrasena);
+  await page.getByRole('button', { name: 'Ingresar', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Plan de tu comercio' })).toBeVisible();
+  await page.getByRole('button', { name: /^Pagar (plan Comercio|otro periodo)$/ }).first().click();
+  await expect(page.getByRole('heading', { name: 'Pasarela de pagos simulada' })).toBeVisible();
+  await page.getByRole('link', { name: 'Aprobar el pago' }).click();
+  await expect(page.getByText(/Pago aprobado\. Tu plan (Comercio|Multisede) está activo/)).toBeVisible({ timeout: 15_000 });
+  const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(r.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious').map((v) => v.id)).toEqual([]);
 });

@@ -4,6 +4,7 @@ import { api, ErrorApi } from '../api';
 import { pendientes } from '../cola';
 import { Aviso, Confirmar } from '../componentes';
 import { sesion, useSesion, type DatosSesion } from '../sesion';
+import { PlanComercio } from './PlanComercio';
 
 const VERSION_POLITICA = '1.0';
 
@@ -281,6 +282,7 @@ function MiCuenta({ s }: { s: DatosSesion }) {
           </dl>
         )}
       </div>
+      {s.usuario.rol === 'comercio' && <PlanComercio />}
       <Confirmar
         abierto={confirmarBorrado}
         titulo="¿Eliminar tu cuenta?"
