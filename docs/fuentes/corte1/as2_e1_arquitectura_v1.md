@@ -4,21 +4,24 @@ subtitulo: Contexto, impulsores arquitectónicos, alternativas candidatas, arqui
 codigo: AS2-E1
 asignatura: Arquitectura de Software II
 corte: "1"
-version: "1.0"
-fecha: 2026-10-21
+version: "1.1"
+fecha: 2026-10-22
 salida: entregables/corte1/arquitectura/AS2_E1_Documento_Arquitectura_v1.docx
 simulado: true
 historial:
   - version: "1.0"
     fecha: 2026-10-21
     descripcion: Versión inicial del núcleo (corte 1).
+  - version: "1.1"
+    fecha: 2026-10-22
+    descripcion: Modelo de ingresos freemium para comercios — pasarela de pagos (sandbox) en el contexto y los contenedores, módulos comercial y de suscripciones previstos, restricción de alcance y riesgo R-A7.
 ---
 
 # Introducción
 
 ## Propósito y alcance
 
-Este documento describe la arquitectura del **núcleo** de PrecioJusto —catálogo de productos, registro colaborativo de precios, directorio de establecimientos con ubicación y comparación de precios— y la justifica frente a los escenarios de calidad priorizados. Corresponde al entregable 1 de Arquitectura de Software II (corte 1). El módulo comercial (perfiles, precios oficiales y promociones) se analiza en el corte 2 (AS2-E4); aquí solo se identifican los puntos de extensión que lo anticipan.
+Este documento describe la arquitectura del **núcleo** de PrecioJusto —catálogo de productos, registro colaborativo de precios, directorio de establecimientos con ubicación y comparación de precios— y la justifica frente a los escenarios de calidad priorizados. Corresponde al entregable 1 de Arquitectura de Software II (corte 1). El módulo comercial (perfiles, precios oficiales y promociones) se analiza en el corte 2 (AS2-E4); aquí solo se identifican los puntos de extensión que lo anticipan. La versión 1.1 incorpora el modelo de ingresos *freemium* para comercios (ADR-0028): el núcleo no cambia, y los módulos comercial y de suscripciones se agregan en el corte 3 como módulos opcionales del mismo monolito.
 
 ## Audiencia y convenciones
 
@@ -77,7 +80,7 @@ Tabla: Escenarios de calidad priorizados {#tab:escenarios}
 
 ## Restricciones
 
-Plataforma informativa sin ventas ni pagos (R-01); cumplimiento de las leyes 1581 de 2012, 1480 de 2011, 527 de 1999 y de libre competencia (R-02 a R-05); respeto de licencias y términos de datos y mapas (R-06); despliegue de bajo costo con un solo comando (R-07); equipo de dos personas, un periodo y stack TypeScript (R-08); accesibilidad WCAG 2.2 AA (R-09).
+Plataforma informativa sin ventas de productos ni pagos entre consumidores y comercios; el cobro de planes a comercios es una ampliación sujeta a la aprobación del docente y opera solo en el entorno de pruebas de la pasarela (R-01, R-10); cumplimiento de las leyes 1581 de 2012, 1480 de 2011, 527 de 1999 y de libre competencia (R-02 a R-05); respeto de licencias y términos de datos y mapas (R-06); despliegue de bajo costo con un solo comando (R-07); equipo de dos personas, un periodo y stack TypeScript (R-08); accesibilidad WCAG 2.2 AA (R-09).
 
 # Alternativas candidatas {#sec:alternativas}
 
@@ -127,7 +130,7 @@ Se selecciona la **alternativa A** (ADR-0001). Los patrones evaluados y no adopt
 
 ## Vista de contexto (C4 nivel 1)
 
-La @fig:c4-contexto muestra la plataforma como un único sistema que interactúa con los cuatro actores y con cuatro sistemas externos: el proveedor de teselas del mapa, el servicio de geocodificación, el servicio de correo y SIPSA del DANE como fuente de referencia.
+La @fig:c4-contexto muestra la plataforma como un único sistema que interactúa con los cuatro actores y con cinco sistemas externos: el proveedor de teselas del mapa, el servicio de geocodificación, el servicio de correo, SIPSA del DANE como fuente de referencia y, desde el corte 3, la pasarela de pagos Wompi (solo en su entorno de pruebas) para cobrar los planes de los comercios (ADR-0029).
 
 ![Diagrama de contexto (C4, nivel 1) {#fig:c4-contexto}](../../diagramas/render/c4-contexto.png)
 
@@ -144,7 +147,7 @@ Tabla: Responsabilidades y tecnología de los contenedores {#tab:contenedores}
 | PWA | Interfaz mobile-first, cola de registros sin conexión, mapa | React, TypeScript, Vite, Service Worker, IndexedDB, Leaflet | ADR-0006, ADR-0007 |
 | Proxy inverso | TLS, estáticos, compresión, caché de lecturas públicas (30 s), límite por IP | Caddy | ADR-0002, ADR-0019 |
 | API | Casos de uso de todos los módulos, validación, autenticación, límites de aportes | NestJS sobre Fastify, Drizzle, Zod | ADR-0001, ADR-0005, ADR-0006 |
-| Worker | Tareas diferidas: estadísticas, decaimiento, reputación, independencia, importación SIPSA | Misma imagen que la API, pg-boss | ADR-0004, ADR-0014 |
+| Worker | Tareas diferidas: estadísticas, decaimiento, reputación, independencia, importación SIPSA; desde el corte 3, vencimientos de suscripciones y conciliación de pagos | Misma imagen que la API, pg-boss | ADR-0004, ADR-0014, ADR-0029 |
 | Base de datos | Modelo transaccional, proyección `precio_vigente`, cola de tareas | PostgreSQL 16 + PostGIS | ADR-0020 |
 
 ## Módulos de la API
@@ -160,6 +163,8 @@ Tabla: Módulos del monolito y su responsabilidad {#tab:modulos}
 | confianza | Estadísticas por producto, reputación, independencia, referencia SIPSA | Parámetros para el cálculo | catalogo |
 | comparacion | Consultas de comparación y cercanos, orden declarado, caché | Comparar, cercanos | precios (lectura) |
 | moderacion | Denuncias, cola, decisiones, fusiones, correcciones, auditoría | Abrir caso, decidir | precios, establecimientos, catalogo, identidad |
+| comercial (corte 3) | Perfil de comercio, precios oficiales, promociones | Puertos `FuenteEvidencias` y `ProveedorPromociones` del núcleo | precios, comparacion, establecimientos, suscripciones (límites) |
+| suscripciones (corte 3, opcional) | Planes, suscripciones prepagadas, pagos y eventos de la pasarela | Límites del plan vigente de una cuenta | identidad; pasarela por el puerto `PasarelaPagos` |
 
 Las reglas de negocio puras (normalización, vigencia, confianza, anomalías, orden) viven en el paquete de dominio y no dependen de ningún módulo ni de la infraestructura. Las reglas de dependencia se verifican automáticamente en CI (ADR-0006).
 
@@ -330,6 +335,7 @@ Tabla: Riesgos arquitectónicos identificados en el corte 1 {#tab:riesgos}
 | R-A4 | Rendimiento en un único servidor bajo 500 usuarios | Incumplir EC-04 | Proyección y caché; prueba de carga temprana en el corte 2 | PC-01 |
 | R-A5 | Coordenadas en la URL de la consulta de cercanos | Exposición en bitácoras de terceros | Redondeo, filtro de bitácoras, auditoría PA-PRV-01 | EC-09 |
 | R-A6 | Comunidad insuficiente en el arranque | Pocos datos vigentes | Plan de arranque en frío (ADR-0015) | Corte 3 |
+| R-A7 | El cobro de planes a comercios puede considerarse fuera del alcance (guía §4.3) | Retirar la función de pagos | Módulo opcional que se desactiva por configuración sin afectar el núcleo; consulta al docente | ADR-0028 |
 
 **Decisiones pendientes para el corte 2:** la regla de conflicto oficial/reportado (ADR-0012, propuesto), la integración de descuentos directos en el precio de góndola, y la decisión sobre alertas de bajada de precio, que se tomarán con el análisis de impacto del módulo comercial (AS2-E4).
 

@@ -1,0 +1,9 @@
+stateDiagram-v2
+  [*] --> PendientePago: el comercio elige plan y periodo
+  PendientePago --> Activa: pago aprobado (evento firmado o conciliación)
+  PendientePago --> [*]: pago rechazado o abandonado (la cuenta sigue en Esencial)
+  Activa --> Activa: pago de un periodo nuevo (extiende vigente_hasta)
+  Activa --> Cancelada: el comercio cancela (no se renueva)
+  Cancelada --> Vencida: llega vigente_hasta
+  Activa --> Vencida: llega vigente_hasta sin pago nuevo
+  Vencida --> [*]: la cuenta vuelve a Esencial y conserva sus datos

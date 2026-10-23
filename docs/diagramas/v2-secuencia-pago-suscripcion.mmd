@@ -1,0 +1,32 @@
+sequenceDiagram
+  autonumber
+  actor Co as Comercio
+  participant W as PWA «Mi comercio»
+  participant S as SuscripcionesControlador
+  participant P as PasarelaPagos (Wompi sandbox o simulada)
+  participant DB as PostgreSQL
+  participant T as Tarea de conciliación (worker)
+
+  Co->>W: Elige plan Comercio, anual
+  W->>S: POST /suscripciones {plan, periodo}
+  S->>S: monto desde el catálogo de planes (nunca del cliente)
+  S->>DB: crear suscripción «pendiente_pago» y pago con referencia única
+  S->>P: prepararPago(referencia, monto, moneda)
+  P-->>S: URL de checkout con firma de integridad
+  S-->>W: 201 {urlPago}
+  W->>P: El comercio paga en el checkout (datos de prueba)
+  P-->>W: Redirige a «Mi comercio» (solo informativo)
+  P->>S: POST /pagos/eventos (transaction.updated, checksum)
+  S->>S: verificar checksum y que monto y referencia coincidan
+  alt checksum inválido
+    S-->>P: 401 (sin cambios)
+  else evento ya recibido
+    S-->>P: 200 (no se aplica de nuevo)
+  else aprobado
+    S->>DB: BEGIN · registrar evento · pago «aprobado» · suscripción «activa», vigente_hasta += periodo · COMMIT
+    S-->>P: 200
+  end
+  Note over T,DB: Respaldo si el evento no llega:<br/>la tarea consulta los pagos pendientes con más de 15 min
+  T->>P: consultarTransaccion(referencia)
+  P-->>T: estado
+  T->>DB: aplica el mismo cambio (idempotente)

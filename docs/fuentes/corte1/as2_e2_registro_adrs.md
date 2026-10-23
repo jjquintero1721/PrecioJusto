@@ -4,18 +4,21 @@ subtitulo: Decisiones estructurales del núcleo con su contexto, alternativas, d
 codigo: AS2-E2
 asignatura: Arquitectura de Software II
 corte: "1"
-version: "1.0"
-fecha: 2026-10-21
+version: "1.1"
+fecha: 2026-10-22
 salida: entregables/corte1/arquitectura/AS2_E2_Registro_Inicial_ADRs.docx
 historial:
   - version: "1.0"
     fecha: 2026-10-21
     descripcion: Registro inicial con ADR-0001 a ADR-0020.
+  - version: "1.1"
+    fecha: 2026-10-22
+    descripcion: Se agregan al índice los ADR-0021 a ADR-0030 (construcción del núcleo, módulo comercial y modelo de ingresos); ADR-0016 queda modificado parcialmente por ADR-0028.
 ---
 
 # Introducción
 
-Este documento compila el registro de decisiones arquitectónicas (ADR) del núcleo de PrecioJusto al cierre del corte 1. Corresponde al entregable 2 de Arquitectura de Software II. Cada ADR documenta una decisión estructural con su contexto, los factores de decisión, las alternativas consideradas y descartadas con su razón, la decisión adoptada, sus consecuencias y la forma de verificarla.
+Este documento compila el registro de decisiones arquitectónicas (ADR) del núcleo de PrecioJusto al cierre del corte 1, actualizado con las decisiones tomadas después (ADR-0021 en adelante). Corresponde al entregable 2 de Arquitectura de Software II. Cada ADR documenta una decisión estructural con su contexto, los factores de decisión, las alternativas consideradas y descartadas con su razón, la decisión adoptada, sus consecuencias y la forma de verificarla.
 
 ## Formato y gobierno de los ADR
 
@@ -46,11 +49,21 @@ Tabla: Índice del registro de decisiones {#tab:indice}
 | 0013 | Neutralidad del orden de la comparación | Aceptado | EC-06, EC-07 | 7 |
 | 0014 | Qué responde de inmediato y qué se actualiza con retraso | Aceptado | EC-01, EC-02, EC-10 | 8 |
 | 0015 | Datos iniciales y arranque en frío (SIPSA como referencia) | Aceptado | EC-03 | 5 |
-| 0016 | Participación del comercio pequeño y corrección | Aceptado | EC-11 | 6 |
+| 0016 | Participación del comercio pequeño y corrección | Aceptado; modificado parcialmente por ADR-0028 | EC-11 | 6 |
 | 0017 | Despliegue con Docker Compose en IaaS e integración continua (descarta Kubernetes) | Aceptado | EC-04, RNF-14 | — |
 | 0018 | Privacidad de la ubicación | Aceptado | EC-09 | — |
 | 0019 | Autenticación, roles, límites de aportes y moderación auditada | Aceptado | EC-03, EC-12 | 3 |
 | 0020 | Persistencia en PostgreSQL con PostGIS | Aceptado | EC-04, EC-07 | — |
+| 0021 | Estadísticas de anomalías calculadas en línea | Aceptado | EC-03, EC-01 | — |
+| 0022 | Caché en la API y en el navegador, no en el proxy | Aceptado | EC-02, EC-04, EC-09 | — |
+| 0023 | Modelo de confianza v2 tras la evaluación de EC-03 | Aceptado | EC-03, EC-02, EC-06 | — |
+| 0024 | Módulo comercial dentro del monolito con puertos de extensión | Propuesto | EC-05, EC-02, EC-06 | — |
+| 0025 | Neutralidad de la comparación frente a las promociones | Propuesto | EC-06, EC-02 | 7 |
+| 0026 | Alertas de bajada de precio | Rechazado para este periodo | EC-09, EC-05 | — |
+| 0027 | Verificación del reclamo de perfil de comercio | Propuesto | EC-03, EC-11 | — |
+| 0028 | Modelo de ingresos freemium para comercios | Aceptado (alcance sujeto a aprobación del docente) | EC-06, EC-14, EC-15, EC-16 | — |
+| 0029 | Suscripción prepagada con pasarela detrás de un puerto (Wompi en sandbox) | Aceptado | EC-05, EC-14, EC-15, EC-16 | — |
+| 0030 | Confirmación de pagos: verificación de eventos e idempotencia | Aceptado | EC-14, EC-15 | — |
 
 # Registro de decisiones
 

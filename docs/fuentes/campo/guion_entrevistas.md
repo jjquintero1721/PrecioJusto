@@ -4,13 +4,16 @@ subtitulo: Instrumento de investigación de campo — análisis de actores y con
 codigo: CAMPO-01
 asignatura: Arquitectura de Software II · Modelos de Calidad
 corte: "1"
-version: "1.0"
-fecha: 2026-10-21
+version: "1.1"
+fecha: 2026-10-22
 salida: entregables/corte1/campo/CAMPO-01_Guion_Entrevistas_Actores.docx
 historial:
   - version: "1.0"
     fecha: 2026-10-21
     descripcion: Versión inicial del guion para los cuatro actores.
+  - version: "1.1"
+    fecha: 2026-10-22
+    descripcion: Bloque de disposición a pagar para comercios, para validar los planes del modelo de ingresos (ADR-0028).
 ---
 
 # Propósito del instrumento
@@ -107,6 +110,16 @@ Tabla: Codificación de las entrevistas {#tab:codigos}
 11. ¿Considera justo que los supermercados grandes y las tiendas pequeñas aparezcan en la misma comparación? ¿Qué condición la haría justa?
 12. ¿Pagaría por aparecer destacado? (Se aclara que la plataforma **no** venderá posiciones en la comparación; la pregunta busca entender expectativas).
 
+## Disposición a pagar por herramientas de gestión
+
+Antes de este bloque se explica: «Publicar sus precios y promociones y corregir la información de su negocio siempre será gratis. Estudiamos planes de pago que solo agregan más establecimientos por cuenta y más promociones al mismo tiempo; ningún plan cambia el lugar en que aparece su negocio».
+
+13. ¿Administra más de un local o sede? ¿Cuántos?
+14. ¿Cuántas promociones suele tener al mismo tiempo?
+15. ¿Pagaría una mensualidad por administrar varios locales o más promociones desde una sola cuenta? ¿Cuánto le parecería razonable al mes? ¿Y al año?
+16. ¿Qué medio de pago usaría (tarjeta, Nequi, PSE, efectivo)? ¿Prefiere pagar mes a mes o un año por adelantado?
+17. ¿Qué otra herramienta valoraría lo suficiente como para pagar por ella (por ejemplo, saber cómo están sus precios frente a los de su zona)?
+
 # Guion para moderador {#sec:moderador}
 
 1. En su experiencia, ¿qué tipos de contenido falso o abusivo aparecen en comunidades de reportes (bromas, errores, competidores, spam)?
@@ -135,6 +148,7 @@ Tabla: Relación de los bloques del guion con preguntas de diseño y escenarios 
 | Intención de aportar | — | EC-01, EC-10 |
 | Precios y promociones (comercio) | P5, P6, P7 | EC-02, EC-06 |
 | Visibilidad, equidad y control | P1, P3, P7 | EC-06, EC-11 |
+| Disposición a pagar (comercio) | — | Modelo de ingresos (ADR-0028), EC-06 |
 | Moderador | P3 | EC-03, EC-11, EC-12 |
 
 # Registro de la entrevista

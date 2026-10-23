@@ -6,6 +6,9 @@ erDiagram
   PERFIL_COMERCIO ||--o{ PROMOCION : publica
   PRESENTACION ||--o{ PROMOCION : "aplica a"
   PRECIO_OFICIAL ||--o| PRECIO_VIGENTE : "evidencia oficial en"
+  USUARIO ||--o{ SUSCRIPCION : contrata
+  SUSCRIPCION ||--o{ PAGO : "se paga con"
+  PAGO ||--o{ EVENTO_PAGO : "confirmado por"
 
   PERFIL_COMERCIO {
     uuid id PK
@@ -29,12 +32,35 @@ erDiagram
     uuid perfil_id FK
     uuid presentacion_id FK
     text tipo "descuento_porcentual|precio_especial|pague_lleve"
-    numeric porcentaje
-    int precio_especial_cop
-    int pague
-    int lleve
     timestamptz inicio
     timestamptz fin
     text condiciones
     text estado "activa|retirada"
+  }
+  SUSCRIPCION {
+    uuid id PK
+    uuid usuario_id FK
+    text plan "comercio|multisede"
+    text periodo "mensual|anual"
+    text estado "pendiente_pago|activa|cancelada|vencida"
+    timestamptz vigente_hasta
+    timestamptz cancelada_en
+  }
+  PAGO {
+    uuid id PK
+    uuid suscripcion_id FK
+    text referencia "única"
+    int monto_centavos
+    text moneda
+    text pasarela "simulada|wompi"
+    text transaccion_id
+    text estado "pendiente|aprobado|rechazado|error"
+    timestamptz aplicado_en
+  }
+  EVENTO_PAGO {
+    uuid id PK
+    text clave "única: transacción + estado"
+    uuid pago_id FK
+    jsonb carga
+    timestamptz recibido_en
   }

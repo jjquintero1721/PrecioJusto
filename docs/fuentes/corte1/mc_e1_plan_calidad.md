@@ -4,13 +4,16 @@ subtitulo: Modelo de calidad adoptado, características priorizadas, métricas, 
 codigo: MC-E1
 asignatura: Modelos de Calidad
 corte: "1"
-version: "1.0"
-fecha: 2026-10-21
+version: "1.1"
+fecha: 2026-10-22
 salida: entregables/corte1/calidad/MC_E1_Plan_Aseguramiento_Calidad.docx
 historial:
   - version: "1.0"
     fecha: 2026-10-21
     descripcion: Versión inicial del plan para los tres cortes.
+  - version: "1.1"
+    fecha: 2026-10-22
+    descripcion: Métricas MP-24 a MP-27 y pruebas del modelo de ingresos (suscripciones y pagos, EC-14 a EC-16).
 ---
 
 # Introducción
@@ -115,6 +118,10 @@ Tabla: Métricas de calidad del producto con umbrales de aceptación {#tab:metri
 | MP-21 | Tolerancia a fallos | Disponibilidad de la comparación con el proveedor de mapas caído | 100 % | Prueba de sistema con proveedor bloqueado | 2 |
 | MP-22 | Recuperabilidad | Registros encolados sin conexión sincronizados sin duplicados | 100 % | Prueba de sistema (modo sin conexión) | 2 |
 | MP-23 | Instalabilidad | Tiempo para levantar el sistema desde un clon limpio | ≤ 10 min, 1 comando | Prueba manual cronometrada | 2 |
+| MP-24 | Autenticidad | Eventos de pago con firma inválida aceptados | 0 | Prueba de integración PI-PAG-01 | 3 |
+| MP-25 | Madurez (integridad de los cobros) | Periodos acreditados de más ante eventos repetidos y conciliación | 0 | Prueba de integración PI-PAG-02 | 3 |
+| MP-26 | Tolerancia a fallos | Disponibilidad de la comparación y del registro con la pasarela caída | 100 % | Prueba de integración PI-PAG-03 | 3 |
+| MP-27 | Confidencialidad | Datos de tarjeta o llaves de la pasarela en el repositorio, la base de datos o las bitácoras | 0 | Revisión PA-SEC-01 (búsqueda de secretos y esquema) | 3 |
 
 **Regla de aceptación.** Una métrica con prioridad crítica que no alcanza su umbral bloquea la entrega del incremento hasta tener un plan de tratamiento registrado en el registro de incidencias; una métrica de prioridad alta o media se reporta con su análisis de causa y su acción de mejora.
 
@@ -129,9 +136,9 @@ Tabla: Niveles y tipos de prueba {#tab:niveles}
 | Nivel / tipo | Objeto | Herramienta | Entorno | Prefijo | Frecuencia |
 |---|---|---|---|:---:|---|
 | Unitarias (TDD) | Reglas de negocio puras del paquete de dominio | Vitest | Local y CI | PU | Cada cambio |
-| Integración | Casos de uso con PostgreSQL + PostGIS real, repositorios, proyección, tareas | Vitest + Testcontainers | Local y CI | PI | Cada cambio |
+| Integración | Casos de uso con PostgreSQL + PostGIS real, repositorios, proyección, tareas; eventos de pago firmados, repetidos o falsos | Vitest + Testcontainers | Local y CI | PI | Cada cambio |
 | Contrato | Respuestas de la API frente al esquema OpenAPI | Vitest + validador OpenAPI | CI | PI | Cada cambio |
-| Sistema (extremo a extremo) | Flujos de registro, comparación, cercanos, moderación, sin conexión, proveedor caído | Playwright | Despliegue local (Compose) | PS | Antes de cada entrega |
+| Sistema (extremo a extremo) | Flujos de registro, comparación, cercanos, moderación, sin conexión, proveedor caído; desde el corte 3, contratación de un plan con la pasarela simulada | Playwright | Despliegue local (Compose) | PS | Antes de cada entrega |
 | Carga | EC-04, EC-07, EC-12 | k6 | Despliegue local de referencia | PC | Corte 2 (línea base) y corte 3 |
 | Usabilidad | EC-01 y comprensión del estado | Protocolo con usuarios + Playwright con red limitada | Teléfonos de gama media | PUX | Corte 2 |
 | Accesibilidad | WCAG 2.2 AA | axe-core en Playwright + revisión manual | Local | PA | Corte 2 y 3 |
