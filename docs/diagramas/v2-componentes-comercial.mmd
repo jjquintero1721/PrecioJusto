@@ -1,6 +1,6 @@
 flowchart LR
   pwa["<b>PWA</b><br/>[Contenedor]<br/>+ «Mi comercio» y planes"]:::externo
-  db[("<b>PostgreSQL + PostGIS</b><br/>+ perfil_comercio, precio_oficial, promocion,<br/>suscripcion, pago, evento_pago")]:::externo
+  db[("<b>PostgreSQL + PostGIS</b><br/>+ perfil_comercio, precio_oficial, promocion,<br/>suscripcion, pago, evento_pago, metodo_pago")]:::externo
   wompi["<b>Wompi (sandbox)</b><br/>[Sistema externo]"]:::externo
 
   subgraph api["API de la plataforma [Contenedor] — arquitectura v2"]
@@ -24,12 +24,12 @@ flowchart LR
     end
     subgraph suscripciones["Módulo de suscripciones (nuevo, opcional)"]
       direction TB
-      ctrlSus["<b>SuscripcionesControlador</b><br/>planes, pagar, estado, cancelar,<br/>eventos de la pasarela"]:::nuevo
+      ctrlSus["<b>SuscripcionesControlador</b><br/>planes, checkout, métodos de pago,<br/>renovación, historial, eventos"]:::nuevo
       limites["<b>LimitesPlan</b><br/>[Servicio]<br/>límites del plan vigente de una cuenta"]:::nuevo
-      puertoPago["<b>PasarelaPagos</b><br/>[Puerto]<br/>preparar pago, consultar transacción"]:::puerto
-      adWompi["<b>PasarelaWompi</b><br/>[Adaptador, sandbox]"]:::nuevo
-      adSim["<b>PasarelaSimulada</b><br/>[Adaptador, por defecto]"]:::nuevo
-      tarea["<b>VencimientosYConciliacion</b><br/>[Tarea del worker cada 15 min]"]:::nuevo
+      puertoPago["<b>PasarelaPagos</b><br/>[Puerto]<br/>términos, fuentes, transacciones, PSE"]:::puerto
+      adWompi["<b>PasarelaWompi</b><br/>[Adaptador, entorno de pruebas]"]:::nuevo
+      adSim["<b>PasarelaSimulada</b><br/>[Simulador compatible, sin llaves]"]:::nuevo
+      tarea["<b>VencimientosYConciliacion</b><br/>[Worker cada 15 min: vence, renueva, concilia]"]:::nuevo
     end
   end
 
@@ -53,6 +53,7 @@ flowchart LR
   adWompi -. "implementa" .-> puertoPago
   adSim -. "implementa" .-> puertoPago
   adWompi --> wompi
+  pwa -- "tokeniza la tarjeta" --> wompi
   ctrlSus --> dominio
   limites --> dominio
   oficial --> db

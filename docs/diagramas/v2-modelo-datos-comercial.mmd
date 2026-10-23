@@ -9,6 +9,8 @@ erDiagram
   USUARIO ||--o{ SUSCRIPCION : contrata
   SUSCRIPCION ||--o{ PAGO : "se paga con"
   PAGO ||--o{ EVENTO_PAGO : "confirmado por"
+  USUARIO ||--o{ METODO_PAGO : guarda
+  METODO_PAGO ||--o{ SUSCRIPCION : "renueva"
 
   PERFIL_COMERCIO {
     uuid id PK
@@ -45,6 +47,8 @@ erDiagram
     text estado "pendiente_pago|activa|cancelada|vencida"
     timestamptz vigente_hasta
     timestamptz cancelada_en
+    bool renovacion_automatica
+    uuid metodo_pago_id FK
   }
   PAGO {
     uuid id PK
@@ -52,7 +56,11 @@ erDiagram
     text referencia "única"
     int monto_centavos
     text moneda
-    text pasarela "simulada|wompi"
+    text pasarela "wompi|simulada"
+    text metodo "CARD|NEQUI|PSE|guardado"
+    text periodo
+    bool automatico
+    text url_pago_asincrono "PSE"
     text transaccion_id
     text estado "pendiente|aprobado|rechazado|error"
     timestamptz aplicado_en
@@ -63,4 +71,16 @@ erDiagram
     uuid pago_id FK
     jsonb carga
     timestamptz recibido_en
+  }
+  METODO_PAGO {
+    uuid id PK
+    uuid usuario_id FK
+    text tipo "CARD|NEQUI"
+    text fuente_id "fuente de pago en la pasarela"
+    text marca
+    text ultimos4
+    text telefono "enmascarado"
+    text estado "activo|pendiente"
+    bool predeterminado
+    timestamptz eliminado_en
   }

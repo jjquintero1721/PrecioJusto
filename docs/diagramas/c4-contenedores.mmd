@@ -26,9 +26,9 @@ flowchart TB
   api -- "Geocodifica (adaptador) [HTTPS]" --> geocod
   api -- "Envía correo [SMTP]" --> correo
   worker -- "Descarga anexos [HTTPS]" --> sipsa
-  api -- "Prepara pagos y recibe<br/>eventos firmados [HTTPS]" --> wompi
-  worker -- "Concilia pagos<br/>pendientes [HTTPS]" --> wompi
-  web -- "Redirige al checkout<br/>[HTTPS]" --> wompi
+  api -- "Crea transacciones y fuentes;<br/>recibe eventos firmados [HTTPS]" --> wompi
+  worker -- "Concilia y cobra<br/>renovaciones [HTTPS]" --> wompi
+  web -- "Tokeniza tarjetas con la<br/>llave pública [HTTPS]" --> wompi
 
   classDef persona fill:#08427B,stroke:#052E56,color:#ffffff
   classDef contenedor fill:#438DD5,stroke:#2E6295,color:#ffffff

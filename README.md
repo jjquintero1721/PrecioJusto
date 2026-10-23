@@ -21,12 +21,13 @@ Abre http://localhost:8080. El primer arranque construye las imágenes, aplica l
 - **Datos:** los reportes de demostración son **sintéticos** (rotulados «dato de demostración»); la referencia mayorista es real (SIPSA, DANE).
 - Para reiniciar los datos: `docker compose down -v` y volver a levantar.
 
-### Planes de comercio y pagos (entorno de demostración)
+### Planes de comercio y pagos (entorno de pruebas)
 
 La plataforma se sostiene con planes de comercio *freemium* (ADR-0028): participar es gratis y los planes Comercio y Multisede solo amplían la escala; ningún plan cambia el orden de la comparación. **Nunca se procesa dinero real.**
 
-- Por defecto se usa una **pasarela simulada** (`PASARELA=simulada`): con la cuenta `comercio@preciojusto.test`, en «Cuenta» → «Plan de tu comercio», elige un plan y aprueba o rechaza el pago en la página simulada.
-- Para probar con **Wompi en su entorno de pruebas**, crea una cuenta de pruebas en Wompi y define en `.env` `PASARELA=wompi`, `WOMPI_LLAVE_PUBLICA` (`pub_test_…`), `WOMPI_LLAVE_PRIVADA` (`prv_test_…`), `WOMPI_SECRETO_INTEGRIDAD` y `PAGOS_SECRETO_EVENTOS`. La configuración rechaza llaves que no sean de pruebas. Tarjeta de prueba aprobada: 4242 4242 4242 4242.
+- Con la cuenta `comercio@preciojusto.test`: «Cuenta» → «Plan de comercio» → «Ampliar mi plan». El checkout acepta tarjeta, Nequi y PSE, permite guardar métodos de pago y activar la renovación automática (ADR-0031).
+- Con llaves de **Wompi** en `.env` se usa su entorno de pruebas; sin llaves, un simulador compatible con la misma API y los mismos datos de prueba.
+- Datos de prueba: tarjeta 4242 4242 4242 4242 (aprobada) o 4111 1111 1111 1111 (rechazada), cualquier fecha futura y CVC de 3 dígitos; Nequi 3991111111 (aprobado) o 3992222222 (rechazado); PSE banco 1 (aprueba) o 2 (rechaza).
 - `PAGOS_HABILITADOS=false` desactiva los planes sin afectar el resto del sistema.
 
 Para un servidor, copia `.env.example` como `.env` y define secretos propios (los valores por defecto de `compose.yaml` son solo para desarrollo).

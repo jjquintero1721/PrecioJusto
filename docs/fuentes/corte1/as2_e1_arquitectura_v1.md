@@ -4,8 +4,8 @@ subtitulo: Contexto, impulsores arquitectónicos, alternativas candidatas, arqui
 codigo: AS2-E1
 asignatura: Arquitectura de Software II
 corte: "1"
-version: "1.1"
-fecha: 2026-10-22
+version: "1.2"
+fecha: 2026-10-23
 salida: entregables/corte1/arquitectura/AS2_E1_Documento_Arquitectura_v1.docx
 simulado: true
 historial:
@@ -15,6 +15,9 @@ historial:
   - version: "1.1"
     fecha: 2026-10-22
     descripcion: Modelo de ingresos freemium para comercios — pasarela de pagos (sandbox) en el contexto y los contenedores, módulos comercial y de suscripciones previstos, restricción de alcance y riesgo R-A7.
+  - version: "1.2"
+    fecha: 2026-10-23
+    descripcion: Checkout propio con la API de Wompi (ADR-0031) en el contexto y los contenedores.
 ---
 
 # Introducción
@@ -130,7 +133,7 @@ Se selecciona la **alternativa A** (ADR-0001). Los patrones evaluados y no adopt
 
 ## Vista de contexto (C4 nivel 1)
 
-La @fig:c4-contexto muestra la plataforma como un único sistema que interactúa con los cuatro actores y con cinco sistemas externos: el proveedor de teselas del mapa, el servicio de geocodificación, el servicio de correo, SIPSA del DANE como fuente de referencia y, desde el corte 3, la pasarela de pagos Wompi (solo en su entorno de pruebas) para cobrar los planes de los comercios (ADR-0029).
+La @fig:c4-contexto muestra la plataforma como un único sistema que interactúa con los cuatro actores y con cinco sistemas externos: el proveedor de teselas del mapa, el servicio de geocodificación, el servicio de correo, SIPSA del DANE como fuente de referencia y, desde el corte 3, la pasarela de pagos Wompi (solo en su entorno de pruebas) para cobrar los planes de los comercios con tarjeta, Nequi o PSE desde un checkout propio; el navegador tokeniza las tarjetas directamente en Wompi, de modo que la plataforma nunca recibe sus números (ADR-0029, ADR-0031).
 
 ![Diagrama de contexto (C4, nivel 1) {#fig:c4-contexto}](../../diagramas/render/c4-contexto.png)
 
@@ -164,7 +167,7 @@ Tabla: Módulos del monolito y su responsabilidad {#tab:modulos}
 | comparacion | Consultas de comparación y cercanos, orden declarado, caché | Comparar, cercanos | precios (lectura) |
 | moderacion | Denuncias, cola, decisiones, fusiones, correcciones, auditoría | Abrir caso, decidir | precios, establecimientos, catalogo, identidad |
 | comercial (corte 3) | Perfil de comercio, precios oficiales, promociones | Puertos `FuenteEvidencias` y `ProveedorPromociones` del núcleo | precios, comparacion, establecimientos, suscripciones (límites) |
-| suscripciones (corte 3, opcional) | Planes, suscripciones prepagadas, pagos y eventos de la pasarela | Límites del plan vigente de una cuenta | identidad; pasarela por el puerto `PasarelaPagos` |
+| suscripciones (corte 3, opcional) | Planes, checkout, métodos de pago guardados, renovación automática, pagos y eventos de la pasarela | Límites del plan vigente de una cuenta | identidad; pasarela por el puerto `PasarelaPagos` |
 
 Las reglas de negocio puras (normalización, vigencia, confianza, anomalías, orden) viven en el paquete de dominio y no dependen de ningún módulo ni de la infraestructura. Las reglas de dependencia se verifican automáticamente en CI (ADR-0006).
 

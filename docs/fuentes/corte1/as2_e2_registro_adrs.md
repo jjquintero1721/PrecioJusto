@@ -4,8 +4,8 @@ subtitulo: Decisiones estructurales del núcleo con su contexto, alternativas, d
 codigo: AS2-E2
 asignatura: Arquitectura de Software II
 corte: "1"
-version: "1.1"
-fecha: 2026-10-22
+version: "1.2"
+fecha: 2026-10-23
 salida: entregables/corte1/arquitectura/AS2_E2_Registro_Inicial_ADRs.docx
 historial:
   - version: "1.0"
@@ -14,11 +14,14 @@ historial:
   - version: "1.1"
     fecha: 2026-10-22
     descripcion: Se agregan al índice los ADR-0021 a ADR-0030 (construcción del núcleo, módulo comercial y modelo de ingresos); ADR-0016 queda modificado parcialmente por ADR-0028.
+  - version: "1.2"
+    fecha: 2026-10-23
+    descripcion: ADR-0031 (checkout propio con la API de Wompi); ADR-0029 queda reemplazado parcialmente.
 ---
 
 # Introducción
 
-Este documento compila el registro de decisiones arquitectónicas (ADR) del núcleo de PrecioJusto al cierre del corte 1, actualizado con las decisiones tomadas después (ADR-0021 en adelante). Corresponde al entregable 2 de Arquitectura de Software II. Cada ADR documenta una decisión estructural con su contexto, los factores de decisión, las alternativas consideradas y descartadas con su razón, la decisión adoptada, sus consecuencias y la forma de verificarla.
+Este documento compila el registro de decisiones arquitectónicas (ADR) del núcleo de PrecioJusto al cierre del corte 1, actualizado con las decisiones tomadas después (ADR-0021 a ADR-0031). Corresponde al entregable 2 de Arquitectura de Software II. Cada ADR documenta una decisión estructural con su contexto, los factores de decisión, las alternativas consideradas y descartadas con su razón, la decisión adoptada, sus consecuencias y la forma de verificarla.
 
 ## Formato y gobierno de los ADR
 
@@ -62,8 +65,9 @@ Tabla: Índice del registro de decisiones {#tab:indice}
 | 0026 | Alertas de bajada de precio | Rechazado para este periodo | EC-09, EC-05 | — |
 | 0027 | Verificación del reclamo de perfil de comercio | Propuesto | EC-03, EC-11 | — |
 | 0028 | Modelo de ingresos freemium para comercios | Aceptado (alcance sujeto a aprobación del docente) | EC-06, EC-14, EC-15, EC-16 | — |
-| 0029 | Suscripción prepagada con pasarela detrás de un puerto (Wompi en sandbox) | Aceptado | EC-05, EC-14, EC-15, EC-16 | — |
+| 0029 | Suscripción prepagada con pasarela detrás de un puerto (Wompi en sandbox) | Aceptado; reemplazado parcialmente por ADR-0031 | EC-05, EC-14, EC-15, EC-16 | — |
 | 0030 | Confirmación de pagos: verificación de eventos e idempotencia | Aceptado | EC-14, EC-15 | — |
+| 0031 | Checkout propio con la API de Wompi, métodos guardados y renovación automática | Aceptado | EC-14, EC-15, EC-16, EC-09 | — |
 
 # Registro de decisiones
 

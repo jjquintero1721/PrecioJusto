@@ -34,5 +34,6 @@ Estados posibles: `Propuesto`, `Aceptado`, `Rechazado`, `Obsoleto`, `Reemplazado
 | [0026](ADR-0026-alertas-bajada-precio.md) | Alertas de bajada de precio — aplazadas | Rechazado para este periodo |
 | [0027](ADR-0027-reclamo-perfil-comercio.md) | Verificación del reclamo de perfil de comercio | Propuesto |
 | [0028](ADR-0028-modelo-ingresos-freemium.md) | Modelo de ingresos freemium para comercios | Aceptado (alcance sujeto a aprobación del docente) |
-| [0029](ADR-0029-suscripcion-prepagada-pasarela.md) | Suscripción prepagada con pasarela detrás de un puerto (Wompi en sandbox) | Aceptado |
+| [0029](ADR-0029-suscripcion-prepagada-pasarela.md) | Suscripción prepagada con pasarela detrás de un puerto (Wompi en sandbox) | Aceptado; reemplazado parcialmente por ADR-0031 |
 | [0030](ADR-0030-confirmacion-pagos-eventos.md) | Confirmación de pagos: verificación de eventos e idempotencia | Aceptado |
+| [0031](ADR-0031-checkout-propio-wompi.md) | Checkout propio con la API de Wompi, métodos guardados y renovación automática | Aceptado |

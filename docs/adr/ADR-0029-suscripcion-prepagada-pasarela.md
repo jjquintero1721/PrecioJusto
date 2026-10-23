@@ -1,6 +1,6 @@
 # ADR-0029: Suscripción prepagada con una pasarela de pagos detrás de un puerto (Wompi en sandbox)
 
-- **Estado:** Aceptado
+- **Estado:** Aceptado; reemplazado parcialmente por ADR-0031 (checkout propio con la API de Wompi y simulador solo sin llaves)
 - **Fecha:** 2026-10-22
 - **Escenarios relacionados:** EC-05, EC-14, EC-15, EC-16
 - **ADR relacionados:** ADR-0001, ADR-0004, ADR-0024, ADR-0028, ADR-0030

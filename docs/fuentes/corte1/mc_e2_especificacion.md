@@ -4,8 +4,8 @@ subtitulo: Requisitos funcionales y no funcionales del núcleo, escenarios de ca
 codigo: MC-E2
 asignatura: Modelos de Calidad
 corte: "1"
-version: "1.1"
-fecha: 2026-10-22
+version: "1.2"
+fecha: 2026-10-23
 salida: entregables/corte1/calidad/MC_E2_Especificacion_Requisitos_Calidad_Datos.docx
 simulado: true
 historial:
@@ -15,6 +15,9 @@ historial:
   - version: "1.1"
     fecha: 2026-10-22
     descripcion: Modelo de ingresos freemium para comercios (ADR-0028 a ADR-0030) — requisitos RF-C08 a RF-C11, reglas RN-C05 a RN-C09, RNF-17 a RNF-20, escenarios EC-14 a EC-16 y nota de alcance.
+  - version: "1.2"
+    fecha: 2026-10-23
+    descripcion: Checkout propio con tarjeta, Nequi y PSE (ADR-0031) — RF-C12 y RF-C13, reglas RN-C10 y RN-C11, RNF-20 ajustado y trazabilidad.
 ---
 
 # Introducción
@@ -44,6 +47,7 @@ Tabla: Glosario del dominio {#tab:glosario}
 | Plan | Conjunto de límites de una cuenta de comercio: Esencial (gratuito), Comercio o Multisede (ADR-0028). |
 | Suscripción | Contratación prepagada de un plan por un periodo mensual o anual; al vencer, la cuenta vuelve a Esencial (ADR-0029). |
 | Pasarela de pagos | Servicio externo que procesa el pago de una suscripción (Wompi, solo en entorno de pruebas). |
+| Método de pago guardado | Tarjeta o cuenta Nequi registrada como fuente de pago en la pasarela; la plataforma solo conserva datos para mostrarla. |
 | Reporte de precio | Observación de un precio de una presentación en un establecimiento, en una fecha, por un reportante. |
 | Confirmación / refutación | Voto de otro usuario que declara haber visto (o no) el mismo precio. |
 | Precio vigente | Precio que la plataforma presenta como actual para una presentación en un establecimiento, con su nivel de confianza. |
@@ -138,6 +142,8 @@ Tabla: Requisitos preliminares del módulo comercial (se especifican en el corte
 | RF-C09 | Contratar o renovar un plan pagando un periodo mensual o anual a través de la pasarela de pagos (entorno de pruebas). | M |
 | RF-C10 | Consultar el plan vigente, su fecha de vencimiento y el historial de pagos, y cancelar la renovación. | S |
 | RF-C11 | Aplicar los límites del plan vigente al reclamo de establecimientos y a las promociones activas. | M |
+| RF-C12 | Guardar, listar, elegir como predeterminado y eliminar métodos de pago (tarjeta o Nequi) y consultar el historial de pagos por páginas. | S |
+| RF-C13 | Activar o desactivar la renovación automática del plan con un método de pago guardado. | C |
 
 Tabla: Reglas de negocio de la suscripción {#tab:reglas-suscripcion}
 
@@ -147,6 +153,8 @@ Tabla: Reglas de negocio de la suscripción {#tab:reglas-suscripcion}
 | RN-C06 | **Neutralidad del plan:** ningún dato de planes, suscripciones o pagos interviene en el orden de la comparación, en la verificación de un establecimiento ni en la insignia «Comercio verificado» (refuerza RN-12). | ADR-0028, ADR-0013 |
 | RN-C07 | **Vigencia:** un pago aprobado extiende la vigencia un mes o doce meses contados desde la fecha de fin vigente (o desde el pago, si ya venció). Cancelar impide nuevos pagos del periodo pero conserva los beneficios hasta la fecha de fin. | ADR-0029 |
 | RN-C08 | **Vencimiento:** al llegar la fecha de fin, la cuenta vuelve a Esencial sin perder datos; los establecimientos que excedan el límite conservan su verificación y sus precios publicados pero quedan en solo lectura, y las promociones que excedan el límite se pausan, empezando por las más recientes. | ADR-0029 |
+| RN-C10 | **Métodos guardados:** máximo cinco por cuenta; el primero queda como predeterminado y, al eliminar el predeterminado, lo reemplaza el más reciente. Solo se guardan la fuente de pago de la pasarela, la marca y los últimos cuatro dígitos (o el celular enmascarado); los datos de una tarjeta no se editan. | ADR-0031 |
+| RN-C11 | **Renovación automática:** solo con tarjeta o Nequi guardados (PSE es un pago único); se cobra dentro de las 24 horas previas al fin del periodo, sin cobros simultáneos, con un reintento a las 8 horas tras un rechazo y como máximo dos intentos. | ADR-0031 |
 | RN-C09 | **Integridad de los pagos:** el monto se calcula en el servidor a partir del plan y el periodo; cada pago tiene una referencia única y se aplica una sola vez; un evento de la pasarela solo se acepta con firma válida y con monto y moneda iguales a los del pago preparado. | ADR-0030 |
 
 # Requisitos no funcionales {#sec:rnf}
@@ -174,7 +182,7 @@ Tabla: Requisitos no funcionales {#tab:rnf}
 | RNF-17 | Seguridad — autenticidad | El 100 % de los eventos de pago con firma inválida se rechaza sin cambiar ningún estado. | EC-14 |
 | RNF-18 | Fiabilidad — madurez (integridad de los cobros) | Ningún pago se aplica más de una vez, aunque el evento se repita o coincida con la conciliación. | EC-15 |
 | RNF-19 | Fiabilidad — tolerancia a fallos | Si la pasarela no responde, la comparación, el registro de precios y el módulo comercial siguen operando. | EC-16 |
-| RNF-20 | Seguridad — confidencialidad | La plataforma no recibe ni almacena datos de tarjetas; las llaves de la pasarela solo existen en variables de entorno y el despliegue académico usa exclusivamente llaves de prueba. | — |
+| RNF-20 | Seguridad — confidencialidad | La plataforma no recibe ni almacena datos de tarjetas: el navegador las tokeniza directamente en la pasarela; las llaves de la pasarela solo existen en variables de entorno y el despliegue académico usa exclusivamente llaves de prueba. | — |
 
 ## Restricciones
 
@@ -335,7 +343,9 @@ Tabla: Matriz de trazabilidad requisito → escenario → decisión → prueba {
 | RF-C11, RN-C06 | EC-06 | ADR-0028, ADR-0013 | PU-SUS (límites), PS-06 |
 | RN-C09, RNF-17, RNF-18 | EC-14, EC-15 | ADR-0030 | PI-PAG-01, PI-PAG-02 |
 | RNF-19 | EC-16 | ADR-0029 | PI-PAG-03 |
-| RNF-20 | — | ADR-0029 | PA-SEC-01 (revisión de secretos y configuración) |
+| RNF-20 | — | ADR-0029, ADR-0031 | PA-SEC-01 (revisión de secretos y configuración), PI-SUS-01 (ningún número de tarjeta en la base) |
+| RF-C12, RN-C10 | — | ADR-0031 | PU-MDP-01..05, PI-MDP-01, PI-MDP-02, PI-SUS-06 |
+| RF-C13, RN-C11 | EC-15 | ADR-0031 | PU-REN-01..04, PI-MDP-03, PI-MDP-04 |
 
 # Referencias {-}
 
