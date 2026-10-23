@@ -80,6 +80,8 @@ export interface IntentoRenovacion {
 const VENTANA_MS = 24 * 3_600_000;
 const ESPERA_REINTENTO_MS = 8 * 3_600_000;
 const MAX_INTENTOS = 2;
+/** Un cobro en curso o ya aprobado bloquea otro; uno rechazado o abandonado cuenta como intento fallido. */
+const EN_CURSO: ReadonlySet<IntentoRenovacion['estado']> = new Set(['pendiente', 'aprobado']);
 
 /**
  * RN-C11: se cobra el periodo siguiente dentro de las 24 horas previas al fin, con un método guardado y
@@ -90,8 +92,8 @@ export function debeRenovar(s: SuscripcionRenovable, intentos: readonly IntentoR
   if (s.estado !== 'activa' || !s.renovacionAutomatica || !s.metodoPagoId || !s.vigenteHasta) return false;
   const restante = s.vigenteHasta.getTime() - ahora.getTime();
   if (restante <= 0 || restante > VENTANA_MS) return false;
-  if (intentos.some((i) => i.estado === 'pendiente' || i.estado === 'aprobado')) return false;
-  const rechazos = intentos.filter((i) => i.estado === 'rechazado' || i.estado === 'abandonado');
+  if (intentos.some((i) => EN_CURSO.has(i.estado))) return false;
+  const rechazos = intentos.filter((i) => !EN_CURSO.has(i.estado));
   if (rechazos.length >= MAX_INTENTOS) return false;
   const ultimo = Math.max(0, ...rechazos.map((i) => i.creadoEn.getTime()));
   return ahora.getTime() - ultimo >= ESPERA_REINTENTO_MS;
