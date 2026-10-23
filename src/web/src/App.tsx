@@ -8,6 +8,7 @@ import { Comparar } from './vistas/Comparar';
 import { Cuenta } from './vistas/Cuenta';
 import { Inicio } from './vistas/Inicio';
 import { Moderacion } from './vistas/Moderacion';
+import { Pago } from './vistas/Pago';
 import { Registrar } from './vistas/Registrar';
 
 export function App() {
@@ -64,6 +65,7 @@ export function App() {
         {ruta.vista === 'registrar' && <Registrar key={ruta.visita} />}
         {ruta.vista === 'cuenta' && <Cuenta />}
         {ruta.vista === 'moderacion' && s?.usuario.rol === 'moderador' && <Moderacion />}
+        {ruta.vista === 'pago' && <Pago key={ruta.visita} parametros={ruta.parametros} />}
       </main>
 
       <footer className="pie">

@@ -81,7 +81,22 @@ export function SeccionPlanes() {
         <SelectorPeriodo periodo={periodo} cambiar={setPeriodo} />
         <div className="planes">
           {planes.map((p) => (
-            <TarjetaPlan key={p.plan} plan={p} periodo={periodo} />
+            <TarjetaPlan
+              key={p.plan}
+              plan={p}
+              periodo={periodo}
+              accion={
+                p.plan === 'esencial' ? (
+                  <a className="boton boton-secundario" href={enlace('cuenta')}>
+                    Empezar gratis
+                  </a>
+                ) : (
+                  <a className="boton boton-principal" href={enlace('pago', { plan: p.plan, periodo })}>
+                    Elegir {p.nombre}
+                  </a>
+                )
+              }
+            />
           ))}
         </div>
         <div className="en-todos">
@@ -98,8 +113,8 @@ export function SeccionPlanes() {
         <p className="nota-planes">
           <Info aria-hidden="true" />
           <span>
-            El portal para reclamar tu establecimiento y publicar precios oficiales y promociones está en construcción; los límites de cada plan se aplicarán cuando esté disponible. Los pagos
-            funcionan en un entorno de demostración: no se cobra dinero real. Si ya tienes una cuenta de comercio, revisa tu plan en <a href={enlace('cuenta')}>tu cuenta</a>.
+            El portal para reclamar tu establecimiento y publicar precios oficiales y promociones está en construcción; los límites de cada plan se aplicarán cuando esté disponible. Los pagos se
+            procesan con Wompi en su entorno de pruebas: no se cobra dinero real.
           </span>
         </p>
       </div>

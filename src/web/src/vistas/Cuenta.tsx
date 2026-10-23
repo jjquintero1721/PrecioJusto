@@ -1,4 +1,4 @@
-import { CircleCheck, FileText, LogOut, Trash2 } from 'lucide-react';
+import { CircleCheck, FileText, LogOut, Store, Trash2 } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { api, ErrorApi } from '../api';
 import { pendientes } from '../cola';
@@ -171,6 +171,8 @@ function MiCuenta({ s }: { s: DatosSesion }) {
   const [enCola, setEnCola] = useState(0);
   const [datos, setDatos] = useState<DatosPersonales | null>(null);
   const [confirmarBorrado, setConfirmarBorrado] = useState(false);
+  // Al volver del pago (#/cuenta?seccion=plan) el plan se muestra abierto.
+  const [verPlan, setVerPlan] = useState(() => location.hash.includes('seccion=plan'));
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -239,6 +241,12 @@ function MiCuenta({ s }: { s: DatosSesion }) {
             <FileText aria-hidden="true" />
             {datos ? 'Ocultar mis datos personales' : 'Ver mis datos personales'}
           </button>
+          {s.usuario.rol === 'comercio' && (
+            <button type="button" className="boton boton-secundario" aria-expanded={verPlan} aria-controls="panel-plan" onClick={() => setVerPlan((v) => !v)}>
+              <Store aria-hidden="true" />
+              {verPlan ? 'Ocultar plan de comercio' : 'Plan de comercio'}
+            </button>
+          )}
           <button type="button" className="boton boton-secundario" onClick={() => void cerrar()}>
             <LogOut aria-hidden="true" />
             Cerrar sesión
@@ -282,7 +290,11 @@ function MiCuenta({ s }: { s: DatosSesion }) {
           </dl>
         )}
       </div>
-      {s.usuario.rol === 'comercio' && <PlanComercio />}
+      {s.usuario.rol === 'comercio' && verPlan && (
+        <div id="panel-plan">
+          <PlanComercio />
+        </div>
+      )}
       <Confirmar
         abierto={confirmarBorrado}
         titulo="¿Eliminar tu cuenta?"

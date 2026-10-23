@@ -120,18 +120,34 @@ test('PA-ACC-01 EC-13: sin violaciones críticas ni graves de WCAG 2.2 AA en las
   expect(graves).toEqual([]);
 });
 
-test('PS-07 RF-C09: un comercio contrata un plan con la pasarela simulada y queda activo', async ({ page }) => {
+test('PS-07 RF-C09: un comercio paga su plan con tarjeta en el checkout y queda activo', async ({ page }) => {
   // Cuenta de comercio de la semilla; su contraseña de desarrollo está en .env.example.
   const contrasena = process.env['SEMILLA_CONTRASENA_DEMO'] ?? /^SEMILLA_CONTRASENA_DEMO=(.*)$/m.exec(readFileSync(path.resolve(import.meta.dirname, '../../.env.example'), 'utf8'))![1]!.trim();
+  const auditar = async () => {
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().iterations === Infinity));
+    const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(r.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious').map((v) => v.id)).toEqual([]);
+  };
   await page.goto('/#/cuenta');
   await page.getByLabel('Correo electrónico').fill('comercio@preciojusto.test');
   await page.getByLabel('Contraseña', { exact: true }).fill(contrasena);
   await page.getByRole('button', { name: 'Ingresar', exact: true }).click();
+  await page.getByRole('button', { name: 'Plan de comercio' }).click();
   await expect(page.getByRole('heading', { name: 'Plan de tu comercio' })).toBeVisible();
-  await page.getByRole('button', { name: /^Pagar (plan Comercio|otro periodo)$/ }).first().click();
-  await expect(page.getByRole('heading', { name: 'Pasarela de pagos simulada' })).toBeVisible();
-  await page.getByRole('link', { name: 'Aprobar el pago' }).click();
-  await expect(page.getByText(/Pago aprobado\. Tu plan (Comercio|Multisede) está activo/)).toBeVisible({ timeout: 15_000 });
-  const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
-  expect(r.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious').map((v) => v.id)).toEqual([]);
+  await auditar();
+  await page.getByRole('link', { name: /^(Ampliar mi plan|Pagar otro periodo)$/ }).click();
+  await expect(page.getByRole('heading', { name: 'Completa tu suscripción' })).toBeVisible();
+  await page.getByRole('radio', { name: /^Tarjeta/ }).check({ force: true });
+  const otra = page.getByLabel('Usar otra tarjeta');
+  if (await otra.isVisible()) await otra.check();
+  await page.getByLabel('Número de la tarjeta').fill('4242424242424242');
+  await page.getByLabel('Nombre del titular').fill('Comercio de Prueba');
+  await page.getByLabel('Vence (MM/AA)').fill('1230');
+  await page.getByLabel('Código de seguridad').fill('123');
+  await page.getByLabel('Guardar esta tarjeta para próximos pagos').uncheck();
+  await page.getByRole('checkbox', { name: /Acepto los términos/ }).check();
+  await auditar();
+  await page.getByRole('button', { name: /^Pagar \$/ }).click();
+  await expect(page.getByRole('heading', { name: '¡Pago aprobado!' })).toBeVisible({ timeout: 20_000 });
+  await auditar();
 });
