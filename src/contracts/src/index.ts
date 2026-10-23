@@ -193,12 +193,87 @@ export const PlanCatalogoSchema = z.object({
   precio: z.object({ mensual: z.number().int(), anual: z.number().int() }),
 });
 
+const Aceptacion = z.object({
+  /** Tokens de aceptación de Wompi: términos de uso y autorización de datos personales, aceptados por el titular. */
+  tokenAceptacion: z.string().min(1),
+  tokenDatosPersonales: z.string().min(1),
+});
+
+/** Cómo se paga: tarjeta nueva (token de la pasarela), método guardado, Nequi o PSE (ADR-0031). */
+export const PagoSchema = z.discriminatedUnion('tipo', [
+  z.object({
+    tipo: z.literal('CARD'),
+    token: z.string().min(5).max(200),
+    marca: z.enum(['VISA', 'MASTERCARD', 'AMEX', 'OTRA']),
+    ultimos4: z.string().regex(/^\d{4}$/),
+    guardar: z.boolean().default(false),
+  }),
+  z.object({ tipo: z.literal('GUARDADO'), metodoId: z.uuid() }),
+  z.object({ tipo: z.literal('NEQUI'), telefono: z.string().regex(/^3\d{9}$/) }),
+  z.object({
+    tipo: z.literal('PSE'),
+    tipoPersona: z.union([z.literal(0), z.literal(1)]),
+    tipoDocumento: z.enum(['CC', 'NIT']),
+    documento: z.string().regex(/^\d{5,15}$/),
+    banco: z.string().min(1).max(20),
+    nombre: z.string().trim().min(3).max(80),
+    telefono: z.string().regex(/^3\d{9}$/),
+  }),
+]);
+
 export const NuevaSuscripcionSchema = z.object({
   plan: z.enum(['comercio', 'multisede']),
   periodo: PeriodoSchema,
+  pago: PagoSchema,
+  renovacionAutomatica: z.boolean().default(false),
+  aceptacion: Aceptacion,
 });
 
-export const PagoIniciadoSchema = z.object({ referencia: z.string(), urlPago: z.string() });
+export const EstadoPagoSchema = z.object({
+  referencia: z.string(),
+  estado: z.enum(['pendiente', 'aprobado', 'rechazado', 'abandonado']),
+  /** PSE: dirección del banco a la que hay que llevar al titular. */
+  urlPagoAsincrono: z.string().nullable(),
+});
+
+export const MetodoPagoSchema = z.object({
+  id: z.uuid(),
+  tipo: z.enum(['CARD', 'NEQUI']),
+  etiqueta: z.string(),
+  marca: z.string().nullable(),
+  ultimos4: z.string().nullable(),
+  telefono: z.string().nullable(),
+  estado: z.enum(['activo', 'pendiente']),
+  predeterminado: z.boolean(),
+  creadoEn: z.string(),
+});
+
+export const NuevoMetodoPagoSchema = z.discriminatedUnion('tipo', [
+  z.object({ tipo: z.literal('CARD'), token: z.string().min(5).max(200), marca: z.enum(['VISA', 'MASTERCARD', 'AMEX', 'OTRA']), ultimos4: z.string().regex(/^\d{4}$/), aceptacion: Aceptacion }),
+  z.object({ tipo: z.literal('NEQUI'), telefono: z.string().regex(/^3\d{9}$/), aceptacion: Aceptacion }),
+]);
+
+export const RenovacionSchema = z.object({ automatica: z.boolean(), metodoId: z.uuid().optional() });
+
+export const ConfiguracionPagoSchema = z.object({
+  pasarela: z.enum(['simulada', 'wompi']),
+  llavePublica: z.string(),
+  /** Base de la API de la pasarela para tokenizar tarjetas desde el navegador. */
+  urlTokenizacion: z.string(),
+  terminos: z.object({ tokenAceptacion: z.string(), enlaceAceptacion: z.string(), tokenDatosPersonales: z.string(), enlaceDatosPersonales: z.string() }),
+});
+
+export const PagoHistorialSchema = z.object({
+  referencia: z.string(),
+  plan: PlanSchema,
+  periodo: PeriodoSchema,
+  metodo: z.string().nullable(),
+  automatico: z.boolean(),
+  montoCentavos: z.number().int(),
+  moneda: z.string(),
+  estado: z.enum(['pendiente', 'aprobado', 'rechazado', 'abandonado']),
+  creadoEn: z.string(),
+});
 
 export const MiSuscripcionSchema = z.object({
   planVigente: PlanSchema,
@@ -210,17 +285,10 @@ export const MiSuscripcionSchema = z.object({
       periodo: PeriodoSchema,
       estado: z.enum(['pendiente_pago', 'activa', 'cancelada', 'vencida']),
       vigenteHasta: z.string().nullable(),
+      renovacionAutomatica: z.boolean(),
+      metodoPagoId: z.uuid().nullable(),
     })
     .nullable(),
-  pagos: z.array(
-    z.object({
-      referencia: z.string(),
-      montoCentavos: z.number().int(),
-      moneda: z.string(),
-      estado: z.enum(['pendiente', 'aprobado', 'rechazado', 'abandonado']),
-      creadoEn: z.string(),
-    }),
-  ),
   pasarela: z.enum(['simulada', 'wompi']),
 });
 
@@ -262,6 +330,12 @@ export type Plan = z.infer<typeof PlanSchema>;
 export type Periodo = z.infer<typeof PeriodoSchema>;
 export type PlanCatalogo = z.infer<typeof PlanCatalogoSchema>;
 export type NuevaSuscripcion = z.infer<typeof NuevaSuscripcionSchema>;
-export type PagoIniciado = z.infer<typeof PagoIniciadoSchema>;
+export type Pago = z.infer<typeof PagoSchema>;
+export type EstadoPago = z.infer<typeof EstadoPagoSchema>;
+export type MetodoPago = z.infer<typeof MetodoPagoSchema>;
+export type NuevoMetodoPago = z.infer<typeof NuevoMetodoPagoSchema>;
+export type Renovacion = z.infer<typeof RenovacionSchema>;
+export type ConfiguracionPago = z.infer<typeof ConfiguracionPagoSchema>;
+export type PagoHistorial = z.infer<typeof PagoHistorialSchema>;
 export type MiSuscripcion = z.infer<typeof MiSuscripcionSchema>;
 export type EventoPago = z.infer<typeof EventoPagoSchema>;

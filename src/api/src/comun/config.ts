@@ -17,19 +17,18 @@ const EsquemaConfig = z.object({
   LIMITE_LECTURAS_POR_MINUTO: z.coerce.number().int().default(120),
   /** Planes de pago de comercios (ADR-0028); se apaga sin afectar el resto de la plataforma. */
   PAGOS_HABILITADOS: z.enum(['true', 'false']).default('true'),
-  /** Pasarela de pagos (ADR-0029): `simulada` no usa red ni llaves; `wompi` usa el entorno de pruebas de Wompi. */
-  PASARELA: z.enum(['simulada', 'wompi']).default('simulada'),
+  /** Pasarela de pagos (ADR-0031): `wompi` (entorno de pruebas) si hay llaves de Wompi; si no, el simulador compatible con su API. */
+  PASARELA: z.preprocess((v) => (v === '' ? undefined : v), z.enum(['simulada', 'wompi']).optional()),
   /** Secreto con que la pasarela firma sus eventos (ADR-0030). */
   PAGOS_SECRETO_EVENTOS: z.string().min(16).default('secreto-de-eventos-solo-para-la-pasarela-simulada'),
   /** Dirección pública de la PWA, para volver después de pagar. */
   URL_PUBLICA: z.string().url().default('http://localhost:8080'),
   WOMPI_URL_API: z.string().url().default('https://sandbox.wompi.co/v1'),
-  WOMPI_URL_CHECKOUT: z.string().url().default('https://checkout.wompi.co/p/'),
   WOMPI_LLAVE_PUBLICA: z.string().optional(),
   WOMPI_LLAVE_PRIVADA: z.string().optional(),
   WOMPI_SECRETO_INTEGRIDAD: z.string().optional(),
 }).superRefine((c, ctx) => {
-  if (c.PASARELA !== 'wompi') return;
+  if (pasarelaEfectiva(c) !== 'wompi') return;
   // Proyecto académico: solo se aceptan llaves del entorno de pruebas (R-10).
   if (!c.WOMPI_LLAVE_PUBLICA?.startsWith('pub_test_')) ctx.addIssue({ code: 'custom', path: ['WOMPI_LLAVE_PUBLICA'], message: 'Se requiere una llave pública de pruebas (pub_test_)' });
   if (!c.WOMPI_LLAVE_PRIVADA?.startsWith('prv_test_')) ctx.addIssue({ code: 'custom', path: ['WOMPI_LLAVE_PRIVADA'], message: 'Se requiere una llave privada de pruebas (prv_test_)' });
@@ -48,3 +47,8 @@ export function cargarConfig(entorno: NodeJS.ProcessEnv = process.env): Config {
 }
 
 export const CONFIG = Symbol('CONFIG');
+
+/** Wompi en su entorno de pruebas cuando hay llaves; el simulador solo cuando no las hay (o si se pide). */
+export function pasarelaEfectiva(c: Pick<Config, 'PASARELA' | 'WOMPI_LLAVE_PUBLICA'>): 'simulada' | 'wompi' {
+  return c.PASARELA ?? (c.WOMPI_LLAVE_PUBLICA ? 'wompi' : 'simulada');
+}

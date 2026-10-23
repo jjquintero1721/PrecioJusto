@@ -1,8 +1,9 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import type { EventoPago } from '@pj/contracts';
 
-/** Estado final o intermedio de una transacción, con los valores de Wompi. */
+/** Estado de una transacción, con los valores de Wompi. */
 export type EstadoTransaccion = 'APPROVED' | 'DECLINED' | 'VOIDED' | 'ERROR' | 'PENDING';
+export type EstadoTokenNequi = 'PENDING' | 'APPROVED' | 'DECLINED';
 
 export interface Transaccion {
   id: string;
@@ -10,29 +11,62 @@ export interface Transaccion {
   estado: EstadoTransaccion;
   montoCentavos: number;
   moneda: string;
+  /** PSE: dirección del banco a la que se lleva al titular. */
+  urlPagoAsincrono?: string | null;
 }
 
-export interface SolicitudPago {
+export interface Aceptacion {
+  tokenAceptacion: string;
+  tokenDatosPersonales: string;
+}
+
+export interface Terminos extends Aceptacion {
+  enlaceAceptacion: string;
+  enlaceDatosPersonales: string;
+}
+
+/** Cómo se cobra una transacción (ADR-0031). */
+export type MetodoTransaccion =
+  | { tipo: 'CARD'; token: string }
+  | { tipo: 'FUENTE'; fuenteId: string; tipoFuente: 'CARD' | 'NEQUI' }
+  | { tipo: 'NEQUI'; telefono: string }
+  | { tipo: 'PSE'; tipoPersona: 0 | 1; tipoDocumento: 'CC' | 'NIT'; documento: string; banco: string; nombre: string; telefono: string };
+
+export interface SolicitudTransaccion extends Aceptacion {
   referencia: string;
   montoCentavos: number;
   moneda: string;
-  /** Dirección a la que la pasarela devuelve al comercio después de pagar. */
+  correo: string;
+  descripcion: string;
+  metodo: MetodoTransaccion;
+  /** Dirección a la que el banco devuelve al titular (PSE). */
   urlRetorno: string;
 }
 
 /**
- * Puerto de la pasarela de pagos (ADR-0029). El módulo de suscripciones no conoce al proveedor:
- * un adaptador simulado (por defecto) y uno de Wompi en entorno de pruebas lo implementan.
+ * Puerto de la pasarela de pagos (ADR-0031). El adaptador de Wompi usa su API en el entorno de pruebas;
+ * el simulador implementa el mismo contrato y los mismos datos de prueba para trabajar sin llaves ni red.
+ * La plataforma nunca recibe el número de una tarjeta: el navegador lo tokeniza directamente en la pasarela.
  */
 export abstract class PasarelaPagos {
   abstract readonly nombre: 'simulada' | 'wompi';
-  /** Devuelve la dirección de la página de pago para esa referencia y ese monto. */
-  abstract prepararPago(s: SolicitudPago): Promise<string>;
-  /** Consulta la transacción de una referencia (conciliación); `null` si la pasarela no la conoce. */
-  abstract consultar(referencia: string): Promise<Transaccion | null>;
+  /** Datos que necesita el navegador para tokenizar tarjetas. */
+  abstract configuracionNavegador(): { llavePublica: string; urlTokenizacion: string };
+  /** Términos de uso y autorización de datos que el titular debe aceptar (tokens de aceptación). */
+  abstract terminos(): Promise<Terminos>;
+  abstract bancosPse(): Promise<Array<{ codigo: string; nombre: string }>>;
+  /** Fuente de pago reutilizable a partir de un token de tarjeta o de Nequi. */
+  abstract crearFuente(f: Aceptacion & { tipo: 'CARD' | 'NEQUI'; token: string; correo: string }): Promise<string>;
+  abstract tokenizarNequi(telefono: string): Promise<{ id: string; estado: EstadoTokenNequi }>;
+  abstract estadoTokenNequi(id: string): Promise<EstadoTokenNequi>;
+  abstract crearTransaccion(s: SolicitudTransaccion): Promise<Transaccion>;
+  abstract consultarTransaccion(id: string): Promise<Transaccion | null>;
 }
 
 export const sha256 = (texto: string): string => createHash('sha256').update(texto).digest('hex');
+
+/** Firma de integridad de Wompi: referencia + monto en centavos + moneda + secreto de integridad. */
+export const firmaIntegridad = (referencia: string, montoCentavos: number, moneda: string, secreto: string): string => sha256(`${referencia}${montoCentavos}${moneda}${secreto}`);
 
 /** Lee una propiedad anidada del evento, p. ej. `transaction.amount_in_cents`. */
 function leer(datos: Record<string, unknown>, ruta: string): string {
@@ -56,7 +90,7 @@ export function eventoAutentico(evento: EventoPago, secreto: string): boolean {
   return esperado.length === recibido.length && timingSafeEqual(esperado, recibido);
 }
 
-/** Construye un evento `transaction.updated` firmado (lo usa la pasarela simulada y las pruebas). */
+/** Construye un evento `transaction.updated` firmado (lo usan el simulador y las pruebas). */
 export function eventoFirmado(t: Transaccion, secreto: string, timestamp = Math.floor(Date.now() / 1000)): EventoPago {
   const data = { transaction: { id: t.id, reference: t.referencia, status: t.estado, amount_in_cents: t.montoCentavos, currency: t.moneda } };
   const signature = { properties: ['transaction.id', 'transaction.status', 'transaction.amount_in_cents'], checksum: '' };
