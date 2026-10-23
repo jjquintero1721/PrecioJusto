@@ -2251,6 +2251,598 @@
         "security": []
       }
     },
+    "/planes": {
+      "get": {
+        "operationId": "getPlanes",
+        "tags": [
+          "suscripciones"
+        ],
+        "summary": "Planes de comercio con precios y límites (RF-C08)",
+        "responses": {
+          "200": {
+            "description": "Catálogo de planes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "plan": {
+                            "type": "string",
+                            "enum": [
+                              "esencial",
+                              "comercio",
+                              "multisede"
+                            ]
+                          },
+                          "nombre": {
+                            "type": "string"
+                          },
+                          "establecimientos": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "promocionesPorEstablecimiento": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "precio": {
+                            "type": "object",
+                            "properties": {
+                              "mensual": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "anual": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "mensual",
+                              "anual"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "plan",
+                          "nombre",
+                          "establecimientos",
+                          "promocionesPorEstablecimiento",
+                          "precio"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error (RFC 9457)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error (RFC 9457)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/suscripciones/mia": {
+      "get": {
+        "operationId": "getSuscripcionesMia",
+        "tags": [
+          "suscripciones"
+        ],
+        "summary": "Plan vigente, límites y pagos de la cuenta de comercio (RF-C10)",
+        "responses": {
+          "200": {
+            "description": "Suscripción",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "planVigente": {
+                      "type": "string",
+                      "enum": [
+                        "esencial",
+                        "comercio",
+                        "multisede"
+                      ]
+                    },
+                    "limites": {
+                      "type": "object",
+                      "properties": {
+                        "establecimientos": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "promocionesPorEstablecimiento": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "establecimientos",
+                        "promocionesPorEstablecimiento"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "suscripcion": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "plan": {
+                              "type": "string",
+                              "enum": [
+                                "esencial",
+                                "comercio",
+                                "multisede"
+                              ]
+                            },
+                            "periodo": {
+                              "type": "string",
+                              "enum": [
+                                "mensual",
+                                "anual"
+                              ]
+                            },
+                            "estado": {
+                              "type": "string",
+                              "enum": [
+                                "pendiente_pago",
+                                "activa",
+                                "cancelada",
+                                "vencida"
+                              ]
+                            },
+                            "vigenteHasta": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "plan",
+                            "periodo",
+                            "estado",
+                            "vigenteHasta"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "pagos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "referencia": {
+                            "type": "string"
+                          },
+                          "montoCentavos": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "moneda": {
+                            "type": "string"
+                          },
+                          "estado": {
+                            "type": "string",
+                            "enum": [
+                              "pendiente",
+                              "aprobado",
+                              "rechazado",
+                              "abandonado"
+                            ]
+                          },
+                          "creadoEn": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "referencia",
+                          "montoCentavos",
+                          "moneda",
+                          "estado",
+                          "creadoEn"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "pasarela": {
+                      "type": "string",
+                      "enum": [
+                        "simulada",
+                        "wompi"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "planVigente",
+                    "limites",
+                    "suscripcion",
+                    "pagos",
+                    "pasarela"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error (RFC 9457)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error (RFC 9457)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error (RFC 9457)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/suscripciones": {
+      "post": {
+        "operationId": "postSuscripciones",
+        "tags": [
+          "suscripciones"
+        ],
+        "summary": "Preparar el pago de un periodo; el monto lo fija el servidor (RF-C09)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "plan": {
+                    "type": "string",
+                    "enum": [
+                      "comercio",
+                      "multisede"
+                    ]
+                  },
+                  "periodo": {
+                    "type": "string",
+                    "enum": [
+                      "mensual",
+                      "anual"
+                    ]
+                  }
+                },
+                "required": [
+                  "plan",
+                  "periodo"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Dirección de la página de pago",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "referencia": {
+                      "type": "string"
+                    },
+                    "urlPago": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "referencia",
+                    "urlPago"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error (RFC 9457)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error (RFC 9457)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error (RFC 9457)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error (RFC 9457)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error (RFC 9457)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error (RFC 9457)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/suscripciones/cancelacion": {
+      "post": {
+        "operationId": "postSuscripcionesCancelacion",
+        "tags": [
+          "suscripciones"
+        ],
+        "summary": "Cancelar la renovación; los beneficios siguen hasta la fecha de fin (RF-C10)",
+        "responses": {
+          "204": {
+            "description": "Cancelada"
+          },
+          "401": {
+            "description": "Error (RFC 9457)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error (RFC 9457)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error (RFC 9457)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error (RFC 9457)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error (RFC 9457)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/pagos/eventos": {
+      "post": {
+        "operationId": "postPagosEventos",
+        "tags": [
+          "suscripciones"
+        ],
+        "summary": "Evento firmado de la pasarela de pagos (ADR-0030)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "event": {
+                    "type": "string"
+                  },
+                  "data": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {}
+                  },
+                  "timestamp": {
+                    "type": "number"
+                  },
+                  "signature": {
+                    "type": "object",
+                    "properties": {
+                      "properties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "checksum": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "properties",
+                      "checksum"
+                    ]
+                  }
+                },
+                "required": [
+                  "event",
+                  "data",
+                  "timestamp",
+                  "signature"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Evento procesado o ignorado sin efectos"
+          },
+          "400": {
+            "description": "Error (RFC 9457)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error (RFC 9457)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error (RFC 9457)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
     "/moderacion/casos": {
       "get": {
         "operationId": "getModeracionCasos",

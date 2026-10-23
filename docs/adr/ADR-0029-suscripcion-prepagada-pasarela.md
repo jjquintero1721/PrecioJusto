@@ -30,7 +30,7 @@ Se revisó la documentación de Wompi (pasarela colombiana del Grupo Cibest) el 
   - `PasarelaWompi`: Web Checkout de Wompi en sandbox; se activa con `PASARELA=wompi` y las llaves del equipo en `.env` (nunca en el repositorio). La configuración rechaza llaves que no sean de sandbox.
 - El monto siempre se calcula en el servidor a partir del catálogo de planes; el cliente solo elige plan y periodo. La plataforma nunca recibe ni guarda datos de tarjetas.
 - Estados de la suscripción: `pendiente_pago` → `activa` → `vencida`; `activa` → `cancelada` (no se renueva; sigue activa hasta el fin del periodo). Pagar un periodo nuevo antes de vencer extiende la vigencia desde la fecha de fin vigente.
-- Una tarea diaria del *worker* (pg-boss, ADR-0004) marca las suscripciones vencidas y concilia los pagos pendientes consultando su estado en la pasarela.
+- Una tarea periódica del *worker* (cada 15 minutos) (pg-boss, ADR-0004) marca las suscripciones vencidas y concilia los pagos pendientes consultando su estado en la pasarela.
 - La comparación y el registro de precios no dependen de este módulo: si la pasarela no responde, solo falla el pago (EC-16).
 
 ### Consecuencias

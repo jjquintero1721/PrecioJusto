@@ -21,6 +21,14 @@ Abre http://localhost:8080. El primer arranque construye las imágenes, aplica l
 - **Datos:** los reportes de demostración son **sintéticos** (rotulados «dato de demostración»); la referencia mayorista es real (SIPSA, DANE).
 - Para reiniciar los datos: `docker compose down -v` y volver a levantar.
 
+### Planes de comercio y pagos (entorno de demostración)
+
+La plataforma se sostiene con planes de comercio *freemium* (ADR-0028): participar es gratis y los planes Comercio y Multisede solo amplían la escala; ningún plan cambia el orden de la comparación. **Nunca se procesa dinero real.**
+
+- Por defecto se usa una **pasarela simulada** (`PASARELA=simulada`): con la cuenta `comercio@preciojusto.test`, en «Cuenta» → «Plan de tu comercio», elige un plan y aprueba o rechaza el pago en la página simulada.
+- Para probar con **Wompi en su entorno de pruebas**, crea una cuenta de pruebas en Wompi y define en `.env` `PASARELA=wompi`, `WOMPI_LLAVE_PUBLICA` (`pub_test_…`), `WOMPI_LLAVE_PRIVADA` (`prv_test_…`), `WOMPI_SECRETO_INTEGRIDAD` y `PAGOS_SECRETO_EVENTOS`. La configuración rechaza llaves que no sean de pruebas. Tarjeta de prueba aprobada: 4242 4242 4242 4242.
+- `PAGOS_HABILITADOS=false` desactiva los planes sin afectar el resto del sistema.
+
 Para un servidor, copia `.env.example` como `.env` y define secretos propios (los valores por defecto de `compose.yaml` son solo para desarrollo).
 
 ## Desarrollo
@@ -74,7 +82,7 @@ pnpm exec tsx tests/ec03/evaluar.ts
 
 ## Regenerar la documentación
 
-Requisitos adicionales: un navegador Chromium (Edge o Chrome) para Mermaid (`npm install -g @mermaid-js/mermaid-cli`) y LibreOffice para exportar a PDF.
+Requisitos adicionales: Edge o Chrome (o `pnpm exec playwright install chromium`) para renderizar los diagramas Mermaid y LibreOffice para exportar a PDF.
 
 ```bash
 pnpm docs:diagramas   # docs/diagramas/*.mmd → PNG
