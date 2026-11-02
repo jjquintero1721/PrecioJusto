@@ -5,6 +5,7 @@ import { CacheTtl } from '../../comun/cache';
 import { BusEventos } from '../../comun/eventos';
 import { Reloj } from '../../comun/reloj';
 import { LecturaPrecios, type FilaPrecioVigente } from '../precios';
+import { RegistroPromociones, type PromocionVigente } from './proveedor-promociones';
 
 const TTL_MS = 30_000;
 
@@ -24,6 +25,7 @@ export class ComparacionServicio {
   constructor(
     private readonly lectura: LecturaPrecios,
     private readonly reloj: Reloj,
+    private readonly promociones: RegistroPromociones,
     eventos: BusEventos,
   ) {
     // Las decisiones de moderación y las correcciones se reflejan sin esperar el TTL.
@@ -45,7 +47,8 @@ export class ComparacionServicio {
       radioM: q.radio,
       incluirAdvertencia: q.incluirAdvertencia,
     });
-    const items = filas.map((f) => this.aContrato(f, ahora));
+    const promociones = await this.promociones.vigentes({ productoId: q.producto, presentacionId: q.presentacion }, ahora);
+    const items = filas.map((f) => this.aplicarDescuento(this.aContrato(f, ahora), promociones, q.descuentosDirectos));
     const ordenados = ordenarComparacion(
       items.map((i) => ({ ...i, id: `${i.establecimiento.id}:${i.presentacion.id}`, observadoEn: new Date(i.observadoEn) })),
       { codigo: q.orden, tarifaKm: q.tarifaKm },
@@ -55,12 +58,33 @@ export class ComparacionServicio {
     const referencia = productoId ? await this.lectura.referenciaMayorista(productoId) : null;
     const unidadBase = filas[0]?.unidad_base ?? 'kg';
     const respuesta: Comparacion = {
-      criterio: { codigo: q.orden, descripcion: describirCriterio({ codigo: q.orden, tarifaKm: q.tarifaKm }, unidadBase) },
+      criterio: {
+        codigo: q.orden,
+        descripcion: describirCriterio({ codigo: q.orden, tarifaKm: q.tarifaKm }, unidadBase) + (q.descuentosDirectos ? ', con los descuentos directos vigentes de los comercios' : ''),
+      },
       items: ordenados,
       referenciaMayorista: referencia ? { ...referencia, fuente: 'Fuente: Departamento Administrativo Nacional de Estadística (DANE), SIPSA' } : null,
+      // RN-C12: bloque aparte, en orden alfabético del comercio; nunca se intercala con los resultados.
+      promociones: promociones
+        .map(({ participaEnOrden: _p, ...p }) => ({ ...p, etiqueta: 'Promoción publicada por el comercio' as const }))
+        .sort((a, b) => a.establecimiento.nombre.localeCompare(b.establecimiento.nombre, 'es') || a.descripcion.localeCompare(b.descripcion, 'es')),
     };
     this.cache.guardar(clave, respuesta);
     return respuesta;
+  }
+
+  /** ADR-0025: solo si el usuario lo pide, un descuento directo vigente ajusta el precio por unidad, marcado. */
+  private aplicarDescuento(item: PrecioComparado, promociones: PromocionVigente[], activo: boolean): PrecioComparado {
+    if (!activo) return item;
+    const p = promociones.find(
+      (x) => x.participaEnOrden && x.precioConPromocionCop !== null && x.establecimiento.id === item.establecimiento.id && x.presentacion.id === item.presentacion.id,
+    );
+    if (!p || p.precioConPromocionCop === null || p.precioConPromocionCop >= item.valorCop) return item;
+    return {
+      ...item,
+      precioUnidad: Math.round((item.precioUnidad * p.precioConPromocionCop) / item.valorCop),
+      promocionAplicada: { descripcion: p.descripcion, valorRegularCop: item.valorCop, valorConPromocionCop: p.precioConPromocionCop },
+    };
   }
 
   private aContrato(f: FilaPrecioVigente, ahora: Date): PrecioComparado {
@@ -72,6 +96,7 @@ export class ComparacionServicio {
     }
     if (f.en_conflicto) partes.push('hay reportes con otro precio');
     if (f.en_revision) partes.push('en revisión por solicitud del comercio');
+    if (f.origen === 'oficial') partes.unshift(Number(f.fuentes) > 1 ? 'confirmado por el comercio y la comunidad' : 'publicado por el comercio');
     if (f.origen === 'sintetico') partes.push('dato de demostración');
     return {
       reporteId: f.reporte_id,
@@ -103,6 +128,7 @@ export class ComparacionServicio {
       origen: f.origen,
       explicacion: partes.join(' · '),
       distanciaM: f.distancia_m === null ? null : Math.round(Number(f.distancia_m)),
+      promocionAplicada: null,
     };
   }
 }
