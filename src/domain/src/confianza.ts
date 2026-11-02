@@ -1,7 +1,8 @@
 import { mediana } from './estadistica';
 import { etapaVigencia, factorDecaimiento, type EtapaVigencia, type TipoVigencia } from './vigencia';
 
-export type TipoEvidencia = 'reporte' | 'reporte_con_foto' | 'confirmacion' | 'refutacion';
+/** `oficial`: precio publicado por un comercio verificado (ADR-0012). */
+export type TipoEvidencia = 'reporte' | 'reporte_con_foto' | 'oficial' | 'confirmacion' | 'refutacion';
 export type EstadoPrecio = 'vigente' | 'advertencia' | 'pendiente' | 'no_vigente';
 
 export interface Evidencia {
@@ -31,11 +32,17 @@ export interface ResultadoPrecio {
   gruposAlternativos: number;
   /** Hay otro grupo publicado con confianza suficiente: ningún precio se muestra como vigente (ADR-0023). */
   enConflicto: boolean;
+  /** El precio publicado incluye el precio oficial del comercio (ADR-0012). */
+  incluyeOficial: boolean;
+  /** El precio oficial y reportes de la comunidad coinciden. */
+  confirmadoPorComunidad: boolean;
+  /** Reportes anteriores al último precio oficial que no coinciden con él y ya no participan. */
+  superados: number;
 }
 
 /** Parámetros del modelo de confianza (ADR-0009). Son hipótesis iniciales a calibrar. */
 export const PARAMETROS_CONFIANZA = {
-  pesoBase: { reporte: 0.5, reporte_con_foto: 0.6, confirmacion: 0.35, refutacion: 0.35 } satisfies Record<TipoEvidencia, number>,
+  pesoBase: { reporte: 0.5, reporte_con_foto: 0.6, oficial: 0.7, confirmacion: 0.35, refutacion: 0.35 } satisfies Record<TipoEvidencia, number>,
   factorSinCercania: 0.8,
   umbralVigente: 0.6,
   umbralAdvertencia: 0.3,
@@ -117,6 +124,8 @@ function evaluarGrupo(grupo: Evidencia[], evidencias: Evidencia[], tipoVigencia:
     confirmaciones: confirmaciones.length,
     observadoEn,
     reporteIds: grupo.map((r) => r.id),
+    incluyeOficial: grupo.some((r) => r.tipo === 'oficial'),
+    confirmadoPorComunidad: grupo.some((r) => r.tipo === 'oficial') && grupo.some((r) => r.tipo !== 'oficial'),
   };
 }
 
@@ -126,21 +135,28 @@ type GrupoEvaluado = ReturnType<typeof evaluarGrupo>;
  * Elige el grupo a publicar (ADR-0023): un grupo pendiente de corroboración nunca desplaza a uno publicado,
  * y si otro grupo publicado tiene confianza suficiente hay conflicto y ninguno se muestra como vigente.
  */
-function publicar(evaluados: GrupoEvaluado[]): ResultadoPrecio {
+function publicar(evaluados: GrupoEvaluado[], superados: number): ResultadoPrecio {
   const pendiente = (g: GrupoEvaluado) => Number(g.estado === 'pendiente');
   const [mejor, ...otros] = [...evaluados].sort(
     (a, b) => pendiente(a) - pendiente(b) || b.confianza - a.confianza || b.observadoEn.getTime() - a.observadoEn.getTime(),
   );
   const enConflicto = otros.some((g) => g.estado !== 'pendiente' && g.estado !== 'no_vigente' && g.confianza >= P.umbralAdvertencia);
   const estado: EstadoPrecio = enConflicto && mejor!.estado === 'vigente' ? 'advertencia' : mejor!.estado;
-  return { ...mejor!, estado, enConflicto, gruposAlternativos: evaluados.length - 1 };
+  return { ...mejor!, estado, enConflicto, gruposAlternativos: evaluados.length - 1, superados };
 }
 
 /** Evalúa las evidencias de un par presentación–establecimiento y devuelve el precio a publicar. */
 export function evaluarPrecio(entrada: { evidencias: Evidencia[]; tipoVigencia: TipoVigencia; ahora: Date }): ResultadoPrecio | null {
   const { evidencias, tipoVigencia, ahora } = entrada;
-  const reportes = evidencias.filter((e) => e.tipo === 'reporte' || e.tipo === 'reporte_con_foto');
+  const comunitarios = evidencias.filter((e) => e.tipo === 'reporte' || e.tipo === 'reporte_con_foto');
+  // ADR-0012: solo cuenta el último precio oficial, y los reportes anteriores que no coinciden con él quedan superados.
+  const oficial = evidencias.filter((e) => e.tipo === 'oficial').sort((a, b) => b.observadoEn.getTime() - a.observadoEn.getTime())[0];
+  const vigentes = oficial ? comunitarios.filter((r) => r.observadoEn >= oficial.observadoEn || coinciden(r.valorCop, oficial.valorCop)) : comunitarios;
+  const reportes = oficial ? [...vigentes, oficial] : vigentes;
   if (reportes.length === 0) return null;
   const grupos = agruparPorCoincidencia(reportes);
-  return publicar(grupos.map((g) => evaluarGrupo(g, evidencias, tipoVigencia, ahora)));
+  return publicar(
+    grupos.map((g) => evaluarGrupo(g, evidencias, tipoVigencia, ahora)),
+    comunitarios.length - vigentes.length,
+  );
 }
