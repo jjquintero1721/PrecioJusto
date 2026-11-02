@@ -145,18 +145,29 @@ function publicar(evaluados: GrupoEvaluado[], superados: number): ResultadoPreci
   return { ...mejor!, estado, enConflicto, gruposAlternativos: evaluados.length - 1, superados };
 }
 
+const esComunitario = (e: Evidencia) => e.tipo === 'reporte' || e.tipo === 'reporte_con_foto';
+const masReciente = (a: Evidencia, b: Evidencia) => b.observadoEn.getTime() - a.observadoEn.getTime();
+
+/**
+ * ADR-0012: solo participa el último precio oficial; los reportes anteriores a él que no coinciden con su
+ * valor quedan superados, de modo que un cambio oficial se refleja de inmediato (EC-02).
+ */
+function reportesParticipantes(evidencias: Evidencia[]): { reportes: Evidencia[]; superados: number } {
+  const comunitarios = evidencias.filter(esComunitario);
+  const [oficial] = evidencias.filter((e) => e.tipo === 'oficial').sort(masReciente);
+  if (!oficial) return { reportes: comunitarios, superados: 0 };
+  const vigentes = comunitarios.filter((r) => r.observadoEn >= oficial.observadoEn || coinciden(r.valorCop, oficial.valorCop));
+  return { reportes: [...vigentes, oficial], superados: comunitarios.length - vigentes.length };
+}
+
 /** Evalúa las evidencias de un par presentación–establecimiento y devuelve el precio a publicar. */
 export function evaluarPrecio(entrada: { evidencias: Evidencia[]; tipoVigencia: TipoVigencia; ahora: Date }): ResultadoPrecio | null {
   const { evidencias, tipoVigencia, ahora } = entrada;
-  const comunitarios = evidencias.filter((e) => e.tipo === 'reporte' || e.tipo === 'reporte_con_foto');
-  // ADR-0012: solo cuenta el último precio oficial, y los reportes anteriores que no coinciden con él quedan superados.
-  const oficial = evidencias.filter((e) => e.tipo === 'oficial').sort((a, b) => b.observadoEn.getTime() - a.observadoEn.getTime())[0];
-  const vigentes = oficial ? comunitarios.filter((r) => r.observadoEn >= oficial.observadoEn || coinciden(r.valorCop, oficial.valorCop)) : comunitarios;
-  const reportes = oficial ? [...vigentes, oficial] : vigentes;
+  const { reportes, superados } = reportesParticipantes(evidencias);
   if (reportes.length === 0) return null;
   const grupos = agruparPorCoincidencia(reportes);
   return publicar(
     grupos.map((g) => evaluarGrupo(g, evidencias, tipoVigencia, ahora)),
-    comunitarios.length - vigentes.length,
+    superados,
   );
 }
