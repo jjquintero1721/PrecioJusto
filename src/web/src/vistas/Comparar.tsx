@@ -1,4 +1,4 @@
-import type { Comparacion, PrecioComparado, Producto } from '@pj/contracts';
+import type { Comparacion, PrecioComparado, Producto, PromocionComparada } from '@pj/contracts';
 import {
   BadgeCheck,
   Clock,
@@ -9,6 +9,7 @@ import {
   Map as IconoMapa,
   MapPin,
   Navigation,
+  Percent,
   Route,
   Scale,
   Store,
@@ -69,10 +70,11 @@ export function Comparar({ consultaInicial = '' }: { consultaInicial?: string })
   const [verMapa, setVerMapa] = useState(() => matchMedia(MAPA_FIJO).matches);
   const [correccion, setCorreccion] = useState<PrecioComparado | null>(null);
   const [recarga, setRecarga] = useState(0);
+  const [descuentos, setDescuentos] = useState(false);
 
   useEffect(() => {
     if (!producto) return;
-    const q = new URLSearchParams({ producto: producto.id, orden: criterio, tarifaKm: String(tarifaKm), radio: String(radio) });
+    const q = new URLSearchParams({ producto: producto.id, orden: criterio, tarifaKm: String(tarifaKm), radio: String(radio), descuentosDirectos: String(descuentos) });
     if (punto) {
       q.set('lat', punto.lat.toFixed(3));
       q.set('lon', punto.lon.toFixed(3));
@@ -86,7 +88,7 @@ export function Comparar({ consultaInicial = '' }: { consultaInicial?: string })
     return () => {
       vigente = false;
     };
-  }, [producto, criterio, tarifaKm, radio, punto, recarga]);
+  }, [producto, criterio, tarifaKm, radio, punto, recarga, descuentos]);
 
   // Con columna para el mapa (≥ 1280 px) se muestra al lado; si no, en una ventana flotante.
   const [pantallaAncha, setPantallaAncha] = useState(() => matchMedia(MAPA_FIJO).matches);
@@ -101,7 +103,7 @@ export function Comparar({ consultaInicial = '' }: { consultaInicial?: string })
   }, []);
 
   // Votar recarga los datos sin perder la página; cambiar de producto o de filtros vuelve a la primera.
-  const paginado = usePaginacion(datos?.items ?? [], POR_PAGINA, `${producto?.id}|${criterio}|${tarifaKm}|${radio}|${punto?.lat}|${punto?.lon}`);
+  const paginado = usePaginacion(datos?.items ?? [], POR_PAGINA, `${producto?.id}|${criterio}|${tarifaKm}|${radio}|${punto?.lat}|${punto?.lon}|${descuentos}`);
   const inicioResultados = useRef<HTMLDivElement>(null);
   const cambiarPagina = (p: number) => {
     paginado.setPagina(p);
@@ -246,6 +248,15 @@ export function Comparar({ consultaInicial = '' }: { consultaInicial?: string })
             <p className="ayuda">Tu ubicación se usa redondeada y no se guarda.</p>
           </div>
         )}
+        <div className="campo">
+          <label className="casilla">
+            <input type="checkbox" checked={descuentos} onChange={(e) => setDescuentos(e.target.checked)} aria-describedby="descuentos-ayuda" />
+            Considerar descuentos directos de los comercios
+          </label>
+          <p id="descuentos-ayuda" className="ayuda">
+            Solo descuentos y precios especiales vigentes. Las promociones de «pague X lleve Y» se muestran aparte y no cambian el orden.
+          </p>
+        </div>
       </aside>
 
       <div className="zona-principal" style={{ display: 'grid', gap: '1rem', minWidth: 0 }}>
@@ -324,6 +335,7 @@ export function Comparar({ consultaInicial = '' }: { consultaInicial?: string })
                 {verMapa && pantallaAncha && <Mapa centro={punto ?? BARRIOS[0]!} marcadores={marcadores} />}
               </div>
             )}
+            {datos.promociones.length > 0 && <Promociones items={datos.promociones} />}
           </>
         )}
       </div>
@@ -357,6 +369,8 @@ function Resultado({
   const e = p.establecimiento;
   // La explicación de la API llega como frases separadas; se muestran como datos sueltos.
   const datos = p.explicacion.split(' · ').filter(Boolean);
+  // Un precio oficial lo publica el propio comercio verificado: no se vota ni se denuncia como un reporte (ADR-0012).
+  const oficial = p.origen === 'oficial';
   return (
     <li className={`precio-item${primero ? ' mejor' : ''}`}>
       <span className="puesto" aria-hidden="true">
@@ -379,12 +393,24 @@ function Resultado({
               {primero}
             </span>
           )}
+          {oficial && (
+            <span className="etiqueta-oficial">
+              <BadgeCheck aria-hidden="true" />
+              Precio del comercio
+            </span>
+          )}
           <EstadoPrecio estado={p.estado} />
         </div>
       </div>
       <div className="cuerpo" style={{ gridColumn: 2 }}>
         <EtiquetaPrecio valor={pesos.format(p.valorCop)} porUnidad={`${pesos.format(p.precioUnidad)} por ${p.unidadBase}`} apagada={p.estado !== 'vigente'} />
         <span className="presentacion">{p.presentacion.descripcion}</span>
+        {p.promocionAplicada && (
+          <span className="promo-aplicada">
+            <Percent aria-hidden="true" />
+            Con {p.promocionAplicada.descripcion.toLowerCase()}: {pesos.format(p.promocionAplicada.valorConPromocionCop)} (precio regular {pesos.format(p.promocionAplicada.valorRegularCop)})
+          </span>
+        )}
       </div>
       <div className="datos">
         {datos.map((d) => (
@@ -401,7 +427,7 @@ function Resultado({
         )}
       </div>
       <div className="acciones">
-        {puedeVotar && (
+        {puedeVotar && !oficial && (
           <>
             <button type="button" className="boton boton-fantasma" onClick={() => void votar(p, 'confirma')} aria-label={`Lo vi igual en ${e.nombre}`}>
               <ThumbsUp aria-hidden="true" />
@@ -413,16 +439,55 @@ function Resultado({
             </button>
           </>
         )}
-        <button type="button" className="boton boton-fantasma" onClick={() => void denunciar(p)} aria-label={`Reportar error en el precio de ${e.nombre}`}>
-          <Flag aria-hidden="true" />
-          Reportar error
-        </button>
-        <button type="button" className="boton boton-fantasma" onClick={() => corregir(p)} aria-label={`Soy el comercio ${e.nombre}`}>
-          <Store aria-hidden="true" />
-          Soy el comercio
-        </button>
+        {!oficial && (
+          <>
+            <button type="button" className="boton boton-fantasma" onClick={() => void denunciar(p)} aria-label={`Reportar error en el precio de ${e.nombre}`}>
+              <Flag aria-hidden="true" />
+              Reportar error
+            </button>
+            <button type="button" className="boton boton-fantasma" onClick={() => corregir(p)} aria-label={`Soy el comercio ${e.nombre}`}>
+              <Store aria-hidden="true" />
+              Soy el comercio
+            </button>
+          </>
+        )}
       </div>
     </li>
+  );
+}
+
+/** RN-C12: las promociones van en un bloque propio, identificadas como publicadas por el comercio. */
+function Promociones({ items }: { items: PromocionComparada[] }) {
+  return (
+    <section className="promociones" aria-labelledby="titulo-promociones">
+      <h2 id="titulo-promociones">
+        <Percent aria-hidden="true" />
+        Promociones publicadas por los comercios
+      </h2>
+      <p className="ayuda">Las publica cada comercio verificado. No cambian el orden de la lista salvo que actives los descuentos directos.</p>
+      <ul>
+        {items.map((p) => (
+          <li key={p.id}>
+            <div>
+              <strong>{p.establecimiento.nombre}</strong>
+              <span>{p.presentacion.descripcion}</span>
+            </div>
+            <div className="promo-detalle">
+              <span className="promo-nombre">{p.descripcion}</span>
+              {p.precioConPromocionCop !== null && p.precioRegularCop !== null && p.precioConPromocionCop !== p.precioRegularCop && (
+                <span>
+                  {pesos.format(p.precioConPromocionCop)} <s aria-label={`precio regular ${pesos.format(p.precioRegularCop)}`}>{pesos.format(p.precioRegularCop)}</s>
+                </span>
+              )}
+              <span className="ayuda">
+                Hasta el {new Date(p.fin).toLocaleDateString('es-CO', { day: 'numeric', month: 'long' })}
+                {p.condiciones ? `. ${p.condiciones}` : ''}
+              </span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

@@ -210,24 +210,24 @@ export function Inicio() {
           <div className="comercios">
             <div>
               <h2 id="titulo-comercios">¿Tienes una tienda en Armenia?</h2>
-              <p>Si un precio de tu negocio está mal, pide la corrección desde el mismo resultado. Sin cuenta y sin costo.</p>
-              <a className="boton boton-principal" href={enlace('comparar')} style={{ marginTop: '1.5rem' }}>
+              <p>Reclama tu establecimiento y publica tus precios y promociones. Gratis para un local; si un precio está mal, también puedes pedir la corrección sin cuenta.</p>
+              <a className="boton boton-principal" href={enlace('cuenta', { tipo: 'comercio' })} style={{ marginTop: '1.5rem' }}>
                 <Store aria-hidden="true" />
-                Buscar los precios de mi tienda
+                Crear cuenta de comercio
               </a>
             </div>
             <ul className="lista-comercio">
               <li>
                 <CircleCheck aria-hidden="true" />
-                Respuesta de un moderador en máximo 48 horas
+                Un moderador verifica que el negocio es tuyo
               </li>
               <li>
                 <CircleCheck aria-hidden="true" />
-                El precio queda marcado «en revisión» mientras tanto
+                Tu precio oficial se ve de inmediato en la comparación
               </li>
               <li>
                 <CircleCheck aria-hidden="true" />
-                Pronto: perfil de comercio con precios oficiales y promociones
+                Promociones en un bloque aparte: nunca compran un mejor puesto
               </li>
             </ul>
           </div>

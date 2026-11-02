@@ -87,7 +87,7 @@ export function SeccionPlanes() {
               periodo={periodo}
               accion={
                 p.plan === 'esencial' ? (
-                  <a className="boton boton-secundario" href={enlace('cuenta')}>
+                  <a className="boton boton-secundario" href={enlace('cuenta', { tipo: 'comercio' })}>
                     Empezar gratis
                   </a>
                 ) : (
@@ -113,8 +113,7 @@ export function SeccionPlanes() {
         <p className="nota-planes">
           <Info aria-hidden="true" />
           <span>
-            El portal para reclamar tu establecimiento y publicar precios oficiales y promociones está en construcción; los límites de cada plan se aplicarán cuando esté disponible. Los pagos se
-            procesan en una pasarela de pruebas compatible con Wompi: no se cobra dinero real.
+            Los límites de cada plan se aplican a los establecimientos verificados y a las promociones activas. Si bajas de plan, nada se borra: lo que exceda queda en pausa. Los pagos se procesan en una pasarela de pruebas compatible con Wompi: no se cobra dinero real.
           </span>
         </p>
       </div>
