@@ -199,7 +199,7 @@ Tabla: Restricciones del proyecto {#tab:restricciones}
 | R-07 | Despliegue de bajo costo, ejecutable localmente con un solo comando. | Decisión del equipo |
 | R-08 | Equipo de 2 integrantes y un periodo académico; stack TypeScript. | Contexto |
 | R-09 | Accesibilidad con referencia a WCAG 2.2 AA. | Guía §12 |
-| R-10 | Pagos solo en el entorno de pruebas de la pasarela: sin dinero real ni afiliación comercial. | Decisión del equipo (proyecto académico) |
+| R-10 | Pagos solo en un entorno de pruebas, sin dinero real ni afiliación comercial: la demostración usa la pasarela de pruebas compatible con Wompi (ADR-0032), porque Wompi exige registrar un comercio real para entregar llaves. | Decisión del equipo (proyecto académico) |
 
 # Escenarios de calidad refinados {#sec:escenarios}
 
