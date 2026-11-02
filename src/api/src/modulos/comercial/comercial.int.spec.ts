@@ -98,6 +98,9 @@ describe('Reclamo y verificación (RF-C01, ADR-0027)', () => {
     await verificar(r.cuerpo.perfilId);
     const perfiles = await pedir(e, 'GET', '/comercio/perfiles', { token: c.token });
     expect(perfiles.cuerpo.items[0]).toMatchObject({ estado: 'verificado', soloLectura: false });
+    // ADR-0027 y Ley 1581: la prueba declarada se elimina al resolver el reclamo (minimización).
+    const [perfil] = await e.db.select().from(t.perfilComercio).where(eq(t.perfilComercio.id, r.cuerpo.perfilId));
+    expect(perfil!.evidencia).toBe('[eliminada al resolver el reclamo]');
   });
 
   it('PI-COM-02 un establecimiento con un reclamo no puede reclamarlo otra cuenta; un reportante no puede reclamar', async () => {
