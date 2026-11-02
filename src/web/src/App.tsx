@@ -1,4 +1,4 @@
-import { CirclePlus, Gavel, House, Search, UserRound } from 'lucide-react';
+import { CirclePlus, Gavel, House, Search, Store, UserRound } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { sincronizar } from './cola';
 import { Logo } from './componentes';
@@ -7,6 +7,7 @@ import { useSesion } from './sesion';
 import { Comparar } from './vistas/Comparar';
 import { Cuenta } from './vistas/Cuenta';
 import { Inicio } from './vistas/Inicio';
+import { MiComercio } from './vistas/MiComercio';
 import { Moderacion } from './vistas/Moderacion';
 import { Pago } from './vistas/Pago';
 import { Registrar } from './vistas/Registrar';
@@ -31,7 +32,9 @@ export function App() {
 
   const secciones: Array<[Vista, string, ReactNode]> = [
     ['comparar', 'Comparar', <Search key="i" aria-hidden="true" />],
-    ['registrar', 'Registrar', <CirclePlus key="i" aria-hidden="true" />],
+    ...(s?.usuario.rol === 'comercio'
+      ? ([['comercio', 'Mi comercio', <Store key="i" aria-hidden="true" />]] as Array<[Vista, string, ReactNode]>)
+      : ([['registrar', 'Registrar', <CirclePlus key="i" aria-hidden="true" />]] as Array<[Vista, string, ReactNode]>)),
     ['cuenta', s ? 'Mi cuenta' : 'Cuenta', <UserRound key="i" aria-hidden="true" />],
     ...(s?.usuario.rol === 'moderador' ? ([['moderacion', 'Moderación', <Gavel key="i" aria-hidden="true" />]] as Array<[Vista, string, ReactNode]>) : []),
   ];
@@ -65,6 +68,7 @@ export function App() {
         {ruta.vista === 'registrar' && <Registrar key={ruta.visita} />}
         {ruta.vista === 'cuenta' && <Cuenta />}
         {ruta.vista === 'moderacion' && s?.usuario.rol === 'moderador' && <Moderacion />}
+        {ruta.vista === 'comercio' && (s?.usuario.rol === 'comercio' ? <MiComercio /> : <Cuenta />)}
         {ruta.vista === 'pago' && <Pago key={ruta.visita} parametros={ruta.parametros} />}
       </main>
 
