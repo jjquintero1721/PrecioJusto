@@ -24,6 +24,7 @@ import { Cifrador, hashContrasena, huella } from '../comun/cripto';
 import { crearDb, crearPool, migrar, type Db } from '../infra/db';
 import * as t from '../infra/esquema';
 import { InfraModulo } from '../infra/infra.modulo';
+import { ComercialModulo } from '../modulos/comercial';
 import { PreciosModulo, ProyectorPrecioVigente } from '../modulos/precios';
 import { BARRIOS, CATEGORIAS, ESTABLECIMIENTOS, PRODUCTOS } from './catalogo';
 
@@ -56,7 +57,8 @@ function descripcion(nombre: string, p: { cantidad: number; unidad: Unidad; empa
   return p.empaque && p.empaque > 1 ? `${nombre} ${p.empaque} × ${contenido}` : `${nombre} ${contenido}`;
 }
 
-@Module({ imports: [InfraModulo, PreciosModulo] })
+// El módulo comercial registra el precio oficial como evidencia al recalcular la proyección (ADR-0024).
+@Module({ imports: [InfraModulo, PreciosModulo, ComercialModulo] })
 class SemillasModulo {}
 
 export async function sembrar(db: Db, opciones: { ahora: Date; contrasenaDemo: string; claveCifrado: string; semilla?: number }) {
@@ -113,7 +115,7 @@ export async function sembrar(db: Db, opciones: { ahora: Date; contrasenaDemo: s
   };
   await nuevaCuenta('demo_reportante', 'reportante@preciojusto.test', 'reportante', 90, 12, 0);
   await nuevaCuenta('demo_moderador', 'moderador@preciojusto.test', 'moderador', 200, 0, 0);
-  await nuevaCuenta('demo_comercio', 'comercio@preciojusto.test', 'comercio', 30, 0, 0);
+  const comercio = await nuevaCuenta('demo_comercio', 'comercio@preciojusto.test', 'comercio', 30, 0, 0);
   for (let i = 1; i <= 60; i++) {
     cuentas.push(await nuevaCuenta(`vecino_${String(i).padStart(2, '0')}`, `sintetico${i}@preciojusto.test`, 'reportante', azar.entero(5, 400), azar.entero(0, 40), azar.entero(0, 3)));
   }
@@ -177,6 +179,20 @@ export async function sembrar(db: Db, opciones: { ahora: Date; contrasenaDemo: s
     await db.insert(t.reportePrecio).values({ ...par, usuarioId: autor.id, fuente: autor.id, valorCop: valor, precioUnidad: pu, observadoEn: dias(azar.entre(0.1, 2)), origen: 'sintetico', anomalo: deteccion.anomalo, desviacion: deteccion.desviacion ?? null });
     anomalos++;
   }
+  // Cuenta de comercio de demostración: un establecimiento verificado con precios oficiales y una promoción (ADR-0012, ADR-0025).
+  const tienda = establecimientos.find((e) => e.perfil === 'tienda')!;
+  const [perfil] = await db
+    .insert(t.perfilComercio)
+    .values({ establecimientoId: tienda.id, usuarioId: comercio.id, estado: 'verificado', relacion: 'propietario', evidencia: 'Dato de demostración', creadoEn: dias(20), verificadoEn: dias(19) })
+    .returning();
+  const oficiales = presentaciones.filter((p) => !p.fresco).slice(0, 4);
+  for (const p of oficiales) {
+    const valor = redondear50(p.precioBase * FACTOR_PERFIL.tienda * 0.98);
+    await db.insert(t.precioOficial).values({ perfilId: perfil!.id, presentacionId: p.id, valorCop: valor, publicadoEn: dias(3), confirmadoEn: dias(1) });
+    if (!pares.some((x) => x.presentacionId === p.id && x.establecimientoId === tienda.id)) pares.push({ presentacionId: p.id, establecimientoId: tienda.id });
+  }
+  await db.insert(t.promocion).values({ perfilId: perfil!.id, presentacionId: oficiales[0]!.id, tipo: 'descuento_porcentual', porcentaje: 10, inicio: dias(1), fin: new Date(ahora.getTime() + 20 * 86_400_000), condiciones: 'Dato de demostración' });
+
   return { productos: PRODUCTOS.length, presentaciones: presentaciones.length, establecimientos: establecimientos.length, cuentas: cuentas.length + 3, reportes, votos, anomalos, pares };
 }
 

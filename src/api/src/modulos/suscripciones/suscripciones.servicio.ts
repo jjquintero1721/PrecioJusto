@@ -23,6 +23,7 @@ import { and, count, desc, eq, gte, inArray, isNull, lt, lte } from 'drizzle-orm
 import { z } from 'zod';
 import { CONFIG, type Config } from '../../comun/config';
 import { Cifrador, CIFRADOR } from '../../comun/cripto';
+import { BusEventos } from '../../comun/eventos';
 import { ErrorHttp } from '../../comun/http';
 import { Reloj } from '../../comun/reloj';
 import { DB, type Db, type Ejecutor } from '../../infra/db';
@@ -83,6 +84,7 @@ export class SuscripcionesServicio {
     @Inject(CIFRADOR) private readonly cifrador: Cifrador,
     private readonly reloj: Reloj,
     private readonly pasarela: PasarelaPagos,
+    private readonly eventos: BusEventos,
   ) {}
 
   get habilitado(): boolean {
@@ -386,7 +388,7 @@ export class SuscripcionesServicio {
   async aplicarTransaccion(t: Transaccion, carga: unknown): Promise<ResultadoEvento> {
     if (!FINALES.has(t.estado)) return 'sin_cambios';
     const ahora = this.reloj.ahora();
-    return this.db.transaction(async (tx) => {
+    const resultado = await this.db.transaction(async (tx): Promise<ResultadoEvento> => {
       const [nuevo] = await tx.insert(eventoPago).values({ clave: `${t.id}:${t.estado}`, carga, recibidoEn: ahora }).onConflictDoNothing().returning({ id: eventoPago.id });
       if (!nuevo) return 'repetido';
       const [p] = await tx.select().from(pago).where(eq(pago.referencia, t.referencia)).for('update');
@@ -414,6 +416,8 @@ export class SuscripcionesServicio {
       });
       return 'aplicado';
     });
+    if (resultado === 'aplicado') this.eventos.emitir('precios.cambiaron', {});
+    return resultado;
   }
 
   /* ---------------- Tarea periódica del worker ---------------- */
@@ -470,6 +474,8 @@ export class SuscripcionesServicio {
         abandonados++;
       }
     }
+    // Un cambio de plan cambia qué promociones están en pausa (RN-C08): la comparación no espera la caché.
+    if (porVencer.length > 0 || renovadas > 0 || conciliados > 0) this.eventos.emitir('precios.cambiaron', {});
     return { vencidas: porVencer.length, renovadas, conciliados, abandonados };
   }
 
