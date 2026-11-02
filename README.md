@@ -25,8 +25,8 @@ Abre http://localhost:8080. El primer arranque construye las imágenes, aplica l
 
 Los comercios reclaman su establecimiento y, cuando un moderador lo verifica, publican precios oficiales y promociones (ADR-0012, ADR-0024, ADR-0025, ADR-0027).
 
-- Con la cuenta : «Mi comercio» muestra una tienda ya verificada con precios oficiales y una promoción. Desde ahí se publica o cambia un precio, se confirma que «siguen igual», se cargan precios desde un archivo ( por línea) y se crean o retiran promociones.
-- Una cuenta nueva elige «Publicar los precios de mi comercio» al registrarse y reclama su establecimiento; el reclamo llega a la cola de la cuenta  («Verificar comercio» o «Rechazar reclamo»).
+- Con la cuenta `comercio@preciojusto.test`: «Mi comercio» muestra una tienda ya verificada con precios oficiales y una promoción. Desde ahí se publica o cambia un precio, se confirma que «siguen igual», se cargan precios desde un archivo (`GTIN;precio` por línea) y se crean o retiran promociones.
+- Una cuenta nueva elige «Publicar los precios de mi comercio» al registrarse y reclama su establecimiento; el reclamo llega a la cola de la cuenta `moderador@preciojusto.test` («Verificar comercio» o «Rechazar reclamo»).
 - En «Comparar», el precio publicado por el comercio lleva la marca «Precio del comercio» y las promociones aparecen en un bloque aparte; la casilla «Considerar descuentos directos de los comercios» las aplica al precio por unidad solo cuando el usuario la activa.
 
 ### Planes de comercio y pagos (entorno de pruebas)
