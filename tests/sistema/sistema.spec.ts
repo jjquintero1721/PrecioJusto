@@ -1,12 +1,13 @@
 /**
  * Pruebas de sistema de extremo a extremo sobre el despliegue local:
- * PUX-01 (EC-01, medición automatizada), PS-03 (EC-10), PS-04 (EC-08), PS-06 (EC-06), PA-ACC-01 (EC-13) y PS-07 (RF-C09).
+ * PUX-01 (EC-01, medición automatizada), PS-03 (EC-10), PS-04 (EC-08), PS-06 (EC-06), PA-ACC-01 (EC-13), PS-07 (RF-C09) y PS-08 (RF-C01 a RF-C03, EC-02).
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { limitarRed, nuevaCuentaEIngresar, primerProducto } from './ayudas';
+import { CONTRASENA, CONTRASENA_DEMO, limitarRed, nuevaCuentaEIngresar, primerProducto } from './ayudas';
 
 const SALIDA = path.resolve(import.meta.dirname, '../../docs/evidencias/sistema');
 mkdirSync(SALIDA, { recursive: true });
@@ -121,8 +122,6 @@ test('PA-ACC-01 EC-13: sin violaciones críticas ni graves de WCAG 2.2 AA en las
 });
 
 test('PS-07 RF-C09: un comercio paga su plan con tarjeta en el checkout y queda activo', async ({ page }) => {
-  // Cuenta de comercio de la semilla; su contraseña de desarrollo está en .env.example.
-  const contrasena = process.env['SEMILLA_CONTRASENA_DEMO'] ?? /^SEMILLA_CONTRASENA_DEMO=(.*)$/m.exec(readFileSync(path.resolve(import.meta.dirname, '../../.env.example'), 'utf8'))![1]!.trim();
   const auditar = async () => {
     await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().iterations === Infinity));
     const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
@@ -130,7 +129,7 @@ test('PS-07 RF-C09: un comercio paga su plan con tarjeta en el checkout y queda 
   };
   await page.goto('/#/cuenta');
   await page.getByLabel('Correo electrónico').fill('comercio@preciojusto.test');
-  await page.getByLabel('Contraseña', { exact: true }).fill(contrasena);
+  await page.getByLabel('Contraseña', { exact: true }).fill(CONTRASENA_DEMO);
   await page.getByRole('button', { name: 'Ingresar', exact: true }).click();
   await page.getByRole('button', { name: 'Plan de comercio' }).click();
   await expect(page.getByRole('heading', { name: 'Plan de tu comercio' })).toBeVisible();
@@ -149,5 +148,78 @@ test('PS-07 RF-C09: un comercio paga su plan con tarjeta en el checkout y queda 
   await auditar();
   await page.getByRole('button', { name: /^Pagar \$/ }).click();
   await expect(page.getByRole('heading', { name: '¡Pago aprobado!' })).toBeVisible({ timeout: 20_000 });
+  await auditar();
+});
+
+test('PS-08 RF-C01 a RF-C03: un comercio reclama su local, un moderador lo verifica y su precio y promoción llegan a la comparación', async ({ page, request }) => {
+  const auditar = async () => {
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().iterations === Infinity));
+    const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(r.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious').map((v) => v.id)).toEqual([]);
+  };
+  // 1. Registro como comercio desde la PWA.
+  const sufijo = randomUUID().slice(0, 8);
+  await page.goto('/#/cuenta?tipo=comercio');
+  await expect(page.getByRole('heading', { name: 'Crear cuenta de comercio' })).toBeVisible();
+  await page.getByLabel('Correo electrónico').fill(`comercio-${sufijo}@preciojusto.test`);
+  await page.getByLabel('Contraseña', { exact: true }).fill(CONTRASENA);
+  await page.getByLabel(/^Nombre de contacto/).fill(`tienda_${sufijo}`);
+  await page.getByRole('checkbox', { name: /Autorizo el tratamiento/ }).check();
+  await page.getByRole('button', { name: 'Crear mi cuenta' }).click();
+  await expect(page.getByRole('heading', { name: /Hola,/ })).toBeVisible();
+
+  // 2. Reclamo de un establecimiento libre (cada ejecución toma otro).
+  await page.getByRole('link', { name: 'Mi comercio' }).first().click();
+  await page.getByRole('button', { name: 'Reclamar mi establecimiento' }).click();
+  const dialogo = page.getByRole('dialog', { name: 'Reclamar un establecimiento' });
+  let nombre = '';
+  for (let i = 0; i < 10 && !nombre; i++) {
+    const opcion = dialogo.getByRole('listitem').getByRole('button').nth(i);
+    const candidato = (await opcion.locator('span').first().textContent()) ?? '';
+    await opcion.click();
+    await dialogo.getByLabel('¿Cómo podemos comprobarlo?').fill('NIT 900123456 en el RUT del negocio');
+    await dialogo.getByRole('button', { name: 'Enviar reclamo' }).click();
+    const ocupado = dialogo.getByText('ya tiene un reclamo');
+    await expect(page.getByText('Recibimos tu reclamo').or(ocupado)).toBeVisible();
+    if (await ocupado.isVisible()) await dialogo.getByRole('button', { name: 'Cambiar' }).click();
+    else nombre = candidato;
+  }
+  expect(nombre).not.toBe('');
+  await expect(page.getByText('En verificación')).toBeVisible();
+  await auditar();
+
+  // 3. Un moderador verifica el reclamo (ADR-0027); con un contexto HTTP aparte para no tocar la sesión del navegador.
+  const sesion = await request.post('/api/v1/auth/sesion', { data: { correo: 'moderador@preciojusto.test', contrasena: CONTRASENA_DEMO } });
+  const { acceso } = (await sesion.json()) as { acceso: string };
+  const autorizacion = { authorization: `Bearer ${acceso}` };
+  const casos = (await (await request.get('/api/v1/moderacion/casos', { headers: autorizacion })).json()) as { items: Array<{ id: string; tipo: string; motivo: string }> };
+  const caso = casos.items.find((c) => c.tipo === 'reclamo_comercio' && c.motivo.includes(nombre));
+  expect(caso).toBeDefined();
+  expect((await request.post(`/api/v1/moderacion/casos/${caso!.id}/decision`, { headers: autorizacion, data: { accion: 'verificar' } })).status()).toBeLessThan(300);
+
+  // 4. Precio oficial y promoción.
+  await page.reload();
+  await expect(page.getByText('Verificado', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Publicar precio' }).click();
+  const publicar = page.getByRole('dialog', { name: 'Publicar un precio' });
+  await publicar.getByLabel('¿Qué producto buscas?').fill('arroz');
+  await publicar.getByRole('listitem').getByRole('button').first().click();
+  await publicar.locator('fieldset.presentaciones button.chip').first().click();
+  await publicar.getByLabel('Precio de venta en pesos').fill('4100');
+  await publicar.getByRole('button', { name: 'Publicar precio' }).click();
+  await expect(page.getByText(/^Publicado:/)).toBeVisible();
+  await page.getByRole('button', { name: 'Nueva promoción' }).click();
+  await page.getByRole('dialog', { name: 'Nueva promoción' }).getByRole('button', { name: 'Publicar promoción' }).click();
+  await expect(page.getByText('Promoción publicada.')).toBeVisible();
+  await expect(page.getByText('10 % de descuento')).toBeVisible();
+  await auditar();
+
+  // 5. EC-02: la comparación muestra el precio del comercio y la promoción en su bloque aparte (RN-C12).
+  await page.goto('/#/comparar?q=arroz');
+  await primerProducto(page).click();
+  const promociones = page.getByRole('region', { name: 'Promociones publicadas por los comercios' });
+  await expect(promociones.getByText(nombre)).toBeVisible();
+  await page.getByRole('checkbox', { name: 'Considerar descuentos directos de los comercios' }).check();
+  await expect(page.getByText(/con los descuentos directos vigentes/)).toBeVisible();
   await auditar();
 });
