@@ -16,6 +16,8 @@ type FilaPromocion = typeof promocion.$inferSelect;
 
 const MAX_LINEAS_CSV = 1000;
 export const TIPO_CASO_RECLAMO = 'reclamo_comercio';
+/** ADR-0027 y Ley 1581: la prueba declarada solo se conserva mientras el reclamo está pendiente. */
+const EVIDENCIA_ELIMINADA = '[eliminada al resolver el reclamo]';
 
 /** Convierte una fila de promoción en la promoción del dominio. */
 export function aPromocion(p: FilaPromocion): Promocion {
@@ -82,10 +84,10 @@ export class ComercialServicio {
     const [p] = await ejecutor.select().from(perfilComercio).where(eq(perfilComercio.id, perfilId));
     if (!p) throw new ErrorHttp(HttpStatus.NOT_FOUND, 'Reclamo no encontrado');
     if (decision === 'rechazar') {
-      await ejecutor.update(perfilComercio).set({ estado: 'rechazado' }).where(eq(perfilComercio.id, perfilId));
+      await ejecutor.update(perfilComercio).set({ estado: 'rechazado', evidencia: EVIDENCIA_ELIMINADA }).where(eq(perfilComercio.id, perfilId));
       return;
     }
-    await ejecutor.update(perfilComercio).set({ estado: 'verificado', verificadoEn: this.reloj.ahora() }).where(eq(perfilComercio.id, perfilId));
+    await ejecutor.update(perfilComercio).set({ estado: 'verificado', verificadoEn: this.reloj.ahora(), evidencia: EVIDENCIA_ELIMINADA }).where(eq(perfilComercio.id, perfilId));
   }
 
   /** RN-C08: los establecimientos verificados por encima del límite del plan quedan en solo lectura. */
