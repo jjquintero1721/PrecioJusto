@@ -4,7 +4,7 @@ import { describirPromocion, participaEnOrden, precioConPromocion, precioUnitari
 
 const inicio = new Date('2026-11-01T00:00:00Z');
 const dias = (n: number) => new Date(inicio.getTime() + n * 86_400_000);
-const base = (cambios: Partial<Promocion>): Promocion => ({ tipo: 'descuento_porcentual', porcentaje: 20, inicio, fin: dias(7), ...cambios }) as Promocion;
+const base = (cambios: Record<string, unknown>): Promocion => ({ tipo: 'descuento_porcentual', porcentaje: 20, inicio, fin: dias(7), ...cambios }) as unknown as Promocion;
 
 describe('RN-C01 Descuento porcentual', () => {
   it('PU-PRO-01 el precio con descuento se redondea al peso', () => {
@@ -30,7 +30,7 @@ describe('RN-C02 Precio especial', () => {
 });
 
 describe('RN-C03 Pague X lleve Y', () => {
-  const pagueLleve = (pague: number, lleve: number) => base({ tipo: 'pague_lleve', porcentaje: undefined, pague, lleve });
+  const pagueLleve = (pague: number, lleve: number) => base({ tipo: 'pague_lleve', porcentaje: undefined, pague, lleve }) as Extract<Promocion, { tipo: 'pague_lleve' }>;
 
   it('PU-PRO-04 exige 1 ≤ X < Y ≤ 10', () => {
     expect(() => validarPromocion(pagueLleve(2, 3), null)).not.toThrow();

@@ -15,24 +15,41 @@ const DURACION_MAXIMA_DIAS = 60;
 const MAXIMO_LLEVE = 10;
 const MAXIMO_PORCENTAJE = 90;
 
-/** RN-C01 a RN-C04: valida una promoción frente al precio regular vigente del producto en el comercio. */
-export function validarPromocion(p: Promocion, precioRegularCop: number | null): void {
+/** RN-C04: inicio ≤ fin y duración máxima. */
+function validarVigencia(p: Promocion): void {
   if (p.inicio > p.fin) throw new ErrorDominio('PROMOCION_VIGENCIA', 'La fecha de inicio debe ser anterior o igual a la de fin');
   if (p.fin.getTime() - p.inicio.getTime() > DURACION_MAXIMA_DIAS * 86_400_000) {
     throw new ErrorDominio('PROMOCION_VIGENCIA', `Una promoción dura como máximo ${DURACION_MAXIMA_DIAS} días`);
   }
-  if (p.tipo === 'descuento_porcentual' && !(p.porcentaje > 0 && p.porcentaje <= MAXIMO_PORCENTAJE)) {
-    throw new ErrorDominio('PROMOCION_PORCENTAJE', `El descuento debe ser mayor que 0 % y como máximo ${MAXIMO_PORCENTAJE} %`);
-  }
-  if (p.tipo === 'precio_especial') {
+}
+
+type Validador<T extends TipoPromocion> = (p: Extract<Promocion, { tipo: T }>, precioRegularCop: number | null) => void;
+
+/** RN-C01 a RN-C03: una regla por tipo de promoción. */
+const VALIDADORES: { [T in TipoPromocion]: Validador<T> } = {
+  descuento_porcentual: (p) => {
+    if (!(p.porcentaje > 0 && p.porcentaje <= MAXIMO_PORCENTAJE)) {
+      throw new ErrorDominio('PROMOCION_PORCENTAJE', `El descuento debe ser mayor que 0 % y como máximo ${MAXIMO_PORCENTAJE} %`);
+    }
+  },
+  precio_especial: (p, precioRegularCop) => {
     if (precioRegularCop === null) throw new ErrorDominio('PROMOCION_SIN_PRECIO', 'Publica primero el precio regular del producto');
     if (!(p.precioEspecialCop > 0 && p.precioEspecialCop < precioRegularCop)) {
       throw new ErrorDominio('PROMOCION_PRECIO_ESPECIAL', 'El precio especial debe ser menor que el precio regular');
     }
-  }
-  if (p.tipo === 'pague_lleve' && !(Number.isInteger(p.pague) && Number.isInteger(p.lleve) && p.pague >= 1 && p.pague < p.lleve && p.lleve <= MAXIMO_LLEVE)) {
-    throw new ErrorDominio('PROMOCION_PAGUE_LLEVE', `En «pague X lleve Y» debe cumplirse 1 ≤ X < Y ≤ ${MAXIMO_LLEVE}`);
-  }
+  },
+  pague_lleve: (p) => {
+    const enteros = Number.isInteger(p.pague) && Number.isInteger(p.lleve);
+    if (!(enteros && p.pague >= 1 && p.pague < p.lleve && p.lleve <= MAXIMO_LLEVE)) {
+      throw new ErrorDominio('PROMOCION_PAGUE_LLEVE', `En «pague X lleve Y» debe cumplirse 1 ≤ X < Y ≤ ${MAXIMO_LLEVE}`);
+    }
+  },
+};
+
+/** RN-C01 a RN-C04: valida una promoción frente al precio regular vigente del producto en el comercio. */
+export function validarPromocion(p: Promocion, precioRegularCop: number | null): void {
+  validarVigencia(p);
+  (VALIDADORES[p.tipo] as (p: Promocion, precio: number | null) => void)(p, precioRegularCop);
 }
 
 /** RN-C04: activa solo en [inicio, fin]; vence sola. */
