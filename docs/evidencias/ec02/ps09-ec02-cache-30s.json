@@ -1,0 +1,175 @@
+{
+  "prueba": "PS-09 EC-02 (medición automatizada)",
+  "fecha": "2026-11-03T13:19:58.968Z",
+  "configuracion": "cache-30s",
+  "entorno": "http://localhost:8080, proxy Caddy con 2 réplicas de la API (round robin)",
+  "presentacion": "Arroz blanco 1 kg",
+  "repeticiones": 20,
+  "umbralS": 60,
+  "medianaS": 27.2,
+  "p95S": 27.45,
+  "maximoS": 29.82,
+  "cumple": true,
+  "muestras": [
+    {
+      "repeticion": 1,
+      "anterior": 4500,
+      "nuevo": 4600,
+      "primeraLecturaNuevaS": 0.31,
+      "ultimaLecturaAnteriorS": 29.82,
+      "lecturas": 143
+    },
+    {
+      "repeticion": 2,
+      "anterior": 4600,
+      "nuevo": 4500,
+      "primeraLecturaNuevaS": 0.3,
+      "ultimaLecturaAnteriorS": 27.13,
+      "lecturas": 131
+    },
+    {
+      "repeticion": 3,
+      "anterior": 4500,
+      "nuevo": 4600,
+      "primeraLecturaNuevaS": 0.32,
+      "ultimaLecturaAnteriorS": 27,
+      "lecturas": 131
+    },
+    {
+      "repeticion": 4,
+      "anterior": 4600,
+      "nuevo": 4500,
+      "primeraLecturaNuevaS": 0.31,
+      "ultimaLecturaAnteriorS": 27.06,
+      "lecturas": 132
+    },
+    {
+      "repeticion": 5,
+      "anterior": 4500,
+      "nuevo": 4600,
+      "primeraLecturaNuevaS": 0.33,
+      "ultimaLecturaAnteriorS": 27.29,
+      "lecturas": 133
+    },
+    {
+      "repeticion": 6,
+      "anterior": 4600,
+      "nuevo": 4500,
+      "primeraLecturaNuevaS": 0.31,
+      "ultimaLecturaAnteriorS": 27.42,
+      "lecturas": 133
+    },
+    {
+      "repeticion": 7,
+      "anterior": 4500,
+      "nuevo": 4600,
+      "primeraLecturaNuevaS": 0.31,
+      "ultimaLecturaAnteriorS": 27.02,
+      "lecturas": 131
+    },
+    {
+      "repeticion": 8,
+      "anterior": 4600,
+      "nuevo": 4500,
+      "primeraLecturaNuevaS": 0.34,
+      "ultimaLecturaAnteriorS": 27.45,
+      "lecturas": 133
+    },
+    {
+      "repeticion": 9,
+      "anterior": 4500,
+      "nuevo": 4600,
+      "primeraLecturaNuevaS": 0.34,
+      "ultimaLecturaAnteriorS": 27.12,
+      "lecturas": 131
+    },
+    {
+      "repeticion": 10,
+      "anterior": 4600,
+      "nuevo": 4500,
+      "primeraLecturaNuevaS": 0.33,
+      "ultimaLecturaAnteriorS": 27.19,
+      "lecturas": 132
+    },
+    {
+      "repeticion": 11,
+      "anterior": 4500,
+      "nuevo": 4600,
+      "primeraLecturaNuevaS": 0.32,
+      "ultimaLecturaAnteriorS": 27.42,
+      "lecturas": 133
+    },
+    {
+      "repeticion": 12,
+      "anterior": 4600,
+      "nuevo": 4500,
+      "primeraLecturaNuevaS": 0.3,
+      "ultimaLecturaAnteriorS": 27.2,
+      "lecturas": 132
+    },
+    {
+      "repeticion": 13,
+      "anterior": 4500,
+      "nuevo": 4600,
+      "primeraLecturaNuevaS": 0.34,
+      "ultimaLecturaAnteriorS": 27.01,
+      "lecturas": 131
+    },
+    {
+      "repeticion": 14,
+      "anterior": 4600,
+      "nuevo": 4500,
+      "primeraLecturaNuevaS": 0.36,
+      "ultimaLecturaAnteriorS": 27.4,
+      "lecturas": 133
+    },
+    {
+      "repeticion": 15,
+      "anterior": 4500,
+      "nuevo": 4600,
+      "primeraLecturaNuevaS": 0.3,
+      "ultimaLecturaAnteriorS": 26.97,
+      "lecturas": 131
+    },
+    {
+      "repeticion": 16,
+      "anterior": 4600,
+      "nuevo": 4500,
+      "primeraLecturaNuevaS": 0.32,
+      "ultimaLecturaAnteriorS": 27.31,
+      "lecturas": 133
+    },
+    {
+      "repeticion": 17,
+      "anterior": 4500,
+      "nuevo": 4600,
+      "primeraLecturaNuevaS": 0.3,
+      "ultimaLecturaAnteriorS": 27.3,
+      "lecturas": 133
+    },
+    {
+      "repeticion": 18,
+      "anterior": 4600,
+      "nuevo": 4500,
+      "primeraLecturaNuevaS": 0.34,
+      "ultimaLecturaAnteriorS": 27.3,
+      "lecturas": 132
+    },
+    {
+      "repeticion": 19,
+      "anterior": 4500,
+      "nuevo": 4600,
+      "primeraLecturaNuevaS": 0.31,
+      "ultimaLecturaAnteriorS": 26.97,
+      "lecturas": 131
+    },
+    {
+      "repeticion": 20,
+      "anterior": 4600,
+      "nuevo": 4500,
+      "primeraLecturaNuevaS": 0.33,
+      "ultimaLecturaAnteriorS": 27.25,
+      "lecturas": 133
+    }
+  ]
+}
