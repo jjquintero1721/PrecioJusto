@@ -7,6 +7,10 @@ import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as t from '../../infra/esquema';
 import { crearCuenta, crearEstablecimiento, crearProducto, levantarEntorno, pedir, reportar, reporte, type Entorno } from '../../pruebas/entorno';
+import { Test } from '@nestjs/testing';
+import { Reloj } from '../../comun/reloj';
+import { recalcularDecaimiento, WorkerModulo } from '../../worker';
+import { ProyectorPrecioVigente } from '../precios';
 import { SuscripcionesServicio } from '../suscripciones';
 
 let e: Entorno;
@@ -141,6 +145,25 @@ describe('Precios oficiales (RF-C02, RF-C04, ADR-0012)', () => {
     expect((await comparar(`presentacion=${pres.id}`)).items[0]!.valorCop).toBe(9_400);
     const lista = await pedir(e, 'GET', `/comercio/perfiles/${c.perfilId}/precios`, { token: c.token });
     expect(lista.cuerpo.items).toHaveLength(1);
+  });
+
+  it('PI-COM-09 ADR-0012 el recálculo por decaimiento del worker conserva el precio oficial', async () => {
+    const c = await comercioConPerfil();
+    const pres = c.presentaciones[0]!;
+    const autor = await crearCuenta(e, { aceptados: 20 });
+    await reportar(e, autor.token, reporte(pres.id, c.est.id, 8_500, new Date(e.reloj.ahora().getTime() - 3_600_000)));
+    await pedir(e, 'POST', `/comercio/perfiles/${c.perfilId}/precios`, { token: c.token, cuerpo: { presentacionId: pres.id, valorCop: 9_200 } });
+
+    // El worker es otro proceso: arma su propio contexto de Nest con los módulos que carga.
+    const worker = await Test.createTestingModule({ imports: [WorkerModulo] }).overrideProvider(Reloj).useValue(e.reloj).compile();
+    await worker.init();
+    try {
+      await recalcularDecaimiento(e.db, worker.get(ProyectorPrecioVigente), new Date(e.reloj.ahora().getTime() + 20 * 60_000));
+    } finally {
+      await worker.close();
+    }
+    const [fila] = await e.db.select().from(t.precioVigente).where(and(eq(t.precioVigente.presentacionId, pres.id), eq(t.precioVigente.establecimientoId, c.est.id)));
+    expect(fila).toMatchObject({ valorCop: 9_200, origen: 'oficial' });
   });
 
   it('PI-COM-05 «sigue igual» renueva la vigencia y la carga CSV publica las líneas válidas e informa las inválidas', async () => {
