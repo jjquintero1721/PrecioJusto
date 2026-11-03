@@ -11,11 +11,13 @@ import { cargarConfig } from './comun/config';
 import { Reloj } from './comun/reloj';
 import { DB, type Db } from './infra/db';
 import { InfraModulo } from './infra/infra.modulo';
+import { ComercialModulo } from './modulos/comercial';
 import { ConfianzaModulo, ConfianzaServicio } from './modulos/confianza';
 import { PreciosModulo, ProyectorPrecioVigente } from './modulos/precios';
 import { SuscripcionesModulo, SuscripcionesServicio } from './modulos/suscripciones';
 
-@Module({ imports: [InfraModulo, PreciosModulo, ConfianzaModulo, SuscripcionesModulo] })
+// El módulo comercial registra su fuente de evidencias oficiales: sin él, el recálculo descartaría los precios oficiales (ADR-0012).
+@Module({ imports: [InfraModulo, PreciosModulo, ConfianzaModulo, SuscripcionesModulo, ComercialModulo] })
 export class WorkerModulo {}
 
 export const TAREAS = {
