@@ -1,0 +1,33 @@
+flowchart LR
+  raiz(["<b>Utilidad</b><br/>PrecioJusto"]):::raiz
+
+  raiz --> cred["Credibilidad de los datos"]:::atributo
+  raiz --> act["Actualidad"]:::atributo
+  raiz --> des["Eficiencia de desempeño"]:::atributo
+  raiz --> mod["Mantenibilidad"]:::atributo
+  raiz --> neu["Adecuación funcional"]:::atributo
+  raiz --> seg["Seguridad"]:::atributo
+  raiz --> fia["Fiabilidad"]:::atributo
+  raiz --> usa["Capacidad de interacción"]:::atributo
+
+  cred --> ec03["<b>EC-03</b> (A, A)<br/>reportes falsos coordinados:<br/>detección ≥ 90 %, FP ≤ 5 %"]:::alto
+  act --> ec02["<b>EC-02</b> (A, M)<br/>cambio de precio oficial<br/>visible en ≤ 60 s"]:::alto
+  des --> ec04["<b>EC-04</b> (A, M)<br/>500 usuarios: p95 ≤ 2 s"]:::alto
+  des --> ec07["<b>EC-07</b> (M, M)<br/>cercanos 200 usuarios: p95 ≤ 2 s"]:::medio
+  mod --> ec05["<b>EC-05</b> (A, M)<br/>módulo comercial sin rediseño;<br/>≤ 20 % de archivos del núcleo"]:::alto
+  neu --> ec06["<b>EC-06</b> (A, B)<br/>orden neutral; promociones<br/>distinguibles en el 100 %"]:::alto
+  neu --> ec11["<b>EC-11</b> (M, B)<br/>corrección de un comercio"]:::medio
+  seg --> ec09["<b>EC-09</b> (A, M)<br/>0 coordenadas persistidas"]:::alto
+  seg --> ec12["<b>EC-12</b> (M, B)<br/>ráfagas rechazadas con 429"]:::medio
+  seg --> ec14["<b>EC-14</b> (A, M)<br/>eventos de pago falsos rechazados"]:::alto
+  fia --> ec10["<b>EC-10</b> (M, M)<br/>sincronización sin duplicados"]:::medio
+  fia --> ec08["<b>EC-08</b> (M, B)<br/>mapa caído sin perder la comparación"]:::medio
+  fia --> ec15["<b>EC-15</b> (A, M)<br/>cada pago se aplica una vez"]:::alto
+  fia --> ec16["<b>EC-16</b> (M, B)<br/>pasarela caída"]:::medio
+  usa --> ec01["<b>EC-01</b> (A, M)<br/>registrar en ≤ 15 s con red limitada"]:::alto
+  usa --> ec13["<b>EC-13</b> (M, B)<br/>0 violaciones graves WCAG 2.2 AA"]:::medio
+
+  classDef raiz fill:#12372A,stroke:#12372A,color:#ffffff
+  classDef atributo fill:#85BBF0,stroke:#5D82A8,color:#000000
+  classDef alto fill:#FFE699,stroke:#BF8F00,color:#000000
+  classDef medio fill:#ffffff,stroke:#8FA398,color:#000000

@@ -1,0 +1,27 @@
+sequenceDiagram
+  autonumber
+  actor Co as Comercio (perfil verificado)
+  participant W as PWA «Mi comercio»
+  participant C as ComercialControlador
+  participant U as PublicarPrecioOficial
+  participant P as ProyectorPrecioVigente (núcleo)
+  participant F as EvidenciasOficiales (adaptador)
+  participant DB as PostgreSQL
+  participant K as Caché de comparación (30 s)
+  actor Cn as Consumidor
+
+  Co->>W: Cambia el precio del aceite 1 L a 9 200
+  W->>C: POST /comercio/perfiles/{id}/precios
+  C->>U: ejecutar(perfil, presentación, valor)
+  U->>DB: BEGIN · marcar oficial anterior «reemplazado» · insertar nuevo
+  U->>P: recalcular(par, ahora)
+  P->>F: evidenciasAdicionales(par)
+  F->>DB: precio oficial vigente del par
+  F-->>P: evidencia «oficial» (peso 0,70)
+  P->>P: evaluarPrecio: reportes anteriores al cambio quedan superados
+  P->>DB: UPSERT precio_vigente · COMMIT
+  U-->>K: evento precios.cambiaron → vaciar caché
+  C-->>W: 204 · «Publicado»
+  Note over K,Cn: La réplica que atendió el cambio vacía su caché y la otra converge al vencer la suya.<br/>Medido (PS-09): mediana 27,2 s, máximo 29,8 s (EC-02 ≤ 60 s)
+  Cn->>K: GET /comparaciones (aceite)
+  K-->>Cn: 9 200 «Publicado por el comercio»
