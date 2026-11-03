@@ -1,0 +1,196 @@
+---
+titulo: Informe de evaluación de calidad
+subtitulo: Evaluación del producto conforme al proceso de ISO/IEC 25040 y de los datos conforme a ISO/IEC 25012, con pruebas de integración, de sistema y de carga, e incidencias
+codigo: MC-E5
+asignatura: Modelos de Calidad
+corte: "3"
+version: "1.0"
+fecha: 2026-11-03
+salida: entregables/corte3/calidad/MC_E5_Informe_Evaluacion_Calidad.docx
+simulado: true
+historial:
+  - version: "1.0"
+    fecha: 2026-11-03
+    descripcion: Versión inicial para el corte 3.
+---
+
+# Introducción
+
+Este informe evalúa la calidad de PrecioJusto con el núcleo y el módulo comercial integrados. Corresponde al entregable 5 de Modelos de Calidad. Sigue las cinco actividades del proceso de evaluación de ISO/IEC 25040 —establecer los requisitos, especificar, diseñar, ejecutar y concluir la evaluación— y aplica el modelo de producto de ISO/IEC 25010 (métricas MP-01 a MP-27 del plan de calidad MC-E1) y el modelo de datos de ISO/IEC 25012 (métricas RCD-01 a RCD-14 de MC-E2).
+
+> [!SIMULADO]
+> Datos simulados con fines de demostración: los resultados de MP-01 (parte con usuarios), MP-02 y MP-03 provienen de la prueba de usabilidad del corte 2, cuyos participantes son simulados. Todas las demás mediciones de este informe son automatizadas y se hicieron sobre el sistema real; se rotulan como «medición automatizada».
+
+# Establecer los requisitos de la evaluación {#sec:requisitos}
+
+- **Propósito:** decidir si el sistema integrado cumple los umbrales de calidad acordados en el corte 1 y documentar las incidencias para el plan de mejora (MC-E6).
+- **Objeto evaluado:** el sistema desplegado con `docker compose up --build` en la etiqueta `lote-7` más la configuración de caché agregada para la evaluación, con los datos de demostración recién cargados.
+- **Modelo de calidad:** características de ISO/IEC 25010:2023 priorizadas en MC-E1 (adecuación funcional, eficiencia de desempeño, compatibilidad, capacidad de interacción, fiabilidad, seguridad, mantenibilidad, flexibilidad) y características inherentes y dependientes del sistema de ISO/IEC 25012.
+- **Interesados:** consumidores, reportantes, comercios, moderadores y el equipo docente.
+- **Rigor:** nivel de evaluación medio. Las métricas críticas (credibilidad, actualidad, neutralidad, privacidad, pagos) se verifican con pruebas automatizadas reproducibles.
+
+# Especificar la evaluación {#sec:especificar}
+
+Las métricas, fórmulas y umbrales se definieron antes de construir (MC-E1 y MC-E2) y no se cambiaron para este informe. El **criterio de decisión** es:
+
+- **Cumple:** el valor medido alcanza el umbral.
+- **Parcial:** se cumple la intención del requisito, pero no el umbral numérico, o se midió solo una parte.
+- **No cumple:** el valor medido no alcanza el umbral.
+- **No medible:** no hay evidencia objetiva suficiente.
+
+El producto se considera **aceptable** si todas las métricas de prioridad alta cumplen y las demás no tienen resultados «no cumple» sin un plan de tratamiento.
+
+# Diseñar la evaluación {#sec:disenar}
+
+Tabla: Entorno e instrumentos de la evaluación {#tab:entorno}
+
+| Elemento | Detalle |
+|---|---|
+| Equipo | Windows 11, 16 CPU lógicas, Docker Desktop |
+| Despliegue | 2 réplicas de la API, *worker*, PostgreSQL 16 + PostGIS 3.4, Caddy con reparto *round robin* |
+| Datos | Semillas: 41 productos, 61 presentaciones, 30 establecimientos, 2 081 reportes sintéticos |
+| Pruebas unitarias y de integración | Vitest y Testcontainers con PostGIS real |
+| Pruebas de sistema y accesibilidad | Playwright (Microsoft Edge) y axe-core |
+| Pruebas de carga | k6 2.3.0 en contenedor, en la misma máquina |
+| Mediciones automatizadas | `tests/ec02/medir.ts` (EC-02), `tests/ec03/evaluar.ts` (EC-03), `tests/datos/rcd.sql` (calidad de datos) |
+| Análisis estático | ESLint con reglas de seguridad, dependency-cruiser, `pnpm audit`; SonarQube (medido en el corte 2) |
+
+Para las pruebas de carga se desactivó el límite general por IP (`LIMITE_LECTURAS_POR_MINUTO=1e8`), porque todos los usuarios virtuales salen de la misma dirección; el límite por cuenta (EC-12) se mantuvo.
+
+# Ejecutar la evaluación {#sec:ejecutar}
+
+## Pruebas de integración y de sistema
+
+Tabla: Resultado de las pruebas automatizadas {#tab:pruebas}
+
+| Nivel | Pruebas | Resultado | Cobertura de líneas |
+|---|:---:|:---:|:---:|
+| Unitarias del dominio | 91 | Todas pasan | 99,6 % |
+| Unitarias e integración de la API | 48 | Todas pasan | 83,4 % |
+| Sistema (PS-03, PS-04, PS-06, PS-07, PS-08, PUX-01, PA-ACC-01) | 7 | Todas pasan | — |
+
+## Pruebas de carga {#sec:carga}
+
+Tabla: Resultado de las pruebas de carga (medición automatizada) {#tab:carga}
+
+| Prueba | Escenario | Perfil | Solicitudes | p95 | p99 | Errores | Umbral | Resultado |
+|---|:---:|---|:---:|:---:|:---:|:---:|---|:---:|
+| PC-01 | EC-04 | 500 usuarios, 10 min sostenidos, caché de 30 s | 160 467 | 36,5 ms | 91,4 ms | 0 % | p95 ≤ 2 s, errores < 1 % | Cumple |
+| PC-01b | EC-04 | 500 usuarios, 5 min, **sin caché** | 85 852 | 48,4 ms | 112,1 ms | 0 % | p95 ≤ 2 s, errores < 1 % | Cumple |
+| PC-02 | EC-07 | 200 usuarios en cercanos, radio 2 km, 5 min | 31 800 | 196 ms | 420,5 ms | 0 % | p95 ≤ 2 s, errores < 1 % | Cumple |
+| PC-03 | EC-12 | 100 usuarios consultando; 5 cuentas con ráfagas de 60 reportes | — | 33,2 ms → 40,1 ms (+20,6 %) | — | — | 100 % de excesos con 429; degradación del p95 ≤ 10 % | Parcial |
+
+Se hicieron tres corridas de 10 minutos de EC-04. La @tab:carga muestra la segunda, que es representativa: la tercera dio un p95 de 34,9 ms. La primera dio un p95 de 1,55 s y un p99 de 2,75 s; cumple el umbral, pero fue unas cuarenta veces más lenta y su causa no se pudo reproducir (INC-14). En EC-12, el rechazo de los excesos cumple, pero la degradación relativa del p95 (+20,6 %) supera el 10 %, aunque en términos absolutos son 6,9 ms; con latencias tan bajas el umbral relativo es muy exigente, y se propone expresarlo también en milisegundos.
+
+## Medición de la actualidad (EC-02)
+
+La prueba PS-09 cambió 20 veces el precio oficial de un producto del comercio de demostración y consultó la comparación cada 200 ms a través del proxy, que reparte las consultas entre las dos réplicas. Se midió el instante de la **última** lectura que todavía mostraba el valor anterior.
+
+Tabla: Propagación de un cambio de precio oficial (medición automatizada, 20 repeticiones) {#tab:ec02}
+
+| Medida | Valor |
+|---|:---:|
+| Primera lectura con el valor nuevo | 0,30 a 0,36 s |
+| Última lectura con el valor anterior: mediana | 27,2 s |
+| Última lectura con el valor anterior: p95 | 27,5 s |
+| Última lectura con el valor anterior: máximo | 29,8 s |
+| Umbral (RNF-02, RCD-05) | ≤ 60 s |
+| Resultado | Cumple |
+
+La réplica que atiende el cambio lo refleja de inmediato; la otra, cuando vence su caché. Es un punto de sensibilidad (AS2-E6, SEN-01) y se trata en la incidencia INC-06.
+
+## Métricas del producto (ISO/IEC 25010) {#sec:producto}
+
+Tabla: Resultado de las métricas del producto {#tab:mp}
+
+| ID | Subcaracterística | Valor medido | Umbral | Resultado | Evidencia |
+|:---:|---|---|:---:|:---:|---|
+| MP-01 | Operabilidad | 15 de 15 registros ≤ 15 s (medición automatizada); 9 de 10 participantes (simulado) | ≥ 80 % | Cumple | PUX-01; MC-E4 |
+| MP-02 | Autodescriptividad | 9 de 10 (simulado) | ≥ 80 % | Cumple | MC-E4 |
+| MP-03 | Satisfacción | SUS del corte 2 (simulado) | ≥ 70 | Cumple | MC-E4 |
+| MP-04 | Inclusividad | 0 violaciones críticas o graves (automatizado) | 0 | Cumple | PA-ACC-01, PS-07, PS-08 |
+| MP-05 | Comportamiento temporal | p95 36,5 ms | ≤ 2 s | Cumple | PC-01 |
+| MP-06 | Capacidad | 0 % de errores | < 1 % | Cumple | PC-01 |
+| MP-07 | Comportamiento temporal | p95 196 ms | ≤ 2 s | Cumple | PC-02 |
+| MP-08 | Comportamiento temporal | p95 del registro 45,8 ms | ≤ 1 s | Cumple | PC-03 |
+| MP-09 | Corrección | 100 % de las pruebas de normalización y orden pasan | 100 % | Cumple | PU-NOR, PU-ORD |
+| MP-10 | Corrección (neutralidad) | 0 respuestas con promociones no distinguidas | 0 | Cumple | PI-COM-07, PS-08 |
+| MP-11 | Integridad | 91,3 % | ≥ 90 % | Cumple | PA-ANO-01 |
+| MP-12 | Integridad | 2,6 % | ≤ 5 % | Cumple | PA-ANO-01 |
+| MP-13 | Confidencialidad | 0 coordenadas | 0 | Cumple | PA-PRV-01, PA-DAT-01 |
+| MP-14 | Resistencia | 100 % (200 de 200 excesos) | 100 % | Cumple | PI-LIM-01, PC-03 |
+| MP-15 | Seguridad (análisis estático) | 0 vulnerabilidades en dependencias de producción; 0 errores de ESLint | 0 | Cumple | `pnpm audit`, ESLint |
+| MP-16 | Capacidad de prueba | Dominio 99,6 %; API 83,4 % | ≥ 90 % / ≥ 70 % | Cumple | Cobertura v8 |
+| MP-17 | Modularidad | 0 violaciones | 0 | Cumple | dependency-cruiser en CI |
+| MP-18 | Analizabilidad | Calificación A y duplicación < 3 % en el corte 2; no se repitió | A; < 3 % | Parcial | SonarQube (corte 2) |
+| MP-19 | Modificabilidad | 31,9 % de archivos del núcleo | ≤ 20 % | No cumple | AS2-E6 |
+| MP-20 | Modificabilidad | Sin registro de horas | ≤ 30 % | No medible | AS2-E6 |
+| MP-21 | Tolerancia a fallos | 100 % | 100 % | Cumple | PS-04 |
+| MP-22 | Recuperabilidad | 100 %, 0 duplicados | 100 % | Cumple | PS-03, PI-REP-02 |
+| MP-23 | Instalabilidad | 1 comando, cerca de 1 min con imágenes base descargadas | ≤ 10 min | Cumple | AS2-E5 |
+| MP-24 | Autenticidad | 0 eventos falsos aceptados | 0 | Cumple | PI-PAG-01 |
+| MP-25 | Madurez | 0 periodos acreditados de más | 0 | Cumple | PI-PAG-02 |
+| MP-26 | Tolerancia a fallos | 100 % | 100 % | Cumple | PI-PAG-03 |
+| MP-27 | Confidencialidad | 0 datos de tarjeta o llaves | 0 | Cumple | PA-SEC-01, PI-SUS-01 |
+
+## Métricas de los datos (ISO/IEC 25012) {#sec:datos}
+
+Las métricas medibles sobre la base se calcularon con `tests/datos/rcd.sql` (PA-DAT-01) sobre los datos semilla recién cargados.
+
+Tabla: Resultado de las métricas de calidad de datos {#tab:rcd}
+
+| ID | Característica | Valor medido | Umbral | Resultado | Evidencia |
+|:---:|---|---|:---:|:---:|---|
+| RCD-01 | Credibilidad | 0,913 | ≥ 0,90 | Cumple | PA-ANO-01 |
+| RCD-02 | Credibilidad | 0,026 | ≤ 0,05 | Cumple | PA-ANO-01 |
+| RCD-03 | Credibilidad | 0 de 166 precios no confiables | 0 | Cumple | PA-DAT-01 |
+| RCD-04 | Actualidad | 1,00 (306 de 306) | ≥ 0,80 | Cumple | PA-DAT-01 |
+| RCD-05 | Actualidad | 29,8 s como máximo | ≤ 60 s | Cumple | PS-09 |
+| RCD-06 | Exactitud | 1,00 | 1,00 | Cumple | PU-NOR-01 a PU-NOR-08 |
+| RCD-07 | Consistencia | 0 duplicados no advertidos en el conjunto de prueba | ≤ 0,10 | Cumple | PU-DUP, PI-EST-01 |
+| RCD-08 | Consistencia | 0 de 61 | ≤ 0,02 | Cumple | PA-DAT-01 |
+| RCD-09 | Completitud | 1,00 (2 093 de 2 093) | 1,00 | Cumple | PA-DAT-01 |
+| RCD-10 | Completitud | 0,92 (56 de 61) | ≥ 0,60 | Cumple | PA-DAT-01 |
+| RCD-11 | Trazabilidad | 1,00 (984 de 984) | 1,00 | Cumple | PA-DAT-01 |
+| RCD-12 | Trazabilidad | 100 % de las decisiones probadas quedan auditadas; la semilla no tiene casos resueltos | 1,00 | Cumple | PI-MOD-01 |
+| RCD-13 | Confidencialidad | 0 columnas de coordenadas en tablas de personas; 0 coordenadas en bitácoras | 0 | Cumple | PA-DAT-01, PA-PRV-01 |
+| RCD-14 | Comprensibilidad | 0,90 (simulado) | ≥ 0,80 | Cumple | MC-E4 |
+
+# Concluir la evaluación {#sec:concluir}
+
+## Registro de incidencias
+
+Las incidencias INC-01 a INC-05 se registraron en el corte 2 (MC-E3) y están cerradas. La @tab:incidencias registra las del corte 3.
+
+Tabla: Incidencias del corte 3 y su tratamiento {#tab:incidencias}
+
+| ID | Origen | Descripción | Severidad | Tratamiento | Estado |
+|:---:|---|---|:---:|---|:---:|
+| INC-06 | PS-09 (EC-02) | La caché de comparación se invalida solo en la réplica que atiende el cambio; la otra muestra el precio anterior hasta 29,8 s | Media | Dentro del umbral; mejora propuesta: invalidación compartida (MC-E6, MEJ-PD-01) | Abierta (aceptada) |
+| INC-07 | AS2-E6 (EC-05) | El módulo comercial modificó 22 archivos del núcleo (31,9 %), por encima del 20 % | Media | Análisis de causas; puntos de extensión en la PWA (MEJ-PD-02) | Abierta (aceptada) |
+| INC-08 | PS-08 | Un error 409 del reclamo mostraba solo el detalle («Si es tuyo…») sin el motivo («ya tiene un reclamo») | Baja | Se muestran el título y el detalle del problema | Cerrada |
+| INC-09 | Revisión de ADR-0027 | La prueba de titularidad declarada se conservaba después de resolver el reclamo (minimización, Ley 1581) | Media | Ciclo TDD 13: se elimina al verificar o rechazar | Cerrada |
+| INC-10 | Inventario de licencias | `react-leaflet` usa la licencia Hippocratic 2.1, que no es de código abierto aprobada por la OSI | Baja | Aceptable para uso académico; revisar antes de uso comercial (MEJ-PD-06) | Abierta (aceptada) |
+| INC-11 | Evaluación de EC-05 | No se registraron horas reales: la desviación del esfuerzo no es medible | Media | Registro de horas por tarea (MEJ-PR-03) | Abierta |
+| INC-12 | Pruebas de sistema | Las pruebas dejan cuentas, reclamos y reportes en la base de demostración | Baja | Reiniciar las semillas antes de cada demostración (guion SUST-02) | Cerrada (procedimiento) |
+| INC-13 | Revisión del guion de demostración (RF-01) | La búsqueda no encuentra algunos errores de ortografía en palabras cortas («aseite» no devuelve «aceite»); sí tolera tildes, plurales, sinónimos y errores en palabras largas («panella») | Media | Pendiente: ajustar el umbral de similitud por longitud de la palabra o agregar una distancia de edición; se documenta la limitación | Abierta |
+| INC-14 | PC-01 (EC-04) | La primera corrida de 10 min dio p95 1,55 s y p99 2,75 s, frente a 36,5 ms en la repetición. No se reprodujo: el recálculo del *worker* ocurrió en ambas corridas y una corrida sin ANALYZE dio 36 ms | Media | Se informan las tres corridas; EC-04 cumple en todas; se recomienda monitorear recursos durante las pruebas y repetirlas en un entorno separado | Abierta |
+| INC-15 | Revisión de latencias anómalas (base de datos) | El *worker* no cargaba el módulo comercial: cada 15 minutos su recálculo por decaimiento reemplazaba los precios oficiales por los de la comunidad | Alta | Ciclo TDD 14: el *worker* carga el módulo comercial; PI-COM-09 arma su contexto tal como se despliega | Cerrada |
+
+## Juicio de la evaluación
+
+De las 27 métricas del producto, 24 cumplen, MP-18 es parcial (SonarQube no se repitió), MP-19 no cumple y MP-20 no es medible. MP-14 cumple, pero el escenario EC-12 queda parcial porque la degradación relativa del p95 supera el 10 %. De las 14 métricas de datos, las 14 cumplen; RCD-14 se apoya en datos simulados. Todas las métricas de prioridad alta de credibilidad, actualidad, neutralidad, privacidad, pagos y desempeño cumplen, y los resultados que no cumplen tienen tratamiento en el plan de mejora (MC-E6). Por el criterio de la @sec:especificar, **el producto se considera aceptable** para su propósito académico, con dos observaciones: la modificabilidad de la interfaz (INC-07) y la falta de registro del esfuerzo (INC-11).
+
+## Limitaciones
+
+1. El generador de carga corre en la misma máquina que el sistema, lo que hace los tiempos optimistas frente a una red real.
+2. Los datos de las pruebas con usuarios son simulados; la validación real queda en el plan de mejora.
+3. SonarQube no se volvió a ejecutar en el corte 3; el análisis estático del corte 3 se apoya en ESLint, dependency-cruiser y `pnpm audit`.
+
+# Referencias {-}
+
+1. ISO/IEC. (2024). *ISO/IEC 25040:2024 Systems and software engineering — Systems and software Quality Requirements and Evaluation (SQuaRE) — Quality evaluation framework*. ISO.
+2. ISO/IEC. (2023). *ISO/IEC 25010:2023 Systems and software engineering — SQuaRE — Product quality model*. ISO.
+3. ISO/IEC. (2008). *ISO/IEC 25012:2008 Software engineering — SQuaRE — Data quality model*. ISO.
+4. Grafana Labs. *k6 documentation*. https://grafana.com/docs/k6/latest/
+5. Deque Systems. *axe-core*. https://github.com/dequelabs/axe-core
