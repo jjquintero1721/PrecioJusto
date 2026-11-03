@@ -1,0 +1,17 @@
+# pc03-ec12-corte3 — 2026-11-03T13:55Z
+# Entorno: Windows 11, 16 CPU lógicas, Docker Desktop; k6 2.3.0 en contenedor en la misma máquina; 2 réplicas de la API, PostGIS 16, Caddy.
+# Límite general por IP desactivado (LIMITE_LECTURAS_POR_MINUTO=1e8); límite por cuenta activo (RN-09); caché de comparaciones: 30 s.
+
+{
+  "prueba": "PC-03 EC-12 (medición automatizada)",
+  "cuentas": 5,
+  "intentosPorCuenta": 60,
+  "aceptados": 100,
+  "rechazados429": 200,
+  "excesosEsperados": 200,
+  "porcentajeExcesosRechazados": 100,
+  "p95ConsultaSinRafagaMs": 33.2,
+  "p95ConsultaConRafagaMs": 40.1,
+  "p95RegistroMs": 45.8,
+  "degradacionP95Pct": 20.6
+}

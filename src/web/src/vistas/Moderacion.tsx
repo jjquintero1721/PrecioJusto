@@ -22,13 +22,20 @@ const ACCIONES: Array<[string, string]> = [
   ['suspender_cuenta', 'Suspender cuenta'],
   ['descartar', 'Cerrar sin cambios'],
 ];
+/** ADR-0027: el reclamo de un establecimiento se verifica o se rechaza; no se cierra sin decidir. */
+const ACCIONES_RECLAMO: Array<[string, string]> = [
+  ['verificar', 'Verificar comercio'],
+  ['rechazar', 'Rechazar reclamo'],
+];
 const CASOS_POR_PAGINA = 5;
-const TIPOS_CASO: Record<string, string> = { anomalia: 'precio anómalo', denuncia: 'denuncia', correccion_comercio: 'corrección pedida por el comercio' };
+const TIPOS_CASO: Record<string, string> = { anomalia: 'precio anómalo', denuncia: 'denuncia', correccion_comercio: 'corrección pedida por el comercio', reclamo_comercio: 'reclamo de un establecimiento' };
 const RESUELTO: Record<string, string> = {
   ocultar: 'Precio ocultado.',
   restaurar: 'Valor aceptado.',
   suspender_cuenta: 'Cuenta suspendida.',
   descartar: 'Caso cerrado sin cambios.',
+  verificar: 'Comercio verificado: ya puede publicar precios y promociones.',
+  rechazar: 'Reclamo rechazado.',
 };
 
 /** RF-14: cola priorizada con el contexto necesario para decidir rápido (entrevista M-01). */
@@ -94,8 +101,8 @@ export function Moderacion() {
               </div>
             )}
             <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-              {ACCIONES.filter(([a]) => c.objeto_tipo === 'reporte' || a === 'descartar').map(([a, texto]) => (
-                <button key={a} type="button" className={`boton ${a === 'descartar' ? 'boton-fantasma' : 'boton-secundario'}`} onClick={() => void decidir(c, a)}>
+              {(c.tipo === 'reclamo_comercio' ? ACCIONES_RECLAMO : ACCIONES.filter(([a]) => c.objeto_tipo === 'reporte' || a === 'descartar')).map(([a, texto]) => (
+                <button key={a} type="button" className={`boton ${a === 'descartar' || a === 'rechazar' ? 'boton-fantasma' : 'boton-secundario'}`} onClick={() => void decidir(c, a)}>
                   {texto}
                 </button>
               ))}

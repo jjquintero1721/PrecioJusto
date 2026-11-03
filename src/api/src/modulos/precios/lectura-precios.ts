@@ -16,7 +16,7 @@ export type FilaPrecioVigente = {
   fuentes: number;
   confirmaciones: number;
   observado_en: Date;
-  origen: 'comunidad' | 'referencia' | 'sintetico';
+  origen: 'comunidad' | 'referencia' | 'sintetico' | 'oficial';
   en_revision: boolean;
   en_conflicto: boolean;
   e_nombre: string;

@@ -1,0 +1,55 @@
+{
+  "prueba": "PS-09 EC-02 (medición automatizada)",
+  "fecha": "2026-11-03T14:24:06.755Z",
+  "configuracion": "sin-cache",
+  "entorno": "http://localhost:8080, proxy Caddy con 2 réplicas de la API (round robin)",
+  "presentacion": "Arroz blanco 1 kg",
+  "repeticiones": 5,
+  "umbralS": 60,
+  "medianaS": 0,
+  "p95S": 0,
+  "maximoS": 0,
+  "cumple": true,
+  "muestras": [
+    {
+      "repeticion": 1,
+      "anterior": 4500,
+      "nuevo": 4600,
+      "primeraLecturaNuevaS": 0.07,
+      "ultimaLecturaAnteriorS": 0,
+      "lecturas": 12
+    },
+    {
+      "repeticion": 2,
+      "anterior": 4600,
+      "nuevo": 4500,
+      "primeraLecturaNuevaS": 0.07,
+      "ultimaLecturaAnteriorS": 0,
+      "lecturas": 12
+    },
+    {
+      "repeticion": 3,
+      "anterior": 4500,
+      "nuevo": 4600,
+      "primeraLecturaNuevaS": 0.05,
+      "ultimaLecturaAnteriorS": 0,
+      "lecturas": 12
+    },
+    {
+      "repeticion": 4,
+      "anterior": 4600,
+      "nuevo": 4500,
+      "primeraLecturaNuevaS": 0.04,
+      "ultimaLecturaAnteriorS": 0,
+      "lecturas": 12
+    },
+    {
+      "repeticion": 5,
+      "anterior": 4500,
+      "nuevo": 4600,
+      "primeraLecturaNuevaS": 0.05,
+      "ultimaLecturaAnteriorS": 0,
+      "lecturas": 12
+    }
+  ]
+}

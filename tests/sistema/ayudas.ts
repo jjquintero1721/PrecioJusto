@@ -1,7 +1,13 @@
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { type Page, expect } from '@playwright/test';
 
 export const CONTRASENA = 'prueba-de-sistema-2026';
+
+/** Contraseña de desarrollo de las cuentas de demostración de la semilla (está en .env.example). */
+export const CONTRASENA_DEMO =
+  process.env['SEMILLA_CONTRASENA_DEMO'] ?? /^SEMILLA_CONTRASENA_DEMO=(.*)$/m.exec(readFileSync(path.resolve(import.meta.dirname, '../../.env.example'), 'utf8'))![1]!.trim();
 
 /** Crea una cuenta de reportante nueva (el despliegue local verifica automáticamente) e inicia sesión en la PWA. */
 export async function nuevaCuentaEIngresar(page: Page): Promise<{ correo: string }> {

@@ -329,3 +329,68 @@ export const metodoPago = pgTable(
   },
   (t) => [index('metodo_pago_usuario').on(t.usuarioId)],
 );
+
+/* Módulo comercial (ADR-0024, ADR-0012, ADR-0025, ADR-0027). El núcleo lo usa solo a través de sus puertos. */
+
+/** Reclamo de un establecimiento por una cuenta de comercio; verificado por un moderador. */
+export const perfilComercio = pgTable(
+  'perfil_comercio',
+  {
+    id: id(),
+    establecimientoId: uuid('establecimiento_id')
+      .notNull()
+      .references(() => establecimiento.id),
+    usuarioId: uuid('usuario_id')
+      .notNull()
+      .references(() => usuario.id, { onDelete: 'cascade' }),
+    estado: text('estado').notNull().default('solicitado'),
+    relacion: text('relacion').notNull(),
+    evidencia: text('evidencia').notNull(),
+    creadoEn: creadoEn(),
+    verificadoEn: timestamp('verificado_en', { withTimezone: true }),
+  },
+  (t) => [index('perfil_usuario').on(t.usuarioId), index('perfil_establecimiento').on(t.establecimientoId, t.estado)],
+);
+
+export const precioOficial = pgTable(
+  'precio_oficial',
+  {
+    id: id(),
+    perfilId: uuid('perfil_id')
+      .notNull()
+      .references(() => perfilComercio.id, { onDelete: 'cascade' }),
+    presentacionId: uuid('presentacion_id')
+      .notNull()
+      .references(() => presentacion.id),
+    valorCop: integer('valor_cop').notNull(),
+    publicadoEn: timestamp('publicado_en', { withTimezone: true }).notNull(),
+    /** Última vez que el comercio confirmó que el precio sigue igual. */
+    confirmadoEn: timestamp('confirmado_en', { withTimezone: true }).notNull(),
+    estado: text('estado').notNull().default('vigente'),
+  },
+  (t) => [index('precio_oficial_par').on(t.presentacionId, t.estado), index('precio_oficial_perfil').on(t.perfilId, t.estado)],
+);
+
+export const promocion = pgTable(
+  'promocion',
+  {
+    id: id(),
+    perfilId: uuid('perfil_id')
+      .notNull()
+      .references(() => perfilComercio.id, { onDelete: 'cascade' }),
+    presentacionId: uuid('presentacion_id')
+      .notNull()
+      .references(() => presentacion.id),
+    tipo: text('tipo').notNull(),
+    porcentaje: integer('porcentaje'),
+    precioEspecialCop: integer('precio_especial_cop'),
+    pague: integer('pague'),
+    lleve: integer('lleve'),
+    inicio: timestamp('inicio', { withTimezone: true }).notNull(),
+    fin: timestamp('fin', { withTimezone: true }).notNull(),
+    condiciones: text('condiciones'),
+    estado: text('estado').notNull().default('activa'),
+    creadoEn: creadoEn(),
+  },
+  (t) => [index('promocion_presentacion').on(t.presentacionId, t.estado), index('promocion_perfil').on(t.perfilId, t.estado)],
+);

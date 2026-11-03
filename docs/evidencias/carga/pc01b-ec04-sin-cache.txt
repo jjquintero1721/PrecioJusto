@@ -1,0 +1,45 @@
+# pc01b-ec04-sin-cache — 2026-11-03T14:17Z
+# Entorno: Windows 11, 16 CPU lógicas, Docker Desktop; k6 2.3.0 en contenedor en la misma máquina; 2 réplicas de la API, PostGIS 16, Caddy.
+# Límite general por IP desactivado para la prueba (LIMITE_LECTURAS_POR_MINUTO=1e8); caché de comparaciones: desactivada (CACHE_COMPARACION_MS=0). Variante para medir el punto de sensibilidad SEN-01.
+
+
+  █ THRESHOLDS 
+
+    http_req_duration{consulta:comparacion}
+    ✓ 'p(95)<2000' p(95)=48.35ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 171672  438.248614/s
+    checks_succeeded...: 100.00% 171672 out of 171672
+    checks_failed......: 0.00%   0 out of 171672
+
+    ✓ estado 200
+    ✓ declara el criterio
+
+    CUSTOM
+    tiempo_comparacion.............: avg=15.45ms min=3.46ms med=9.34ms p(90)=26.52ms p(95)=48.35ms p(99)=112.14ms max=467.14ms
+
+    HTTP
+    http_req_duration..............: avg=15.45ms min=3.46ms med=9.34ms p(90)=26.52ms p(95)=48.35ms p(99)=112.13ms max=467.14ms
+      { consulta:comparacion }.....: avg=15.45ms min=3.46ms med=9.34ms p(90)=26.52ms p(95)=48.35ms p(99)=112.14ms max=467.14ms
+      { expected_response:true }...: avg=15.45ms min=3.46ms med=9.34ms p(90)=26.52ms p(95)=48.35ms p(99)=112.13ms max=467.14ms
+    http_req_failed................: 0.00%  0 out of 85852
+    http_reqs......................: 85852  219.165152/s
+
+    EXECUTION
+    iteration_duration.............: avg=2.01s   min=1s     med=2.01s  p(90)=2.81s   p(95)=2.91s   p(99)=2.99s    max=3.3s    
+    iterations.....................: 85836  219.124307/s
+    vus............................: 7      min=6          max=500
+    vus_max........................: 500    min=500        max=500
+
+    NETWORK
+    data_received..................: 950 MB 2.4 MB/s
+    data_sent......................: 18 MB  45 kB/s
+
+
+

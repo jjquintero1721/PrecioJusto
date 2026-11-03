@@ -1,0 +1,34 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.0.5 C:/Users/juanj/OneDrive/Desktop/Proyecto Nuclear 4/src/api
+
+ ❯ src/modulos/comercial/comercial.int.spec.ts (8 tests | 1 failed | 7 skipped) 5398ms
+   ❯ Reclamo y verificación (RF-C01, ADR-0027) (3)
+     × PI-COM-01 una cuenta de comercio se registra, reclama y solo publica tras la verificación del moderador 220ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modulos/comercial/comercial.int.spec.ts > Reclamo y verificación (RF-C01, ADR-0027) > PI-COM-01 una cuenta de comercio se registra, reclama y solo publica tras la verificación del moderador
+AssertionError: expected 'RUT del negocio a mi nombre en esta d…' to be '[eliminada al resolver el reclamo]' // Object.is equality
+
+Expected: "[eliminada al resolver el reclamo]"
+Received: "RUT del negocio a mi nombre en esta dirección"
+
+ ❯ src/modulos/comercial/comercial.int.spec.ts:103:31
+    101|     // ADR-0027 y Ley 1581: la prueba declarada se elimina al resolver…
+    102|     const [perfil] = await e.db.select().from(t.perfilComercio).where(…
+    103|     expect(perfil!.evidencia).toBe('[eliminada al resolver el reclamo]…
+       |                               ^
+    104|   });
+    105|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 skipped (8)
+   Start at  04:21:38
+   Duration  8.20s (tests 67%, import 30%, transform 2%)
+

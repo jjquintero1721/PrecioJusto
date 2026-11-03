@@ -12,6 +12,7 @@ x-entorno: &entorno
   MIGRAR_AL_INICIAR: "false"
   SEMILLA_CONTRASENA_DEMO: ${SEMILLA_CONTRASENA_DEMO:-PrecioJusto-demo-2026}
   LIMITE_LECTURAS_POR_MINUTO: ${LIMITE_LECTURAS_POR_MINUTO:-120}
+  CACHE_COMPARACION_MS: ${CACHE_COMPARACION_MS:-30000}
   # Planes de comercio (ADR-0028/0031): Wompi en entorno de pruebas si hay llaves; si no, el simulador compatible
   PAGOS_HABILITADOS: ${PAGOS_HABILITADOS:-true}
   PASARELA: ${PASARELA:-}

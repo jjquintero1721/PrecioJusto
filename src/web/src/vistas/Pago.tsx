@@ -340,7 +340,7 @@ function Checkout({ planInicial, periodoInicial }: { planInicial: PlanPago; peri
                 Pago procesado por <strong>Wompi</strong> en su entorno de pruebas. No se cobra dinero real.
               </>
             ) : (
-              <>Simulador compatible con Wompi: aún no hay llaves de Wompi configuradas. No se cobra dinero real.</>
+              <>Pasarela de pruebas de PrecioJusto, compatible con Wompi y sus datos de prueba. Es un entorno de demostración: no se cobra dinero real.</>
             )}
           </span>
         </p>

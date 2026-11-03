@@ -21,12 +21,20 @@ Abre http://localhost:8080. El primer arranque construye las imágenes, aplica l
 - **Datos:** los reportes de demostración son **sintéticos** (rotulados «dato de demostración»); la referencia mayorista es real (SIPSA, DANE).
 - Para reiniciar los datos: `docker compose down -v` y volver a levantar.
 
+### Portal del comercio
+
+Los comercios reclaman su establecimiento y, cuando un moderador lo verifica, publican precios oficiales y promociones (ADR-0012, ADR-0024, ADR-0025, ADR-0027).
+
+- Con la cuenta `comercio@preciojusto.test`: «Mi comercio» muestra una tienda ya verificada con precios oficiales y una promoción. Desde ahí se publica o cambia un precio, se confirma que «siguen igual», se cargan precios desde un archivo (`GTIN;precio` por línea) y se crean o retiran promociones.
+- Una cuenta nueva elige «Publicar los precios de mi comercio» al registrarse y reclama su establecimiento; el reclamo llega a la cola de la cuenta `moderador@preciojusto.test` («Verificar comercio» o «Rechazar reclamo»).
+- En «Comparar», el precio publicado por el comercio lleva la marca «Precio del comercio» y las promociones aparecen en un bloque aparte; la casilla «Considerar descuentos directos de los comercios» las aplica al precio por unidad solo cuando el usuario la activa.
+
 ### Planes de comercio y pagos (entorno de pruebas)
 
 La plataforma se sostiene con planes de comercio *freemium* (ADR-0028): participar es gratis y los planes Comercio y Multisede solo amplían la escala; ningún plan cambia el orden de la comparación. **Nunca se procesa dinero real.**
 
 - Con la cuenta `comercio@preciojusto.test`: «Cuenta» → «Plan de comercio» → «Ampliar mi plan». El checkout acepta tarjeta, Nequi y PSE, permite guardar métodos de pago y activar la renovación automática (ADR-0031).
-- Con llaves de **Wompi** en `.env` se usa su entorno de pruebas; sin llaves, un simulador compatible con la misma API y los mismos datos de prueba.
+- La demostración usa la **pasarela de pruebas de PrecioJusto**, compatible con la API de Wompi y sus datos de prueba (ADR-0032): Wompi exige registrar un comercio real para entregar llaves. El adaptador de Wompi queda listo: con llaves de pruebas en `.env` se activa sin cambios.
 - Datos de prueba: tarjeta 4242 4242 4242 4242 (aprobada) o 4111 1111 1111 1111 (rechazada), cualquier fecha futura y CVC de 3 dígitos; Nequi 3991111111 (aprobado) o 3992222222 (rechazado); PSE banco 1 (aprueba) o 2 (rechaza).
 - `PAGOS_HABILITADOS=false` desactiva los planes sin afectar el resto del sistema.
 

@@ -1,6 +1,6 @@
 # ADR-0031: Checkout propio con la API de Wompi, métodos de pago guardados y renovación automática
 
-- **Estado:** Aceptado
+- **Estado:** Aceptado; modificado parcialmente por ADR-0032 (la demostración usa la pasarela de pruebas compatible)
 - **Fecha:** 2026-10-23
 - **Reemplaza parcialmente a:** ADR-0029 (la suscripción prepagada con Web Checkout y la pasarela simulada por defecto)
 - **Escenarios relacionados:** EC-14, EC-15, EC-16, EC-09

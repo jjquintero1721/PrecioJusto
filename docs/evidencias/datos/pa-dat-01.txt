@@ -1,0 +1,11 @@
+# PA-DAT-01 — métricas de calidad de datos (ISO/IEC 25012) sobre las semillas recién cargadas — 2026-11-03T14:27Z
+id;metrica;numerador;denominador
+RCD-03;Precios no confiables (anómalos o confianza < 0,3) mostrados como vigentes;0;166
+RCD-04;Precios vigentes dentro de su vida media;306;306
+RCD-08;Presentaciones duplicadas (mismo producto, cantidad, unidad y empaque);0;61
+RCD-09;Reportes con presentación, establecimiento, valor y fecha;2093;2093
+RCD-10;Presentaciones con al menos 3 establecimientos con precio vigente;56;61
+RCD-11;Precios publicados con origen y fuente registrados;984;984
+RCD-12;Casos de moderación resueltos con registro de auditoría;0;0
+RCD-13;Columnas de coordenadas en tablas de personas (usuario, consentimiento, reputación, reportes, votos);0;0
+(8 rows)

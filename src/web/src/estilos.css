@@ -1472,6 +1472,84 @@ a {
   flex: none;
   color: var(--guadua-oscura);
 }
+.etiqueta-oficial {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: var(--hoja-suave);
+  color: var(--hoja);
+  font-size: var(--t-xs);
+  font-weight: 800;
+}
+.etiqueta-oficial svg,
+.promo-aplicada svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.promo-aplicada {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: var(--t-s);
+  font-weight: 700;
+  color: var(--ambar);
+}
+
+/* Promociones: un bloque aparte, con borde punteado de volante, para no confundirse con la lista (RN-C12). */
+.promociones {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1.1rem 1.2rem;
+  border: 2px dashed var(--guadua-oscura);
+  border-radius: var(--r-l);
+  background: var(--guadua-suave);
+}
+.promociones h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--t-l);
+}
+.promociones h2 svg {
+  width: 22px;
+  height: 22px;
+  color: var(--guadua-oscura);
+}
+.promociones ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.promociones li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--r-m);
+  background: var(--superficie);
+}
+.promociones li > div {
+  display: grid;
+  gap: 0.15rem;
+}
+.promo-detalle {
+  text-align: end;
+  justify-items: end;
+}
+.promo-nombre {
+  font-weight: 800;
+  color: var(--ambar);
+}
+.promociones s {
+  color: var(--tinta-3);
+  font-size: var(--t-s);
+}
 .vacio {
   display: grid;
   justify-items: start;

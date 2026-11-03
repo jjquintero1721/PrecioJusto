@@ -4,6 +4,7 @@ import { GuardaAutenticacion, Requiere, Usuario, type UsuarioActual } from '../.
 import { validar } from '../../comun/http';
 import { PreciosModulo } from '../precios';
 import { ModeracionServicio } from './moderacion.servicio';
+import { RegistroDecisiones } from './registro-decisiones';
 
 @Controller()
 export class ModeracionControlador {
@@ -37,7 +38,8 @@ export class ModeracionControlador {
   }
 }
 
-@Module({ imports: [PreciosModulo], controllers: [ModeracionControlador], providers: [ModeracionServicio], exports: [ModeracionServicio] })
+@Module({ imports: [PreciosModulo], controllers: [ModeracionControlador], providers: [ModeracionServicio, RegistroDecisiones], exports: [ModeracionServicio, RegistroDecisiones] })
 export class ModeracionModulo {}
 
 export { ModeracionServicio } from './moderacion.servicio';
+export { RegistroDecisiones, type DecisionExtension } from './registro-decisiones';

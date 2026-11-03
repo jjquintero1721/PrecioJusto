@@ -1,0 +1,43 @@
+# pc02-ec07-corte3 — 2026-11-03T13:32Z
+# Entorno: Windows 11, 16 CPU lógicas, Docker Desktop; k6 2.3.0 en contenedor en la misma máquina; 2 réplicas de la API, PostGIS 16, Caddy.
+# Límite general por IP desactivado para la prueba (LIMITE_LECTURAS_POR_MINUTO=1e8); caché de comparaciones: 30 s.
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+     execution: local
+        script: /carga/ec07-cercanos.js
+        output: -
+     scenarios: (100.00%) 1 scenario, 200 max VUs, 6m0s max duration (incl. graceful stop):
+              * pico: Up to 200 looping VUs for 5m50s over 3 stages (gracefulRampDown: 10s, gracefulStop: 30s)
+time="2026-11-03T13:34:41Z" level=warning msg="The test has generated metrics with 100045 unique time series, which is higher than the suggested limit of 100000 and could cause high memory usage. Consider not using high-cardinality values like unique IDs as metric tags or, if you need them in the URL, use the name metric tag or URL grouping. See https://grafana.com/docs/k6/latest/using-k6/tags-and-groups/ for details." component=metrics-engine-ingester
+time="2026-11-03T13:37:23Z" level=warning msg="The test has generated metrics with 200017 unique time series, which is higher than the suggested limit of 100000 and could cause high memory usage. Consider not using high-cardinality values like unique IDs as metric tags or, if you need them in the URL, use the name metric tag or URL grouping. See https://grafana.com/docs/k6/latest/using-k6/tags-and-groups/ for details." component=metrics-engine-ingester
+pico ↓ [ 100% ] 009/200 VUs  5m50s
+pico ↓ [ 100% ] 009/200 VUs  5m50s
+  █ THRESHOLDS 
+    http_req_duration{consulta:cercanos}
+    ✓ 'p(95)<2000' p(95)=195.95ms
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+  █ TOTAL RESULTS 
+    checks_total.......: 63576   180.672749/s
+    checks_succeeded...: 100.00% 63576 out of 63576
+    checks_failed......: 0.00%   0 out of 63576
+    ✓ estado 200
+    ✓ ordenado por distancia
+    HTTP
+    http_req_duration..............: avg=46.37ms min=1.06ms med=16.48ms p(90)=116.04ms p(95)=195.92ms p(99)=420.51ms max=1.25s
+      { consulta:cercanos }........: avg=46.39ms min=1.06ms med=16.48ms p(90)=116.05ms p(95)=195.95ms p(99)=420.53ms max=1.25s
+      { expected_response:true }...: avg=46.37ms min=1.06ms med=16.48ms p(90)=116.04ms p(95)=195.92ms p(99)=420.51ms max=1.25s
+    http_req_failed................: 0.00%  0 out of 31800
+    http_reqs......................: 31800  90.370476/s
+    EXECUTION
+    iteration_duration.............: avg=2.05s   min=1s     med=2.05s   p(90)=2.84s    p(95)=2.94s    p(99)=3.05s    max=3.89s
+    iterations.....................: 31788  90.336374/s
+    vus............................: 1      min=1          max=200
+    vus_max........................: 200    min=200        max=200
+    NETWORK
+    data_received..................: 171 MB 485 kB/s
+    data_sent......................: 6.5 MB 19 kB/s
+pico ✓ [ 100% ] 000/200 VUs  5m50s

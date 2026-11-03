@@ -1,0 +1,174 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.0.5 C:/Users/juanj/OneDrive/Desktop/Proyecto Nuclear 4/src/domain
+
+ ❯ src/confianza-oficial.spec.ts (6 tests | 6 failed) 11ms
+   ❯ ADR-0012 Precio oficial del comercio como evidencia (6)
+     × PU-OFI-01 un precio oficial reciente, sin reportes, se publica como vigente 5ms
+     × PU-OFI-02 si la comunidad coincide con el oficial, el precio queda confirmado por ambos y gana confianza 2ms
+     × PU-OFI-03 los reportes anteriores a un cambio oficial que no coinciden con él quedan superados 1ms
+     × PU-OFI-04 los reportes posteriores al oficial que difieren generan conflicto 1ms
+     × PU-OFI-05 solo cuenta el precio oficial más reciente 0ms
+     × PU-OFI-06 un precio solo comunitario no se marca como oficial 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/confianza-oficial.spec.ts > ADR-0012 Precio oficial del comercio como evidencia > PU-OFI-01 un precio oficial reciente, sin reportes, se publica como vigente
+AssertionError: expected null to match object { valorCop: 9200, …(4) }
+
+- Expected:
+{
+  "confirmadoPorComunidad": false,
+  "enConflicto": false,
+  "estado": "vigente",
+  "incluyeOficial": true,
+  "valorCop": 9200,
+}
+
++ Received:
+null
+
+ ❯ src/confianza-oficial.spec.ts:35:15
+     33|   it('PU-OFI-01 un precio oficial reciente, sin reportes, se publica c…
+     34|     const r = evaluar([oficial(9_200, 1)]);
+     35|     expect(r).toMatchObject({ valorCop: 9_200, estado: 'vigente', incl…
+       |               ^
+     36|     expect(r.confianza).toBeCloseTo(0.7, 1);
+     37|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/confianza-oficial.spec.ts > ADR-0012 Precio oficial del comercio como evidencia > PU-OFI-02 si la comunidad coincide con el oficial, el precio queda confirmado por ambos y gana confianza
+AssertionError: expected { valorCop: 9225, …(8) } to match object { valorCop: 9200, …(3) }
+(7 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "confirmadoPorComunidad": true,
+    "enConflicto": false,
+-   "incluyeOficial": true,
+-   "valorCop": 9200,
++   "valorCop": 9225,
+  }
+
+ ❯ src/confianza-oficial.spec.ts:41:15
+     39|   it('PU-OFI-02 si la comunidad coincide con el oficial, el precio que…
+     40|     const r = evaluar([oficial(9_200, 2), reporte(9_200, 1), reporte(9…
+     41|     expect(r).toMatchObject({ valorCop: 9_200, incluyeOficial: true, c…
+       |               ^
+     42|     expect(r.confianza).toBeGreaterThan(0.85);
+     43|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/confianza-oficial.spec.ts > ADR-0012 Precio oficial del comercio como evidencia > PU-OFI-03 los reportes anteriores a un cambio oficial que no coinciden con él quedan superados
+AssertionError: expected { valorCop: 8500, …(8) } to match object { valorCop: 9200, …(3) }
+(6 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "enConflicto": false,
+    "estado": "vigente",
+-   "superados": 3,
+-   "valorCop": 9200,
++   "valorCop": 8500,
+  }
+
+ ❯ src/confianza-oficial.spec.ts:47:15
+     45|   it('PU-OFI-03 los reportes anteriores a un cambio oficial que no coi…
+     46|     const r = evaluar([reporte(8_500, 30), reporte(8_500, 20), reporte…
+     47|     expect(r).toMatchObject({ valorCop: 9_200, estado: 'vigente', enCo…
+       |               ^
+     48|   });
+     49|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/confianza-oficial.spec.ts > ADR-0012 Precio oficial del comercio como evidencia > PU-OFI-04 los reportes posteriores al oficial que difieren generan conflicto
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/confianza-oficial.spec.ts:52:27
+     50|   it('PU-OFI-04 los reportes posteriores al oficial que difieren gener…
+     51|     const r = evaluar([oficial(9_200, 20), reporte(8_500, 5), reporte(…
+     52|     expect(r.enConflicto).toBe(true);
+       |                           ^
+     53|     expect(r.estado).not.toBe('vigente');
+     54|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/confianza-oficial.spec.ts > ADR-0012 Precio oficial del comercio como evidencia > PU-OFI-05 solo cuenta el precio oficial más reciente
+AssertionError: expected null to match object { valorCop: 9200, …(1) }
+
+- Expected:
+{
+  "gruposAlternativos": 0,
+  "valorCop": 9200,
+}
+
++ Received:
+null
+
+ ❯ src/confianza-oficial.spec.ts:58:15
+     56|   it('PU-OFI-05 solo cuenta el precio oficial más reciente', () => {
+     57|     const r = evaluar([oficial(8_000, 48), oficial(9_200, 1)]);
+     58|     expect(r).toMatchObject({ valorCop: 9_200, gruposAlternativos: 0 }…
+       |               ^
+     59|   });
+     60|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/confianza-oficial.spec.ts > ADR-0012 Precio oficial del comercio como evidencia > PU-OFI-06 un precio solo comunitario no se marca como oficial
+AssertionError: expected { valorCop: 9200, …(8) } to match object { incluyeOficial: false, …(2) }
+(9 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "confirmadoPorComunidad": false,
+-   "incluyeOficial": false,
+-   "superados": 0,
++   "confianza": 0.6379228968668287,
++   "confirmaciones": 0,
++   "enConflicto": false,
++   "estado": "vigente",
++   "fuentes": 2,
++   "gruposAlternativos": 0,
++   "observadoEn": 2026-11-02T14:00:00.000Z,
++   "reporteIds": [
++     "r-24",
++     "r-26",
++   ],
++   "valorCop": 9200,
+  }
+
+ ❯ src/confianza-oficial.spec.ts:62:61
+     60|
+     61|   it('PU-OFI-06 un precio solo comunitario no se marca como oficial', …
+     62|     expect(evaluar([reporte(9_200, 1), reporte(9_200, 2)])).toMatchObj…
+       |                                                             ^
+     63|   });
+     64| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed (6)
+   Start at  03:56:50
+   Duration  250ms (transform 46%, import 28%, tests 17%, worker 9%)
+

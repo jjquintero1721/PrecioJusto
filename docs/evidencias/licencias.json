@@ -1,0 +1,842 @@
+{
+  "generado": "2026-11-03T13:21:20.697Z",
+  "resumen": [
+    {
+      "licencia": "MIT",
+      "paquetes": 102,
+      "observacion": ""
+    },
+    {
+      "licencia": "ISC",
+      "paquetes": 10,
+      "observacion": ""
+    },
+    {
+      "licencia": "Apache-2.0",
+      "paquetes": 5,
+      "observacion": ""
+    },
+    {
+      "licencia": "BSD-3-Clause",
+      "paquetes": 4,
+      "observacion": ""
+    },
+    {
+      "licencia": "OFL-1.1",
+      "paquetes": 2,
+      "observacion": "Fuentes tipográficas; permite incrustarlas y distribuirlas con el software, sin venderlas por separado."
+    },
+    {
+      "licencia": "Hippocratic-2.1",
+      "paquetes": 2,
+      "observacion": "No es una licencia de código abierto aprobada por la OSI: prohíbe usos que violen derechos humanos. Compatible con el uso académico y con la finalidad del proyecto; revisar antes de un uso comercial."
+    },
+    {
+      "licencia": "(MIT OR GPL-3.0-or-later)",
+      "paquetes": 1,
+      "observacion": "Licencia dual; el proyecto la usa bajo MIT."
+    },
+    {
+      "licencia": "BSD-2-Clause",
+      "paquetes": 1,
+      "observacion": ""
+    },
+    {
+      "licencia": "(MIT AND Zlib)",
+      "paquetes": 1,
+      "observacion": ""
+    },
+    {
+      "licencia": "0BSD",
+      "paquetes": 1,
+      "observacion": ""
+    },
+    {
+      "licencia": "(MIT OR CC0-1.0)",
+      "paquetes": 1,
+      "observacion": ""
+    }
+  ],
+  "paquetes": [
+    {
+      "nombre": "@borewit/text-codec",
+      "versiones": "0.2.2",
+      "licencia": "MIT",
+      "sitio": "https://github.com/Borewit/text-codec#readme"
+    },
+    {
+      "nombre": "@fastify/ajv-compiler",
+      "versiones": "4.0.7",
+      "licencia": "MIT",
+      "sitio": "https://github.com/fastify/ajv-compiler#readme"
+    },
+    {
+      "nombre": "@fastify/cookie",
+      "versiones": "11.1.3",
+      "licencia": "MIT",
+      "sitio": "https://github.com/fastify/fastify-cookie#readme"
+    },
+    {
+      "nombre": "@fastify/cors",
+      "versiones": "11.3.0",
+      "licencia": "MIT",
+      "sitio": "https://github.com/fastify/fastify-cors#readme"
+    },
+    {
+      "nombre": "@fastify/error",
+      "versiones": "4.2.1",
+      "licencia": "MIT",
+      "sitio": "https://github.com/fastify/fastify-error#readme"
+    },
+    {
+      "nombre": "@fastify/fast-json-stringify-compiler",
+      "versiones": "5.1.1",
+      "licencia": "MIT",
+      "sitio": "https://github.com/fastify/fast-json-stringify-compiler#readme"
+    },
+    {
+      "nombre": "@fastify/formbody",
+      "versiones": "8.0.2",
+      "licencia": "MIT",
+      "sitio": "https://github.com/fastify/fastify-formbody#readme"
+    },
+    {
+      "nombre": "@fastify/forwarded",
+      "versiones": "3.1.1",
+      "licencia": "MIT",
+      "sitio": "https://github.com/fastify/forwarded#readme"
+    },
+    {
+      "nombre": "@fastify/merge-json-schemas",
+      "versiones": "0.2.2",
+      "licencia": "MIT",
+      "sitio": "https://github.com/fastify/merge-json-schemas#readme"
+    },
+    {
+      "nombre": "@fastify/middie",
+      "versiones": "9.3.4",
+      "licencia": "MIT",
+      "sitio": "https://github.com/fastify/middie#readme"
+    },
+    {
+      "nombre": "@fastify/proxy-addr",
+      "versiones": "5.1.2",
+      "licencia": "MIT",
+      "sitio": "https://github.com/fastify/proxy-addr#readme"
+    },
+    {
+      "nombre": "@fontsource-variable/atkinson-hyperlegible-next",
+      "versiones": "5.3.0",
+      "licencia": "OFL-1.1",
+      "sitio": "https://fontsource.org/fonts/atkinson-hyperlegible-next"
+    },
+    {
+      "nombre": "@fontsource-variable/bricolage-grotesque",
+      "versiones": "5.3.0",
+      "licencia": "OFL-1.1",
+      "sitio": "https://fontsource.org/fonts/bricolage-grotesque"
+    },
+    {
+      "nombre": "@lukeed/csprng",
+      "versiones": "1.1.0",
+      "licencia": "MIT",
+      "sitio": "https://github.com/lukeed/csprng#readme"
+    },
+    {
+      "nombre": "@nestjs/common",
+      "versiones": "11.2.7",
+      "licencia": "MIT",
+      "sitio": "https://nestjs.com"
+    },
+    {
+      "nombre": "@nestjs/core",
+      "versiones": "11.2.7",
+      "licencia": "MIT",
+      "sitio": "https://nestjs.com"
+    },
+    {
+      "nombre": "@nestjs/platform-fastify",
+      "versiones": "11.2.7",
+      "licencia": "MIT",
+      "sitio": "https://nestjs.com"
+    },
+    {
+      "nombre": "@nestjs/throttler",
+      "versiones": "6.7.1",
+      "licencia": "MIT",
+      "sitio": "https://github.com/nestjs/throttler#readme"
+    },
+    {
+      "nombre": "@opentelemetry/api",
+      "versiones": "1.10.0",
+      "licencia": "Apache-2.0",
+      "sitio": "https://github.com/open-telemetry/opentelemetry-js/tree/main/api"
+    },
+    {
+      "nombre": "@pinojs/redact",
+      "versiones": "0.4.0",
+      "licencia": "MIT",
+      "sitio": "https://github.com/pinojs/redact#readme"
+    },
+    {
+      "nombre": "@react-leaflet/core",
+      "versiones": "3.0.0",
+      "licencia": "Hippocratic-2.1",
+      "sitio": "https://react-leaflet.js.org/docs/core-introduction"
+    },
+    {
+      "nombre": "@tokenizer/inflate",
+      "versiones": "0.4.1",
+      "licencia": "MIT",
+      "sitio": "https://github.com/Borewit/tokenizer-inflate#readme"
+    },
+    {
+      "nombre": "@tokenizer/token",
+      "versiones": "0.3.0",
+      "licencia": "MIT",
+      "sitio": "https://github.com/Borewit/tokenizer-token#readme"
+    },
+    {
+      "nombre": "@types/node",
+      "versiones": "26.6.5",
+      "licencia": "MIT",
+      "sitio": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/node"
+    },
+    {
+      "nombre": "abstract-logging",
+      "versiones": "2.0.1",
+      "licencia": "MIT",
+      "sitio": "https://github.com/jsumners/abstract-logging#readme"
+    },
+    {
+      "nombre": "ajv",
+      "versiones": "8.20.0",
+      "licencia": "MIT",
+      "sitio": "https://ajv.js.org"
+    },
+    {
+      "nombre": "ajv-formats",
+      "versiones": "3.0.1",
+      "licencia": "MIT",
+      "sitio": "https://github.com/ajv-validator/ajv-formats#readme"
+    },
+    {
+      "nombre": "atomic-sleep",
+      "versiones": "1.0.0",
+      "licencia": "MIT",
+      "sitio": "https://github.com/davidmarkclements/atomic-sleep#readme"
+    },
+    {
+      "nombre": "avvio",
+      "versiones": "9.3.1",
+      "licencia": "MIT",
+      "sitio": "https://github.com/fastify/avvio#readme"
+    },
+    {
+      "nombre": "cookie",
+      "versiones": "1.1.1, 2.0.1",
+      "licencia": "MIT",
+      "sitio": "https://github.com/jshttp/cookie#readme"
+    },
+    {
+      "nombre": "core-util-is",
+      "versiones": "1.0.3",
+      "licencia": "MIT",
+      "sitio": "https://github.com/isaacs/core-util-is#readme"
+    },
+    {
+      "nombre": "cron-parser",
+      "versiones": "5.10.2",
+      "licencia": "MIT",
+      "sitio": "https://github.com/harrisiirak/cron-parser#readme"
+    },
+    {
+      "nombre": "debug",
+      "versiones": "4.4.3",
+      "licencia": "MIT",
+      "sitio": "https://github.com/debug-js/debug#readme"
+    },
+    {
+      "nombre": "dequal",
+      "versiones": "2.0.3",
+      "licencia": "MIT",
+      "sitio": "https://github.com/lukeed/dequal#readme"
+    },
+    {
+      "nombre": "docx",
+      "versiones": "9.13.0",
+      "licencia": "MIT",
+      "sitio": "https://docx.js.org"
+    },
+    {
+      "nombre": "drizzle-orm",
+      "versiones": "0.45.4",
+      "licencia": "Apache-2.0",
+      "sitio": "https://orm.drizzle.team"
+    },
+    {
+      "nombre": "fast-decode-uri-component",
+      "versiones": "1.0.1",
+      "licencia": "MIT",
+      "sitio": "https://github.com/delvedor/fast-decode-uri-component#readme"
+    },
+    {
+      "nombre": "fast-deep-equal",
+      "versiones": "3.1.3",
+      "licencia": "MIT",
+      "sitio": "https://github.com/epoberezkin/fast-deep-equal#readme"
+    },
+    {
+      "nombre": "fast-json-stringify",
+      "versiones": "7.1.2",
+      "licencia": "MIT",
+      "sitio": "https://github.com/fastify/fast-json-stringify#readme"
+    },
+    {
+      "nombre": "fast-querystring",
+      "versiones": "1.1.2",
+      "licencia": "MIT",
+      "sitio": "https://github.com/anonrig/fast-querystring#readme"
+    },
+    {
+      "nombre": "fast-safe-stringify",
+      "versiones": "2.1.1",
+      "licencia": "MIT",
+      "sitio": "https://github.com/davidmarkclements/fast-safe-stringify#readme"
+    },
+    {
+      "nombre": "fast-uri",
+      "versiones": "3.1.9, 4.2.3",
+      "licencia": "BSD-3-Clause",
+      "sitio": "https://github.com/fastify/fast-uri"
+    },
+    {
+      "nombre": "fastify",
+      "versiones": "5.12.7",
+      "licencia": "MIT",
+      "sitio": "https://fastify.dev/"
+    },
+    {
+      "nombre": "fastify-plugin",
+      "versiones": "5.1.0, 6.0.1",
+      "licencia": "MIT",
+      "sitio": "https://github.com/fastify/fastify-plugin#readme"
+    },
+    {
+      "nombre": "fastq",
+      "versiones": "1.20.3",
+      "licencia": "ISC",
+      "sitio": "https://github.com/mcollina/fastq#readme"
+    },
+    {
+      "nombre": "file-type",
+      "versiones": "21.3.4",
+      "licencia": "MIT",
+      "sitio": "https://github.com/sindresorhus/file-type#readme"
+    },
+    {
+      "nombre": "find-my-way",
+      "versiones": "9.7.0",
+      "licencia": "MIT",
+      "sitio": "https://github.com/delvedor/find-my-way#readme"
+    },
+    {
+      "nombre": "hash.js",
+      "versiones": "1.1.7",
+      "licencia": "MIT",
+      "sitio": "https://github.com/indutny/hash.js"
+    },
+    {
+      "nombre": "idb",
+      "versiones": "8.0.4",
+      "licencia": "ISC",
+      "sitio": "https://github.com/jakearchibald/idb#readme"
+    },
+    {
+      "nombre": "ieee754",
+      "versiones": "1.2.1",
+      "licencia": "BSD-3-Clause",
+      "sitio": "https://github.com/feross/ieee754#readme"
+    },
+    {
+      "nombre": "immediate",
+      "versiones": "3.0.6",
+      "licencia": "MIT",
+      "sitio": "https://github.com/calvinmetcalf/immediate#readme"
+    },
+    {
+      "nombre": "inherits",
+      "versiones": "2.0.4",
+      "licencia": "ISC",
+      "sitio": "https://github.com/isaacs/inherits#readme"
+    },
+    {
+      "nombre": "ipaddr.js",
+      "versiones": "2.5.0",
+      "licencia": "MIT",
+      "sitio": "https://github.com/whitequark/ipaddr.js#readme"
+    },
+    {
+      "nombre": "isarray",
+      "versiones": "1.0.0",
+      "licencia": "MIT",
+      "sitio": "https://github.com/juliangruber/isarray"
+    },
+    {
+      "nombre": "iterare",
+      "versiones": "1.2.1",
+      "licencia": "ISC",
+      "sitio": "https://github.com/felixfbecker/iterare#readme"
+    },
+    {
+      "nombre": "jose",
+      "versiones": "6.2.13",
+      "licencia": "MIT",
+      "sitio": "https://github.com/panva/jose"
+    },
+    {
+      "nombre": "json-schema-ref-resolver",
+      "versiones": "3.0.1",
+      "licencia": "MIT",
+      "sitio": "https://github.com/fastify/json-schema-ref-resolver#readme"
+    },
+    {
+      "nombre": "json-schema-traverse",
+      "versiones": "1.0.0",
+      "licencia": "MIT",
+      "sitio": "https://github.com/epoberezkin/json-schema-traverse#readme"
+    },
+    {
+      "nombre": "jszip",
+      "versiones": "3.10.2",
+      "licencia": "(MIT OR GPL-3.0-or-later)",
+      "sitio": "https://github.com/Stuk/jszip#readme"
+    },
+    {
+      "nombre": "leaflet",
+      "versiones": "1.9.4",
+      "licencia": "BSD-2-Clause",
+      "sitio": "https://leafletjs.com/"
+    },
+    {
+      "nombre": "lie",
+      "versiones": "3.3.0",
+      "licencia": "MIT",
+      "sitio": "https://github.com/calvinmetcalf/lie#readme"
+    },
+    {
+      "nombre": "light-my-request",
+      "versiones": "6.6.0",
+      "licencia": "BSD-3-Clause",
+      "sitio": "https://github.com/fastify/light-my-request#readme"
+    },
+    {
+      "nombre": "load-esm",
+      "versiones": "1.0.3",
+      "licencia": "MIT",
+      "sitio": "https://github.com/Borewit/load-esm#readme"
+    },
+    {
+      "nombre": "lucide-react",
+      "versiones": "1.61.0",
+      "licencia": "ISC",
+      "sitio": "https://lucide.dev"
+    },
+    {
+      "nombre": "luxon",
+      "versiones": "3.7.2",
+      "licencia": "MIT",
+      "sitio": "https://github.com/moment/luxon#readme"
+    },
+    {
+      "nombre": "marked",
+      "versiones": "18.1.1",
+      "licencia": "MIT",
+      "sitio": "https://marked.js.org"
+    },
+    {
+      "nombre": "minimalistic-assert",
+      "versiones": "1.0.1",
+      "licencia": "ISC",
+      "sitio": "https://github.com/calvinmetcalf/minimalistic-assert"
+    },
+    {
+      "nombre": "ms",
+      "versiones": "2.1.3",
+      "licencia": "MIT",
+      "sitio": "https://github.com/vercel/ms#readme"
+    },
+    {
+      "nombre": "nanoid",
+      "versiones": "6.0.2",
+      "licencia": "MIT",
+      "sitio": "https://github.com/ai/nanoid#readme"
+    },
+    {
+      "nombre": "non-error",
+      "versiones": "0.1.0",
+      "licencia": "MIT",
+      "sitio": "https://github.com/sindresorhus/non-error#readme"
+    },
+    {
+      "nombre": "on-exit-leak-free",
+      "versiones": "2.1.2",
+      "licencia": "MIT",
+      "sitio": "https://github.com/mcollina/on-exit-or-gc#readme"
+    },
+    {
+      "nombre": "pako",
+      "versiones": "1.0.11",
+      "licencia": "(MIT AND Zlib)",
+      "sitio": "https://github.com/nodeca/pako"
+    },
+    {
+      "nombre": "path-to-regexp",
+      "versiones": "8.4.2",
+      "licencia": "MIT",
+      "sitio": "https://github.com/pillarjs/path-to-regexp#readme"
+    },
+    {
+      "nombre": "pg",
+      "versiones": "8.23.1",
+      "licencia": "MIT",
+      "sitio": "https://github.com/brianc/node-postgres"
+    },
+    {
+      "nombre": "pg-boss",
+      "versiones": "12.38.0",
+      "licencia": "MIT",
+      "sitio": "https://pgboss.io"
+    },
+    {
+      "nombre": "pg-connection-string",
+      "versiones": "2.14.1",
+      "licencia": "MIT",
+      "sitio": "https://github.com/brianc/node-postgres/tree/master/packages/pg-connection-string"
+    },
+    {
+      "nombre": "pg-int8",
+      "versiones": "1.0.1",
+      "licencia": "ISC",
+      "sitio": "https://github.com/charmander/pg-int8#readme"
+    },
+    {
+      "nombre": "pg-pool",
+      "versiones": "3.14.0",
+      "licencia": "MIT",
+      "sitio": "https://github.com/brianc/node-postgres/tree/master/packages/pg-pool#readme"
+    },
+    {
+      "nombre": "pg-protocol",
+      "versiones": "1.16.1",
+      "licencia": "MIT",
+      "sitio": "https://github.com/brianc/node-postgres#readme"
+    },
+    {
+      "nombre": "pg-types",
+      "versiones": "2.2.0",
+      "licencia": "MIT",
+      "sitio": "https://github.com/brianc/node-pg-types"
+    },
+    {
+      "nombre": "pgpass",
+      "versiones": "1.0.5",
+      "licencia": "MIT",
+      "sitio": "https://github.com/hoegaarden/pgpass#readme"
+    },
+    {
+      "nombre": "pino",
+      "versiones": "10.4.0",
+      "licencia": "MIT",
+      "sitio": "https://getpino.io"
+    },
+    {
+      "nombre": "pino-abstract-transport",
+      "versiones": "3.0.0",
+      "licencia": "MIT",
+      "sitio": "https://github.com/pinojs/pino-abstract-transport#readme"
+    },
+    {
+      "nombre": "pino-std-serializers",
+      "versiones": "7.1.0",
+      "licencia": "MIT",
+      "sitio": "https://github.com/pinojs/pino-std-serializers#readme"
+    },
+    {
+      "nombre": "postgres-array",
+      "versiones": "2.0.0",
+      "licencia": "MIT",
+      "sitio": "https://github.com/bendrucker/postgres-array#readme"
+    },
+    {
+      "nombre": "postgres-bytea",
+      "versiones": "1.0.1",
+      "licencia": "MIT",
+      "sitio": "https://github.com/bendrucker/postgres-bytea#readme"
+    },
+    {
+      "nombre": "postgres-date",
+      "versiones": "1.0.7",
+      "licencia": "MIT",
+      "sitio": "https://github.com/bendrucker/postgres-date#readme"
+    },
+    {
+      "nombre": "postgres-interval",
+      "versiones": "1.2.0",
+      "licencia": "MIT",
+      "sitio": "https://github.com/bendrucker/postgres-interval#readme"
+    },
+    {
+      "nombre": "process-nextick-args",
+      "versiones": "2.0.1",
+      "licencia": "MIT",
+      "sitio": "https://github.com/calvinmetcalf/process-nextick-args"
+    },
+    {
+      "nombre": "process-warning",
+      "versiones": "4.0.1, 5.1.1",
+      "licencia": "MIT",
+      "sitio": "https://github.com/fastify/fastify-warning#readme"
+    },
+    {
+      "nombre": "quick-format-unescaped",
+      "versiones": "4.0.4",
+      "licencia": "MIT",
+      "sitio": "https://github.com/davidmarkclements/quick-format#readme"
+    },
+    {
+      "nombre": "react",
+      "versiones": "19.3.1",
+      "licencia": "MIT",
+      "sitio": "https://react.dev/"
+    },
+    {
+      "nombre": "react-dom",
+      "versiones": "19.3.1",
+      "licencia": "MIT",
+      "sitio": "https://react.dev/"
+    },
+    {
+      "nombre": "react-leaflet",
+      "versiones": "5.0.0",
+      "licencia": "Hippocratic-2.1",
+      "sitio": "https://react-leaflet.js.org"
+    },
+    {
+      "nombre": "readable-stream",
+      "versiones": "2.3.8",
+      "licencia": "MIT",
+      "sitio": "https://github.com/nodejs/readable-stream#readme"
+    },
+    {
+      "nombre": "real-require",
+      "versiones": "1.0.0",
+      "licencia": "MIT",
+      "sitio": "https://github.com/pinojs/real-require"
+    },
+    {
+      "nombre": "reflect-metadata",
+      "versiones": "0.2.2",
+      "licencia": "Apache-2.0",
+      "sitio": "http://rbuckton.github.io/reflect-metadata"
+    },
+    {
+      "nombre": "require-from-string",
+      "versiones": "2.0.2",
+      "licencia": "MIT",
+      "sitio": "https://github.com/floatdrop/require-from-string#readme"
+    },
+    {
+      "nombre": "ret",
+      "versiones": "0.5.1",
+      "licencia": "MIT",
+      "sitio": "https://github.com/fent/ret.js#readme"
+    },
+    {
+      "nombre": "reusify",
+      "versiones": "1.1.0",
+      "licencia": "MIT",
+      "sitio": "https://github.com/mcollina/reusify#readme"
+    },
+    {
+      "nombre": "rfdc",
+      "versiones": "1.4.1",
+      "licencia": "MIT",
+      "sitio": "https://github.com/davidmarkclements/rfdc#readme"
+    },
+    {
+      "nombre": "rrule-temporal",
+      "versiones": "2.2.8",
+      "licencia": "MIT",
+      "sitio": "https://ggaabe.github.io/rrule-temporal/"
+    },
+    {
+      "nombre": "rxjs",
+      "versiones": "7.8.2",
+      "licencia": "Apache-2.0",
+      "sitio": "https://rxjs.dev"
+    },
+    {
+      "nombre": "safe-buffer",
+      "versiones": "5.1.2",
+      "licencia": "MIT",
+      "sitio": "https://github.com/feross/safe-buffer"
+    },
+    {
+      "nombre": "safe-regex2",
+      "versiones": "5.1.2",
+      "licencia": "MIT",
+      "sitio": "https://github.com/fastify/safe-regex2"
+    },
+    {
+      "nombre": "safe-stable-stringify",
+      "versiones": "2.5.0",
+      "licencia": "MIT",
+      "sitio": "https://github.com/BridgeAR/safe-stable-stringify#readme"
+    },
+    {
+      "nombre": "scheduler",
+      "versiones": "0.28.0",
+      "licencia": "MIT",
+      "sitio": "https://react.dev/"
+    },
+    {
+      "nombre": "secure-json-parse",
+      "versiones": "4.1.1",
+      "licencia": "BSD-3-Clause",
+      "sitio": "https://github.com/fastify/secure-json-parse#readme"
+    },
+    {
+      "nombre": "semver",
+      "versiones": "7.8.5",
+      "licencia": "ISC",
+      "sitio": "https://github.com/npm/node-semver#readme"
+    },
+    {
+      "nombre": "serialize-error",
+      "versiones": "13.0.2",
+      "licencia": "MIT",
+      "sitio": "https://github.com/sindresorhus/serialize-error#readme"
+    },
+    {
+      "nombre": "set-cookie-parser",
+      "versiones": "2.7.2",
+      "licencia": "MIT",
+      "sitio": "https://github.com/nfriedly/set-cookie-parser"
+    },
+    {
+      "nombre": "setimmediate",
+      "versiones": "1.0.5",
+      "licencia": "MIT",
+      "sitio": "https://github.com/YuzuJS/setImmediate#readme"
+    },
+    {
+      "nombre": "sonic-boom",
+      "versiones": "4.2.1",
+      "licencia": "MIT",
+      "sitio": "https://github.com/pinojs/sonic-boom#readme"
+    },
+    {
+      "nombre": "split2",
+      "versiones": "4.2.0",
+      "licencia": "ISC",
+      "sitio": "https://github.com/mcollina/split2#readme"
+    },
+    {
+      "nombre": "string_decoder",
+      "versiones": "1.1.1",
+      "licencia": "MIT",
+      "sitio": "https://github.com/nodejs/string_decoder"
+    },
+    {
+      "nombre": "strtok3",
+      "versiones": "10.6.2",
+      "licencia": "MIT",
+      "sitio": "https://github.com/Borewit/strtok3#readme"
+    },
+    {
+      "nombre": "tagged-tag",
+      "versiones": "1.0.0",
+      "licencia": "MIT",
+      "sitio": "https://github.com/sindresorhus/tagged-tag#readme"
+    },
+    {
+      "nombre": "temporal-spec",
+      "versiones": "1.0.1",
+      "licencia": "Apache-2.0",
+      "sitio": "https://github.com/fullcalendar/temporal-polyfill#readme"
+    },
+    {
+      "nombre": "thread-stream",
+      "versiones": "4.2.0",
+      "licencia": "MIT",
+      "sitio": "https://github.com/mcollina/thread-stream#readme"
+    },
+    {
+      "nombre": "toad-cache",
+      "versiones": "3.7.4",
+      "licencia": "MIT",
+      "sitio": "https://github.com/kibertoad/toad-cache"
+    },
+    {
+      "nombre": "token-types",
+      "versiones": "6.1.2",
+      "licencia": "MIT",
+      "sitio": "https://github.com/Borewit/token-types#readme"
+    },
+    {
+      "nombre": "tslib",
+      "versiones": "2.8.1",
+      "licencia": "0BSD",
+      "sitio": "https://www.typescriptlang.org/"
+    },
+    {
+      "nombre": "type-fest",
+      "versiones": "5.10.0",
+      "licencia": "(MIT OR CC0-1.0)",
+      "sitio": "https://github.com/sindresorhus/type-fest#readme"
+    },
+    {
+      "nombre": "uid",
+      "versiones": "2.0.2",
+      "licencia": "MIT",
+      "sitio": "https://github.com/lukeed/uid#readme"
+    },
+    {
+      "nombre": "uint8array-extras",
+      "versiones": "1.6.0",
+      "licencia": "MIT",
+      "sitio": "https://github.com/sindresorhus/uint8array-extras#readme"
+    },
+    {
+      "nombre": "undici-types",
+      "versiones": "8.9.0",
+      "licencia": "MIT",
+      "sitio": "https://undici.nodejs.org"
+    },
+    {
+      "nombre": "util-deprecate",
+      "versiones": "1.0.2",
+      "licencia": "MIT",
+      "sitio": "https://github.com/TooTallNate/util-deprecate"
+    },
+    {
+      "nombre": "xtend",
+      "versiones": "4.0.2",
+      "licencia": "MIT",
+      "sitio": "https://github.com/Raynos/xtend"
+    },
+    {
+      "nombre": "yaml",
+      "versiones": "2.9.1",
+      "licencia": "ISC",
+      "sitio": "https://eemeli.org/yaml/"
+    },
+    {
+      "nombre": "zod",
+      "versiones": "4.6.7",
+      "licencia": "MIT",
+      "sitio": "https://zod.dev"
+    }
+  ]
+}
