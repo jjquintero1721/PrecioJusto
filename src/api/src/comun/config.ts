@@ -15,6 +15,8 @@ const EsquemaConfig = z.object({
   NOMINATIM_URL: z.string().default('https://nominatim.openstreetmap.org'),
   CONTACTO_USER_AGENT: z.string().default('PrecioJusto/0.1 (proyecto academico)'),
   LIMITE_LECTURAS_POR_MINUTO: z.coerce.number().int().default(120),
+  /** Vida de la caché de comparaciones de cada réplica (ADR-0022); 0 la desactiva para medir su efecto. */
+  CACHE_COMPARACION_MS: z.coerce.number().int().min(0).default(30_000),
   /** Planes de pago de comercios (ADR-0028); se apaga sin afectar el resto de la plataforma. */
   PAGOS_HABILITADOS: z.enum(['true', 'false']).default('true'),
   /** Pasarela de pagos (ADR-0031): `wompi` (entorno de pruebas) si hay llaves de Wompi; si no, el simulador compatible con su API. */
