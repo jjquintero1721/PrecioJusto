@@ -33,10 +33,10 @@ module.exports = {
     },
     {
       name: 'nucleo-no-depende-de-modulos-opcionales',
-      comment: 'El núcleo no debe depender del módulo comercial (EC-05); el comercial depende del núcleo.',
+      comment: 'El núcleo no debe depender de los módulos opcionales comercial y de suscripciones (EC-05, ADR-0028); ellos dependen del núcleo.',
       severity: 'error',
       from: { path: '^src/api/src/modulos/(catalogo|establecimientos|precios|confianza|comparacion|identidad)/' },
-      to: { path: '^src/api/src/modulos/comercial/' },
+      to: { path: '^src/api/src/modulos/(comercial|suscripciones)/' },
     },
   ],
   options: {

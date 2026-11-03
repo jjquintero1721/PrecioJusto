@@ -22,6 +22,20 @@
       "when": 1792631954384,
       "tag": "0002_conflicto_de_precios",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1792731521366,
+      "tag": "0003_suscripciones",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1792733807247,
+      "tag": "0004_metodos_pago",
+      "breakpoints": true
     }
   ]
 }

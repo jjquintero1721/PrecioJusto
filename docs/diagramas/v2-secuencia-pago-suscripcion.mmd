@@ -1,0 +1,36 @@
+sequenceDiagram
+  autonumber
+  actor Co as Comercio
+  participant W as PWA (checkout)
+  participant P as Wompi (entorno de pruebas)
+  participant S as SuscripcionesServicio
+  participant DB as PostgreSQL
+  participant T as Worker (conciliación y renovación)
+
+  Co->>W: Elige plan, periodo y medio de pago y acepta los términos
+  W->>S: GET /pagos/configuracion
+  S->>P: GET /merchants/info (tokens de aceptación)
+  S-->>W: llave pública, términos y tokens
+  W->>P: POST /tokens/cards con la llave pública (la tarjeta nunca pasa por la API)
+  P-->>W: token, marca y últimos 4 dígitos
+  W->>S: POST /suscripciones {plan, periodo, pago: token o método guardado, Nequi o PSE}
+  S->>S: monto desde el catálogo (nunca del cliente)
+  S->>DB: suscripción y pago con referencia única
+  opt guardar la tarjeta
+    S->>P: POST /payment_sources (llave privada)
+    S->>DB: método de pago (fuente, marca, últimos 4)
+  end
+  S->>P: POST /transactions (firma de integridad, tokens de aceptación)
+  P-->>S: transacción (APPROVED, DECLINED o PENDING)
+  alt resultado definitivo
+    S->>DB: aplicar el resultado una sola vez (idempotente)
+  else PSE o pendiente
+    S-->>W: estado pendiente y dirección del banco
+    W->>P: El titular autoriza en su banco
+    P->>S: POST /pagos/eventos (evento firmado)
+    S->>DB: aplicar el resultado una sola vez
+  end
+  W->>S: GET /pagos/{referencia} hasta conocer el resultado
+  Note over T,DB: Respaldo: la tarea consulta las transacciones pendientes<br/>y cobra las renovaciones automáticas con la fuente guardada
+  T->>P: GET /transactions/{id} o POST /transactions con la fuente
+  T->>DB: aplica el resultado (idempotente)

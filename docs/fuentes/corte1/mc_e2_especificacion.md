@@ -4,27 +4,35 @@ subtitulo: Requisitos funcionales y no funcionales del núcleo, escenarios de ca
 codigo: MC-E2
 asignatura: Modelos de Calidad
 corte: "1"
-version: "1.0"
-fecha: 2026-10-21
+version: "1.2"
+fecha: 2026-10-23
 salida: entregables/corte1/calidad/MC_E2_Especificacion_Requisitos_Calidad_Datos.docx
 simulado: true
 historial:
   - version: "1.0"
     fecha: 2026-10-21
     descripcion: Versión inicial para el corte 1.
+  - version: "1.1"
+    fecha: 2026-10-22
+    descripcion: Modelo de ingresos freemium para comercios (ADR-0028 a ADR-0030) — requisitos RF-C08 a RF-C11, reglas RN-C05 a RN-C09, RNF-17 a RNF-20, escenarios EC-14 a EC-16 y nota de alcance.
+  - version: "1.2"
+    fecha: 2026-10-23
+    descripcion: Checkout propio con tarjeta, Nequi y PSE (ADR-0031) — RF-C12 y RF-C13, reglas RN-C10 y RN-C11, RNF-20 ajustado y trazabilidad.
 ---
 
 # Introducción
 
 ## Propósito
 
-Este documento especifica los requisitos funcionales y no funcionales del **núcleo** de la plataforma PrecioJusto (catálogo, registro colaborativo de precios, directorio de establecimientos y comparación), refina y prioriza los escenarios de calidad de referencia EC-01 a EC-06 de la guía, agrega los escenarios que el análisis identificó (EC-07 a EC-13), define las características de calidad de datos críticas según ISO/IEC 25012 y establece la matriz de trazabilidad entre requisitos, escenarios, decisiones de arquitectura y pruebas. Corresponde al entregable 2 de Modelos de Calidad (corte 1).
+Este documento especifica los requisitos funcionales y no funcionales del **núcleo** de la plataforma PrecioJusto (catálogo, registro colaborativo de precios, directorio de establecimientos y comparación), refina y prioriza los escenarios de calidad de referencia EC-01 a EC-06 de la guía, agrega los escenarios que el análisis identificó (EC-07 a EC-16), define las características de calidad de datos críticas según ISO/IEC 25012 y establece la matriz de trazabilidad entre requisitos, escenarios, decisiones de arquitectura y pruebas. Corresponde al entregable 2 de Modelos de Calidad (corte 1).
 
 ## Alcance del producto
 
 PrecioJusto es una plataforma **informativa** que permite registrar, consultar y comparar precios de productos de consumo masivo entre tiendas de barrio, minimercados y supermercados de Armenia y el Quindío. Los requisitos del **módulo comercial** (perfiles de comercio, precios oficiales y promociones) se enuncian de forma preliminar en la @sec:comercial porque condicionan decisiones del núcleo, pero se especifican en detalle en el corte 2 (análisis de impacto, AS2-E4).
 
-**Fuera del alcance** (guía, §4.3): venta en línea, carrito, pagos, pedidos, domicilios, recomendaciones basadas en perfilamiento y cualquier función de intermediación comercial. Tampoco se pretende constituir un sistema oficial de precios.
+**Fuera del alcance** (guía, §4.3): venta en línea, carrito, pagos entre consumidores y comercios, pedidos, domicilios, recomendaciones basadas en perfilamiento y cualquier función de intermediación comercial. Tampoco se pretende constituir un sistema oficial de precios.
+
+**Modelo de ingresos** (ADR-0028). La plataforma se sostiene con un modelo *freemium* para comercios: consultar, comparar, registrar precios, reclamar y verificar un establecimiento y publicar precios oficiales y promociones es gratuito; los planes de pago (Comercio y Multisede) solo amplían la escala —más establecimientos por cuenta y más promociones activas— y nunca la posición en la comparación ni la verificación. El equipo interpreta que la exclusión de «pagos» de la guía se refiere a los pagos entre consumidores y comercios y no al pago de un servicio de la plataforma; esta ampliación queda **sujeta a la aprobación del docente**. Mientras tanto, la función es opcional (se desactiva sin afectar el resto) y opera solo con el entorno de pruebas de la pasarela, sin dinero real.
 
 ## Definiciones
 
@@ -36,6 +44,10 @@ Tabla: Glosario del dominio {#tab:glosario}
 | Presentación | Variante concreta de un producto con contenido neto y unidad (p. ej., «Arroz Diana 500 g»); puede tener código GTIN/EAN. |
 | Establecimiento | Entrada del directorio con nombre, tipo y ubicación; puede crearla un reportante y está sujeta a moderación. |
 | Perfil de comercio | Reclamo voluntario de un establecimiento por su dueño (módulo comercial). |
+| Plan | Conjunto de límites de una cuenta de comercio: Esencial (gratuito), Comercio o Multisede (ADR-0028). |
+| Suscripción | Contratación prepagada de un plan por un periodo mensual o anual; al vencer, la cuenta vuelve a Esencial (ADR-0029). |
+| Pasarela de pagos | Servicio externo que procesa el pago de una suscripción (Wompi, solo en entorno de pruebas). |
+| Método de pago guardado | Tarjeta o cuenta Nequi registrada como fuente de pago en la pasarela; la plataforma solo conserva datos para mostrarla. |
 | Reporte de precio | Observación de un precio de una presentación en un establecimiento, en una fecha, por un reportante. |
 | Confirmación / refutación | Voto de otro usuario que declara haber visto (o no) el mismo precio. |
 | Precio vigente | Precio que la plataforma presenta como actual para una presentación en un establecimiento, con su nivel de confianza. |
@@ -126,6 +138,24 @@ Tabla: Requisitos preliminares del módulo comercial (se especifican en el corte
 | RF-C05 | Presentar las promociones separadas y etiquetadas, sin alterar el orden de la comparación. | M |
 | RF-C06 | Alertas de bajada de precio para productos seguidos por el consumidor (opcional, se decide por ADR). | C |
 | RF-C07 | Responder o disputar precios reportados sobre su negocio. | S |
+| RF-C08 | Consultar los planes disponibles, sus precios y sus límites. | M |
+| RF-C09 | Contratar o renovar un plan pagando un periodo mensual o anual a través de la pasarela de pagos (entorno de pruebas). | M |
+| RF-C10 | Consultar el plan vigente, su fecha de vencimiento y el historial de pagos, y cancelar la renovación. | S |
+| RF-C11 | Aplicar los límites del plan vigente al reclamo de establecimientos y a las promociones activas. | M |
+| RF-C12 | Guardar, listar, elegir como predeterminado y eliminar métodos de pago (tarjeta o Nequi) y consultar el historial de pagos por páginas. | S |
+| RF-C13 | Activar o desactivar la renovación automática del plan con un método de pago guardado. | C |
+
+Tabla: Reglas de negocio de la suscripción {#tab:reglas-suscripcion}
+
+| ID | Regla | ADR |
+|:---:|---|:---:|
+| RN-C05 | **Planes y límites:** Esencial ($0): 1 establecimiento verificado y 3 promociones activas por establecimiento; Comercio ($29.900 al mes o $299.000 al año, antes de IVA): 3 y 20; Multisede ($79.900 al mes o $799.000 al año): 15 y 20. Una cuenta sin suscripción vigente tiene el plan Esencial. Los precios son hipótesis por validar con comercios. | ADR-0028 |
+| RN-C06 | **Neutralidad del plan:** ningún dato de planes, suscripciones o pagos interviene en el orden de la comparación, en la verificación de un establecimiento ni en la insignia «Comercio verificado» (refuerza RN-12). | ADR-0028, ADR-0013 |
+| RN-C07 | **Vigencia:** un pago aprobado extiende la vigencia un mes o doce meses contados desde la fecha de fin vigente (o desde el pago, si ya venció). Cancelar impide nuevos pagos del periodo pero conserva los beneficios hasta la fecha de fin. | ADR-0029 |
+| RN-C08 | **Vencimiento:** al llegar la fecha de fin, la cuenta vuelve a Esencial sin perder datos; los establecimientos que excedan el límite conservan su verificación y sus precios publicados pero quedan en solo lectura, y las promociones que excedan el límite se pausan, empezando por las más recientes. | ADR-0029 |
+| RN-C10 | **Métodos guardados:** máximo cinco por cuenta; el primero queda como predeterminado y, al eliminar el predeterminado, lo reemplaza el más reciente. Solo se guardan la fuente de pago de la pasarela, la marca y los últimos cuatro dígitos (o el celular enmascarado); los datos de una tarjeta no se editan. | ADR-0031 |
+| RN-C11 | **Renovación automática:** solo con tarjeta o Nequi guardados (PSE es un pago único); se cobra dentro de las 24 horas previas al fin del periodo, sin cobros simultáneos, con un reintento a las 8 horas tras un rechazo y como máximo dos intentos. | ADR-0031 |
+| RN-C09 | **Integridad de los pagos:** el monto se calcula en el servidor a partir del plan y el periodo; cada pago tiene una referencia única y se aplica una sola vez; un evento de la pasarela solo se acepta con firma válida y con monto y moneda iguales a los del pago preparado. | ADR-0030 |
 
 # Requisitos no funcionales {#sec:rnf}
 
@@ -149,6 +179,10 @@ Tabla: Requisitos no funcionales {#tab:rnf}
 | RNF-14 | Flexibilidad — instalabilidad | El sistema completo se levanta con un solo comando (`docker compose up`) con datos semilla. | — |
 | RNF-15 | Mantenibilidad — capacidad de prueba | Cobertura de líneas ≥ 90 % en el paquete de dominio y ≥ 70 % global; reglas de negocio desarrolladas con TDD. | — |
 | RNF-16 | Seguridad — autenticidad y responsabilidad | Autenticación con tokens de corta duración, roles, y bitácora de auditoría de toda acción de moderación. | — |
+| RNF-17 | Seguridad — autenticidad | El 100 % de los eventos de pago con firma inválida se rechaza sin cambiar ningún estado. | EC-14 |
+| RNF-18 | Fiabilidad — madurez (integridad de los cobros) | Ningún pago se aplica más de una vez, aunque el evento se repita o coincida con la conciliación. | EC-15 |
+| RNF-19 | Fiabilidad — tolerancia a fallos | Si la pasarela no responde, la comparación, el registro de precios y el módulo comercial siguen operando. | EC-16 |
+| RNF-20 | Seguridad — confidencialidad | La plataforma no recibe ni almacena datos de tarjetas: el navegador las tokeniza directamente en la pasarela; las llaves de la pasarela solo existen en variables de entorno y el despliegue académico usa exclusivamente llaves de prueba. | — |
 
 ## Restricciones
 
@@ -156,7 +190,7 @@ Tabla: Restricciones del proyecto {#tab:restricciones}
 
 | ID | Restricción | Origen |
 |:---:|---|---|
-| R-01 | La plataforma es informativa; nada de ventas, pagos, pedidos ni domicilios. | Guía §4.3 |
+| R-01 | La plataforma es informativa; nada de ventas de productos, pagos entre consumidores y comercios, pedidos ni domicilios. El cobro de planes a comercios (ADR-0028) es una ampliación sujeta a la aprobación del docente. | Guía §4.3 |
 | R-02 | Tratamiento de datos personales conforme a la Ley 1581 de 2012 y el Decreto 1074 de 2015 (autorización, finalidad, política, consultas y reclamos). | Guía §12 |
 | R-03 | Información de precios y promociones con consideración de la Ley 1480 de 2011 (Estatuto del Consumidor). | Guía §12 |
 | R-04 | Términos y condiciones con aceptación electrónica conforme a la Ley 527 de 1999. | Guía §12 |
@@ -165,6 +199,7 @@ Tabla: Restricciones del proyecto {#tab:restricciones}
 | R-07 | Despliegue de bajo costo, ejecutable localmente con un solo comando. | Decisión del equipo |
 | R-08 | Equipo de 2 integrantes y un periodo académico; stack TypeScript. | Contexto |
 | R-09 | Accesibilidad con referencia a WCAG 2.2 AA. | Guía §12 |
+| R-10 | Pagos solo en el entorno de pruebas de la pasarela: sin dinero real ni afiliación comercial. | Decisión del equipo (proyecto académico) |
 
 # Escenarios de calidad refinados {#sec:escenarios}
 
@@ -181,7 +216,7 @@ Tabla: Escenarios de referencia refinados (EC-01 a EC-06) {#tab:ec-ref}
 | EC-05 | Se incorpora el módulo comercial | Tras el corte 2 | Cambio implementado | Componentes modificados registrados; sin rediseño estructural; ≤ 20 % de los archivos del núcleo modificados; desviación del esfuerzo ≤ 30 % | Se cuantifica «sin rediseño estructural» para poder verificarlo con Git |
 | EC-06 | Comercio publica una promoción | Operación normal | La comparación conserva su orden | Orden solo por criterios declarados; contenido promocional distinguible en el 100 % de los casos (prueba automatizada de invariancia) | Se especifica cómo se verifica |
 
-Tabla: Escenarios nuevos identificados por el equipo (EC-07 a EC-13) {#tab:ec-nuevos}
+Tabla: Escenarios nuevos identificados por el equipo (EC-07 a EC-16) {#tab:ec-nuevos}
 
 | ID | Atributo | Fuente / estímulo | Entorno | Respuesta | Medida |
 |:---:|---|---|---|---|---|
@@ -192,6 +227,9 @@ Tabla: Escenarios nuevos identificados por el equipo (EC-07 a EC-13) {#tab:ec-nu
 | EC-11 | Adecuación funcional — equidad | Comercio solicita corregir un precio de su negocio | Operación normal | El precio queda marcado «en revisión» y entra a la cola de moderación | Marca en ≤ 1 min; primera respuesta ≤ 48 h |
 | EC-12 | Seguridad — resistencia | Una cuenta o script envía una ráfaga de reportes | Operación normal | Rechazo con HTTP 429 | 100 % de los excesos rechazados; p95 de consulta sin degradación > 10 % |
 | EC-13 | Capacidad de interacción — inclusividad | Persona con baja visión o que navega con teclado usa los flujos principales | Navegador móvil y de escritorio | Interfaz operable y perceptible | 0 violaciones críticas/graves (axe-core) en registro, comparación y mapa; contraste ≥ 4,5:1 |
+| EC-14 | Seguridad — autenticidad | Un tercero envía un evento de pago falsificado para activar un plan | Operación normal | El evento se rechaza (HTTP 401) | 100 % de los eventos con firma inválida rechazados; 0 cambios de estado |
+| EC-15 | Fiabilidad — integridad de los cobros | El mismo evento de pago llega varias veces y la conciliación consulta el mismo pago | Reintentos de la pasarela | Cada pago se aplica una sola vez | 0 periodos acreditados de más |
+| EC-16 | Fiabilidad — tolerancia a fallos | La pasarela de pagos no responde | Operación normal | Solo el pago falla, con un aviso al comercio | Comparación y registro disponibles el 100 % del tiempo de la falla |
 
 ## Priorización mediante árbol de utilidad
 
@@ -214,6 +252,9 @@ Tabla: Priorización de escenarios {#tab:prioridad}
 | EC-12 | M | B | 11 | Limitación de tasa |
 | EC-08 | M | B | 12 | Degradación elegante |
 | EC-13 | M | B | 13 | Diseño de interfaz |
+| EC-14 | A | M | 14 | Se agrega con el modelo de ingresos (corte 3) |
+| EC-15 | A | M | 15 | Idempotencia de los cobros |
+| EC-16 | M | B | 16 | La pasarela queda detrás de un puerto |
 
 # Calidad de datos (ISO/IEC 25012) {#sec:datos}
 
@@ -298,6 +339,13 @@ Tabla: Matriz de trazabilidad requisito → escenario → decisión → prueba {
 | RNF-13 | EC-13 | ADR-0006 | PA-ACC-01 (axe-core), revisión manual |
 | RNF-14 | — | ADR-0017 | PS-00 (arranque desde cero) |
 | RNF-15 | — | ADR-0006 | Informe de cobertura |
+| RF-C08, RF-C09, RF-C10, RN-C05, RN-C07, RN-C08 | — | ADR-0028, ADR-0029 | PU-SUS-01..08, PI-SUS-01..02, PS-07 |
+| RF-C11, RN-C06 | EC-06 | ADR-0028, ADR-0013 | PU-SUS (límites), PS-06 |
+| RN-C09, RNF-17, RNF-18 | EC-14, EC-15 | ADR-0030 | PI-PAG-01, PI-PAG-02 |
+| RNF-19 | EC-16 | ADR-0029 | PI-PAG-03 |
+| RNF-20 | — | ADR-0029, ADR-0031 | PA-SEC-01 (revisión de secretos y configuración), PI-SUS-01 (ningún número de tarjeta en la base) |
+| RF-C12, RN-C10 | — | ADR-0031 | PU-MDP-01..05, PI-MDP-01, PI-MDP-02, PI-SUS-06 |
+| RF-C13, RN-C11 | EC-15 | ADR-0031 | PU-REN-01..04, PI-MDP-03, PI-MDP-04 |
 
 # Referencias {-}
 

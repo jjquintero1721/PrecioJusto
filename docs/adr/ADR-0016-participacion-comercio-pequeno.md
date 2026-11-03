@@ -1,6 +1,6 @@
 # ADR-0016: Participación del comercio pequeño y corrección de información
 
-- **Estado:** Aceptado (la corrección es parte del núcleo; los mecanismos de publicación se implementan en el corte 3)
+- **Estado:** Aceptado (la corrección es parte del núcleo; los mecanismos de publicación se implementan en el corte 3); modificado parcialmente por ADR-0028 (planes de pago para comercios)
 - **Fecha:** 2026-10-21
 - **Escenarios relacionados:** EC-11, EC-02, EC-06
 - **Pregunta de diseño:** 6 — ¿Cómo participa un comercio pequeño que no cuenta con sistema de punto de venta ni con tiempo para mantener sus precios actualizados?

@@ -13,14 +13,16 @@ import { DB, type Db } from './infra/db';
 import { InfraModulo } from './infra/infra.modulo';
 import { ConfianzaModulo, ConfianzaServicio } from './modulos/confianza';
 import { PreciosModulo, ProyectorPrecioVigente } from './modulos/precios';
+import { SuscripcionesModulo, SuscripcionesServicio } from './modulos/suscripciones';
 
-@Module({ imports: [InfraModulo, PreciosModulo, ConfianzaModulo] })
+@Module({ imports: [InfraModulo, PreciosModulo, ConfianzaModulo, SuscripcionesModulo] })
 class WorkerModulo {}
 
 export const TAREAS = {
   decaimiento: { cron: '*/15 * * * *', descripcion: 'Recalcula estados por el paso del tiempo' },
   reputacion: { cron: '5 * * * *', descripcion: 'Recalcula la reputación derivada de los reportantes' },
   independencia: { cron: '30 3 * * *', descripcion: 'Agrupa cuentas no independientes (RN-08)' },
+  suscripciones: { cron: '*/15 * * * *', descripcion: 'Vence suscripciones y concilia pagos pendientes (ADR-0029)' },
 } as const;
 
 /** Recalcula los pares cuya proyección puede haber cambiado de estado por el decaimiento temporal. */
@@ -56,6 +58,12 @@ async function principal(): Promise<void> {
     const pares = await confianza.detectarGruposNoIndependientes();
     for (const p of pares) await db.transaction((tx) => proyector.recalcular(tx, p.presentacionId, p.establecimientoId, reloj.ahora()));
     log.log(`Independencia: ${pares.length} pares recalculados`);
+  });
+  const suscripciones = app.get(SuscripcionesServicio);
+  await boss.work('suscripciones', async () => {
+    if (!suscripciones.habilitado) return;
+    const r = await suscripciones.tareaPeriodica();
+    log.log(`Suscripciones: ${r.vencidas} vencidas, ${r.conciliados} pagos conciliados, ${r.abandonados} abandonados`);
   });
   log.log('Trabajador iniciado');
 

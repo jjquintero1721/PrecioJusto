@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 
 /** Rutas por fragmento (#/comparar?q=arroz): funcionan sin configurar el servidor y sin conexión. */
-export type Vista = 'inicio' | 'comparar' | 'registrar' | 'cuenta' | 'moderacion';
-const VISTAS: Vista[] = ['inicio', 'comparar', 'registrar', 'cuenta', 'moderacion'];
+export type Vista = 'inicio' | 'comparar' | 'registrar' | 'cuenta' | 'moderacion' | 'pago';
+const VISTAS: Vista[] = ['inicio', 'comparar', 'registrar', 'cuenta', 'moderacion', 'pago'];
 
 export interface Ruta {
   vista: Vista;

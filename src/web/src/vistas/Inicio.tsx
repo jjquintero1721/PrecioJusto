@@ -2,6 +2,7 @@ import { BadgeCheck, CircleCheck, Clock, EyeOff, Lock, Plus, Scale, Search, Shie
 import { useState, type FormEvent } from 'react';
 import { EstadoPrecio, EtiquetaPrecio } from '../componentes';
 import { enlace, ir } from '../rutas';
+import { SeccionPlanes } from './Planes';
 
 const ATAJOS = ['arroz', 'huevos', 'aceite', 'panela', 'tomate'];
 
@@ -24,6 +25,7 @@ const PREGUNTAS: Array<[string, string]> = [
   ],
   ['¿Guardan mi ubicación?', 'No. Tu ubicación se usa en tu teléfono para sugerir tiendas cercanas y se envía redondeada solo al consultar. Si prefieres, eliges un barrio y listo.'],
   ['¿Qué hago si tengo una tienda y un precio está mal?', 'Abre el precio y toca «Soy el comercio». No necesitas cuenta: el precio queda marcado «en revisión» y un moderador responde en máximo 48 horas.'],
+  ['¿Los comercios pagan por aparecer o por salir primero?', 'No. Aparecer, ser verificado y publicar precios oficiales es gratis, y el orden de la comparación nunca depende de un pago. Los planes de pago solo dan más espacio: administrar varios locales y tener más promociones activas a la vez.'],
   ['¿Funciona sin señal?', 'Sí. Si registras un precio sin conexión, se guarda en el teléfono y se envía solo cuando vuelve la señal, sin duplicarse.'],
 ];
 
@@ -231,6 +233,8 @@ export function Inicio() {
           </div>
         </div>
       </section>
+
+      <SeccionPlanes />
 
       <section className="seccion" aria-labelledby="titulo-preguntas" style={{ paddingTop: 0 }}>
         <div className="contenedor">

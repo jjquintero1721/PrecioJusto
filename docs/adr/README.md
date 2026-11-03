@@ -21,7 +21,7 @@ Estados posibles: `Propuesto`, `Aceptado`, `Rechazado`, `Obsoleto`, `Reemplazado
 | [0013](ADR-0013-neutralidad-orden.md) | Neutralidad del orden de la comparación | Aceptado |
 | [0014](ADR-0014-inmediato-vs-diferido.md) | Qué responde de inmediato y qué se actualiza con retraso | Aceptado |
 | [0015](ADR-0015-datos-iniciales.md) | Datos iniciales y arranque en frío | Aceptado |
-| [0016](ADR-0016-participacion-comercio-pequeno.md) | Participación del comercio pequeño y corrección de información | Aceptado |
+| [0016](ADR-0016-participacion-comercio-pequeno.md) | Participación del comercio pequeño y corrección de información | Aceptado; modificado parcialmente por ADR-0028 |
 | [0017](ADR-0017-despliegue-ci.md) | Despliegue con Docker Compose en IaaS e integración continua | Aceptado |
 | [0018](ADR-0018-privacidad-ubicacion.md) | Privacidad de la ubicación | Aceptado |
 | [0019](ADR-0019-seguridad-roles-limites.md) | Autenticación, roles, límites de aportes y moderación auditada | Aceptado |
@@ -33,3 +33,7 @@ Estados posibles: `Propuesto`, `Aceptado`, `Rechazado`, `Obsoleto`, `Reemplazado
 | [0025](ADR-0025-neutralidad-promociones.md) | Neutralidad de la comparación frente a las promociones | Propuesto |
 | [0026](ADR-0026-alertas-bajada-precio.md) | Alertas de bajada de precio — aplazadas | Rechazado para este periodo |
 | [0027](ADR-0027-reclamo-perfil-comercio.md) | Verificación del reclamo de perfil de comercio | Propuesto |
+| [0028](ADR-0028-modelo-ingresos-freemium.md) | Modelo de ingresos freemium para comercios | Aceptado (alcance sujeto a aprobación del docente) |
+| [0029](ADR-0029-suscripcion-prepagada-pasarela.md) | Suscripción prepagada con pasarela detrás de un puerto (Wompi en sandbox) | Aceptado; reemplazado parcialmente por ADR-0031 |
+| [0030](ADR-0030-confirmacion-pagos-eventos.md) | Confirmación de pagos: verificación de eventos e idempotencia | Aceptado |
+| [0031](ADR-0031-checkout-propio-wompi.md) | Checkout propio con la API de Wompi, métodos guardados y renovación automática | Aceptado |

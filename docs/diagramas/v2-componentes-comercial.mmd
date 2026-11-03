@@ -1,16 +1,17 @@
-flowchart TB
-  pwa["<b>PWA</b><br/>[Contenedor]<br/>+ vista «Mi comercio»"]:::externo
-  db[("<b>PostgreSQL + PostGIS</b><br/>+ perfil_comercio, precio_oficial, promocion")]:::externo
+flowchart LR
+  pwa["<b>PWA</b><br/>[Contenedor]<br/>+ «Mi comercio» y planes"]:::externo
+  db[("<b>PostgreSQL + PostGIS</b><br/>+ perfil_comercio, precio_oficial, promocion,<br/>suscripcion, pago, evento_pago, metodo_pago")]:::externo
+  wompi["<b>Wompi (sandbox)</b><br/>[Sistema externo]"]:::externo
 
   subgraph api["API de la plataforma [Contenedor] — arquitectura v2"]
     direction TB
-    subgraph nucleo["Núcleo (sin dependencias hacia el módulo comercial)"]
+    subgraph nucleo["Núcleo (sin dependencias hacia los módulos opcionales)"]
       direction TB
       proyector["<b>ProyectorPrecioVigente</b><br/>[precios]"]:::componente
       puertoEv["<b>FuenteEvidencias</b><br/>[Puerto de extensión, precios]<br/>evidencias adicionales por par"]:::puerto
       comparacion["<b>ComparacionServicio</b><br/>[comparacion]"]:::componente
       puertoPromo["<b>ProveedorPromociones</b><br/>[Puerto de extensión, comparación]<br/>promociones vigentes por producto"]:::puerto
-      dominio["<b>Dominio</b><br/>confianza (+ evidencia «oficial»),<br/>orden (sin cambios), promociones (nuevo)"]:::dominio
+      dominio["<b>Dominio</b><br/>confianza (+ evidencia «oficial»), orden (sin cambios),<br/>promociones (nuevo), suscripciones (nuevo)"]:::dominio
     end
     subgraph comercial["Módulo comercial (nuevo)"]
       direction TB
@@ -21,12 +22,24 @@ flowchart TB
       adEv["<b>EvidenciasOficiales</b><br/>[Adaptador de FuenteEvidencias]"]:::nuevo
       adPromo["<b>PromocionesVigentes</b><br/>[Adaptador de ProveedorPromociones]"]:::nuevo
     end
+    subgraph suscripciones["Módulo de suscripciones (nuevo, opcional)"]
+      direction TB
+      ctrlSus["<b>SuscripcionesControlador</b><br/>planes, checkout, métodos de pago,<br/>renovación, historial, eventos"]:::nuevo
+      limites["<b>LimitesPlan</b><br/>[Servicio]<br/>límites del plan vigente de una cuenta"]:::nuevo
+      puertoPago["<b>PasarelaPagos</b><br/>[Puerto]<br/>términos, fuentes, transacciones, PSE"]:::puerto
+      adWompi["<b>PasarelaWompi</b><br/>[Adaptador, entorno de pruebas]"]:::nuevo
+      adSim["<b>PasarelaSimulada</b><br/>[Simulador compatible, sin llaves]"]:::nuevo
+      tarea["<b>VencimientosYConciliacion</b><br/>[Worker cada 15 min: vence, renueva, concilia]"]:::nuevo
+    end
   end
 
   pwa --> ctrl
+  pwa --> ctrlSus
   ctrl --> perfil
   ctrl --> oficial
   ctrl --> promo
+  perfil -- "¿cabe otro establecimiento?" --> limites
+  promo -- "¿cabe otra promoción?" --> limites
   oficial -- "recalcula el par<br/>(misma transacción)" --> proyector
   proyector --> puertoEv
   adEv -. "implementa" .-> puertoEv
@@ -35,11 +48,21 @@ flowchart TB
   proyector --> dominio
   promo --> dominio
   comparacion --> dominio
+  ctrlSus --> puertoPago
+  tarea --> puertoPago
+  adWompi -. "implementa" .-> puertoPago
+  adSim -. "implementa" .-> puertoPago
+  adWompi --> wompi
+  pwa -- "tokeniza la tarjeta" --> wompi
+  ctrlSus --> dominio
+  limites --> dominio
   oficial --> db
   promo --> db
   perfil --> db
   adEv --> db
   adPromo --> db
+  ctrlSus --> db
+  tarea --> db
 
   classDef componente fill:#85BBF0,stroke:#5D82A8,color:#000000
   classDef puerto fill:#ffffff,stroke:#2E6295,stroke-width:2px,stroke-dasharray: 4 3,color:#000000
@@ -49,3 +72,4 @@ flowchart TB
   style api fill:#ffffff,stroke:#2E6295
   style nucleo fill:#F4F8FC,stroke:#2E6295,stroke-dasharray: 5 5
   style comercial fill:#F2F8EE,stroke:#548235,stroke-dasharray: 5 5
+  style suscripciones fill:#F2F8EE,stroke:#548235,stroke-dasharray: 5 5

@@ -6,3 +6,5 @@ export * from './anomalias';
 export * from './coincidencia';
 export * from './geo';
 export * from './orden';
+export * from './suscripciones';
+export * from './metodos-pago';

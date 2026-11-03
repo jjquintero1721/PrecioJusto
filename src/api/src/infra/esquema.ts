@@ -250,3 +250,82 @@ export const auditoria = pgTable('auditoria', {
   despues: jsonb('despues'),
   en: timestamp('en', { withTimezone: true }).notNull().defaultNow(),
 });
+
+/* Suscripciones prepagadas de comercios (ADR-0028 a ADR-0030). El núcleo no lee estas tablas. */
+
+export const suscripcion = pgTable(
+  'suscripcion',
+  {
+    id: id(),
+    usuarioId: uuid('usuario_id')
+      .notNull()
+      .references(() => usuario.id, { onDelete: 'cascade' }),
+    plan: text('plan').notNull(),
+    periodo: text('periodo').notNull(),
+    estado: text('estado').notNull().default('pendiente_pago'),
+    vigenteHasta: timestamp('vigente_hasta', { withTimezone: true }),
+    canceladaEn: timestamp('cancelada_en', { withTimezone: true }),
+    /** RN-C11: cobro automático del periodo siguiente con un método guardado (ADR-0031). */
+    renovacionAutomatica: boolean('renovacion_automatica').notNull().default(false),
+    metodoPagoId: uuid('metodo_pago_id'),
+    creadoEn: creadoEn(),
+  },
+  (t) => [index('suscripcion_usuario').on(t.usuarioId, t.estado)],
+);
+
+export const pago = pgTable(
+  'pago',
+  {
+    id: id(),
+    suscripcionId: uuid('suscripcion_id')
+      .notNull()
+      .references(() => suscripcion.id, { onDelete: 'cascade' }),
+    referencia: text('referencia').notNull().unique(),
+    montoCentavos: integer('monto_centavos').notNull(),
+    moneda: text('moneda').notNull(),
+    pasarela: text('pasarela').notNull(),
+    transaccionId: text('transaccion_id'),
+    /** CARD, NEQUI, PSE o el método guardado usado. */
+    metodo: text('metodo'),
+    periodo: text('periodo'),
+    automatico: boolean('automatico').notNull().default(false),
+    urlPagoAsincrono: text('url_pago_asincrono'),
+    estado: text('estado').notNull().default('pendiente'),
+    aplicadoEn: timestamp('aplicado_en', { withTimezone: true }),
+    creadoEn: creadoEn(),
+  },
+  (t) => [index('pago_pendiente').on(t.estado, t.creadoEn)],
+);
+
+export const eventoPago = pgTable('evento_pago', {
+  id: id(),
+  /** Transacción y estado: un mismo evento repetido por la pasarela se registra una sola vez (ADR-0030). */
+  clave: text('clave').notNull().unique(),
+  pagoId: uuid('pago_id').references(() => pago.id, { onDelete: 'cascade' }),
+  carga: jsonb('carga').notNull(),
+  recibidoEn: timestamp('recibido_en', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** RN-C10: métodos guardados. Solo datos para mostrarlos; la tarjeta completa la guarda la pasarela (ADR-0031). */
+export const metodoPago = pgTable(
+  'metodo_pago',
+  {
+    id: id(),
+    usuarioId: uuid('usuario_id')
+      .notNull()
+      .references(() => usuario.id, { onDelete: 'cascade' }),
+    tipo: text('tipo').notNull(),
+    /** Identificador de la fuente de pago en la pasarela. */
+    fuenteId: text('fuente_id'),
+    /** Token de Nequi mientras el titular acepta la suscripción en su aplicación. */
+    tokenPendiente: text('token_pendiente'),
+    estado: text('estado').notNull().default('activo'),
+    marca: text('marca'),
+    ultimos4: text('ultimos4'),
+    telefono: text('telefono'),
+    predeterminado: boolean('predeterminado').notNull().default(false),
+    creadoEn: creadoEn(),
+    eliminadoEn: timestamp('eliminado_en', { withTimezone: true }),
+  },
+  (t) => [index('metodo_pago_usuario').on(t.usuarioId)],
+);

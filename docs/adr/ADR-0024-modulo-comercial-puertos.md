@@ -28,4 +28,4 @@ Se propone la **alternativa 3**:
 
 - **Positivas:** el núcleo no depende del módulo comercial (verificable en CI); el cambio de precio oficial actualiza la proyección en la misma transacción (EC-02).
 - **Negativas:** la proyección consulta un puerto adicional en cada recálculo (costo acotado: una consulta indexada por par).
-- **Medición:** el análisis de impacto (AS2-E4) predice entre 12 y 13 archivos del núcleo modificados (≤ 20 % de 66); el contraste con lo real se hace con `git diff pre-modulo-comercial..HEAD` en el corte 3.
+- **Medición:** el análisis de impacto (AS2-E4, versión 1.1) predice 13 archivos del núcleo modificados por el módulo comercial (18,8 % de 69, línea base `fin-rediseno-web`) y 2 más por la ampliación del modelo de ingresos (ADR-0028); el contraste con lo real se hace con `git diff fin-rediseno-web..HEAD` en el corte 3.

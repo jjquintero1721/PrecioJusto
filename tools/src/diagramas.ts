@@ -1,51 +1,60 @@
 /**
  * Renderiza los diagramas Mermaid de docs/diagramas/*.mmd a PNG en docs/diagramas/render/.
- * Usa el navegador Chromium del sistema (Edge o Chrome) o el indicado en PUPPETEER_EXECUTABLE_PATH.
+ * Usa Mermaid dentro de un navegador controlado por Playwright: Edge o Chrome instalados en el sistema,
+ * o el Chromium de Playwright (`pnpm exec playwright install chromium`). Se eligió Playwright en lugar de
+ * mermaid-cli porque su versión de Puppeteer dejó de poder lanzar las versiones recientes de Edge.
  * Uso: pnpm docs:diagramas [nombre ...]
  */
-import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
-import os from 'node:os';
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { chromium, type Browser } from '@playwright/test';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DIR = path.join(RAIZ, 'docs', 'diagramas');
 const SALIDA = path.join(DIR, 'render');
+const MERMAID = createRequire(import.meta.url).resolve('mermaid/dist/mermaid.min.js');
 
-const NAVEGADORES = [
-  process.env.PUPPETEER_EXECUTABLE_PATH,
-  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
-  'C:/Program Files/Google/Chrome/Application/chrome.exe',
-  '/usr/bin/chromium',
-  '/usr/bin/google-chrome',
-  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-].filter((r): r is string => Boolean(r));
-
-function configuracionPuppeteer(): string {
-  const navegador = NAVEGADORES.find((r) => existsSync(r));
-  if (!navegador) throw new Error('No se encontró un navegador Chromium; defina PUPPETEER_EXECUTABLE_PATH');
-  const ruta = path.join(os.tmpdir(), 'pj-puppeteer.json');
-  writeFileSync(ruta, JSON.stringify({ executablePath: navegador, args: ['--no-sandbox'] }));
-  return ruta;
+async function abrirNavegador(): Promise<Browser> {
+  for (const channel of ['msedge', 'chrome', undefined]) {
+    try {
+      return await chromium.launch({ channel });
+    } catch {
+      /* se prueba el siguiente */
+    }
+  }
+  throw new Error('No se encontró un navegador: instale Edge o Chrome, o ejecute `pnpm exec playwright install chromium`');
 }
 
-const configMermaid = path.join(DIR, 'mermaid.config.json');
-const puppeteer = configuracionPuppeteer();
+const configMermaid: unknown = JSON.parse(readFileSync(path.join(DIR, 'mermaid.config.json'), 'utf8'));
 const filtro = new Set(process.argv.slice(2));
 mkdirSync(SALIDA, { recursive: true });
 
 const fuentes = readdirSync(DIR).filter((n) => n.endsWith('.mmd') && (filtro.size === 0 || filtro.has(path.basename(n, '.mmd'))));
+const navegador = await abrirNavegador();
+const pagina = await navegador.newPage({ deviceScaleFactor: 2 });
+await pagina.setContent('<!doctype html><html><body style="margin:0;background:#fff"><div id="d"></div></body></html>');
+await pagina.addScriptTag({ path: MERMAID });
+
 let renderizados = 0;
 for (const nombre of fuentes) {
   const entrada = path.join(DIR, nombre);
   const png = path.join(SALIDA, nombre.replace(/\.mmd$/, '.png'));
   if (filtro.size === 0 && existsSync(png) && statSync(png).mtimeMs > statSync(entrada).mtimeMs) continue;
   console.log(`→ ${nombre}`);
-  // En Windows mmdc es un .cmd y requiere shell, por lo que las rutas con espacios se citan.
-  const enShell = process.platform === 'win32';
-  const args = ['-p', puppeteer, '-c', configMermaid, '-i', entrada, '-o', png, '-s', '2', '-b', 'white'];
-  execFileSync('mmdc', enShell ? args.map((a) => `"${a}"`) : args, { stdio: 'inherit', shell: enShell });
+  const codigo = readFileSync(entrada, 'utf8');
+  await pagina.evaluate(
+    async ([texto, config]) => {
+      const m = (window as unknown as { mermaid: { initialize: (c: unknown) => void; render: (id: string, t: string) => Promise<{ svg: string }> } }).mermaid;
+      m.initialize({ startOnLoad: false, ...(config as object) });
+      const { svg } = await m.render('g', texto);
+      document.getElementById('d')!.innerHTML = svg;
+    },
+    [codigo, configMermaid] as const,
+  );
+  await pagina.locator('#d svg').screenshot({ path: png });
   renderizados++;
 }
+await navegador.close();
 console.log(`${renderizados} diagrama(s) renderizado(s), ${fuentes.length - renderizados} sin cambios.`);
