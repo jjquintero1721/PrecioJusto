@@ -1,0 +1,45 @@
+# pc01-ec04-corte3-r2 — 2026-11-03T14:05Z
+# Entorno: Windows 11, 16 CPU lógicas, Docker Desktop; k6 2.3.0 en contenedor en la misma máquina; 2 réplicas de la API, PostGIS 16, Caddy.
+# Límite general por IP desactivado para la prueba (LIMITE_LECTURAS_POR_MINUTO=1e8); caché de comparaciones: 30 s. Repetición tras corregir el worker (commit 3df5980) y con ANALYZE.
+
+
+  █ THRESHOLDS 
+
+    http_req_duration{consulta:comparacion}
+    ✓ 'p(95)<2000' p(95)=36.5ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 320902  463.505326/s
+    checks_succeeded...: 100.00% 320902 out of 320902
+    checks_failed......: 0.00%   0 out of 320902
+
+    ✓ estado 200
+    ✓ declara el criterio
+
+    CUSTOM
+    tiempo_comparacion.............: avg=11.07ms min=170.65µs med=6.65ms p(90)=20.42ms p(95)=36.5ms  p(99)=91.36ms max=476.84ms
+
+    HTTP
+    http_req_duration..............: avg=11.07ms min=170.65µs med=6.65ms p(90)=20.42ms p(95)=36.49ms p(99)=91.36ms max=476.84ms
+      { consulta:comparacion }.....: avg=11.07ms min=170.65µs med=6.65ms p(90)=20.42ms p(95)=36.5ms  p(99)=91.36ms max=476.84ms
+      { expected_response:true }...: avg=11.07ms min=170.65µs med=6.65ms p(90)=20.42ms p(95)=36.49ms p(99)=91.36ms max=476.84ms
+    http_req_failed................: 0.00%  0 out of 160467
+    http_reqs......................: 160467 231.775773/s
+
+    EXECUTION
+    iteration_duration.............: avg=2.01s   min=1s       med=2.01s  p(90)=2.81s   p(95)=2.91s   p(99)=2.99s   max=3.36s   
+    iterations.....................: 160451 231.752663/s
+    vus............................: 2      min=2           max=500
+    vus_max........................: 500    min=500         max=500
+
+    NETWORK
+    data_received..................: 1.8 GB 2.6 MB/s
+    data_sent......................: 33 MB  48 kB/s
+
+
+
