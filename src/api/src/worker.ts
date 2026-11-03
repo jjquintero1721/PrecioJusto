@@ -16,7 +16,7 @@ import { PreciosModulo, ProyectorPrecioVigente } from './modulos/precios';
 import { SuscripcionesModulo, SuscripcionesServicio } from './modulos/suscripciones';
 
 @Module({ imports: [InfraModulo, PreciosModulo, ConfianzaModulo, SuscripcionesModulo] })
-class WorkerModulo {}
+export class WorkerModulo {}
 
 export const TAREAS = {
   decaimiento: { cron: '*/15 * * * *', descripcion: 'Recalcula estados por el paso del tiempo' },
