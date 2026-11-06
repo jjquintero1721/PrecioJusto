@@ -1,0 +1,11 @@
+flowchart LR
+  push(["push / pull request"]) --> inst["pnpm install<br/>--frozen-lockfile"]
+  inst --> comp["Construir dominio<br/>y contratos"]
+  comp --> tipos["tsc --strict<br/>(4 paquetes)"]
+  tipos --> lint["ESLint<br/>typescript-eslint + seguridad"]
+  lint --> arq["dependency-cruiser<br/>reglas del monolito"]
+  arq --> pruebas["Vitest + Testcontainers<br/>unitarias, integración, cobertura"]
+  pruebas --> audit["pnpm audit<br/>sin altas ni críticas"]
+  audit --> api["OpenAPI exportado<br/>sin cambios no versionados"]
+  api --> img["Imágenes Docker<br/>api y web"]
+  api --> sonar["SonarQube<br/>(rama principal)"]
