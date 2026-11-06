@@ -1,9 +1,3 @@
-# --- Contexto y configuración de herramientas de asistencia (no versionar) ---
-.claude/
-CLAUDE.md
-CLAUDE.local.md
-**/CLAUDE.md
-
 # --- Documentación interna del equipo (no versionar) ---
 docs/_interno/
 
