@@ -114,7 +114,7 @@ export function SeccionPlanes() {
           <Info aria-hidden="true" />
           <span>
             El portal para reclamar tu establecimiento y publicar precios oficiales y promociones está en construcción; los límites de cada plan se aplicarán cuando esté disponible. Los pagos se
-            procesan con Wompi en su entorno de pruebas: no se cobra dinero real.
+            procesan en una pasarela de pruebas compatible con Wompi: no se cobra dinero real.
           </span>
         </p>
       </div>

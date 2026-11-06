@@ -8,3 +8,4 @@ export * from './geo';
 export * from './orden';
 export * from './suscripciones';
 export * from './metodos-pago';
+export * from './promociones';

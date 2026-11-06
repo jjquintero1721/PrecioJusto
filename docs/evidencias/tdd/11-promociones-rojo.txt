@@ -1,0 +1,28 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.0.5 C:/Users/juanj/OneDrive/Desktop/Proyecto Nuclear 4/src/domain
+
+ ❯ src/promociones.spec.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/promociones.spec.ts [ src/promociones.spec.ts ]
+Error: Cannot find module './promociones' imported from C:/Users/juanj/OneDrive/Desktop/Proyecto Nuclear 4/src/domain/src/promociones.spec.ts
+ ❯ src/promociones.spec.ts:3:1
+      1| import { describe, expect, it } from 'vitest';
+      2| import { ErrorDominio } from './errores';
+      3| import { describirPromocion, participaEnOrden, precioConPromocion, pre…
+       | ^
+      4|
+      5| const inicio = new Date('2026-11-01T00:00:00Z');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  03:55:23
+   Duration  378ms (worker 97%, environment 3%)
+
