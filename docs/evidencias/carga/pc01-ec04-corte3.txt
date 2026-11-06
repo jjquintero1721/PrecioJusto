@@ -1,0 +1,44 @@
+# pc01-ec04-corte3 — 2026-11-03T13:20Z
+# Entorno: Windows 11, 16 CPU lógicas, Docker Desktop; k6 2.3.0 en contenedor en la misma máquina; 2 réplicas de la API, PostGIS 16, Caddy.
+# Límite general por IP desactivado para la prueba (LIMITE_LECTURAS_POR_MINUTO=1e8); caché de comparaciones: 30 s.
+# Corrida 1 (anómala): p95 1,55 s. Causa no determinada: el recálculo del worker (818 pares a las 13:30 UTC) también ocurrió en la repetición r2 (14:15 UTC), que dio p95 36,5 ms, y una corrida corta sin ANALYZE tampoco la reprodujo. Ver r2, r3 e INC-14 en MC-E5.
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+     execution: local
+        script: /carga/ec04-comparacion.js
+        output: -
+     scenarios: (100.00%) 1 scenario, 500 max VUs, 11m40s max duration (incl. graceful stop):
+              * quincena: Up to 500 looping VUs for 11m30s over 3 stages (gracefulRampDown: 10s, gracefulStop: 30s)
+quincena ↓ [ 100% ] 017/500 VUs  11m30s
+quincena ✓ [ 100% ] 000/500 VUs  11m30s
+  █ THRESHOLDS 
+    http_req_duration{consulta:comparacion}
+    ✓ 'p(95)<2000' p(95)=1.55s
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+  █ TOTAL RESULTS 
+    checks_total.......: 265516  383.893742/s
+    checks_succeeded...: 100.00% 265516 out of 265516
+    checks_failed......: 0.00%   0 out of 265516
+    ✓ estado 200
+    ✓ declara el criterio
+    CUSTOM
+    tiempo_comparacion.............: avg=432.87ms min=2.24ms med=217.24ms p(90)=1.13s p(95)=1.55s p(99)=2.75s max=8.48s 
+    HTTP
+    http_req_duration..............: avg=432.82ms min=2.24ms med=217.2ms  p(90)=1.13s p(95)=1.55s p(99)=2.75s max=8.48s 
+      { consulta:comparacion }.....: avg=432.87ms min=2.24ms med=217.24ms p(90)=1.13s p(95)=1.55s p(99)=2.75s max=8.48s 
+      { expected_response:true }...: avg=432.82ms min=2.24ms med=217.2ms  p(90)=1.13s p(95)=1.55s p(99)=2.75s max=8.48s 
+    http_req_failed................: 0.00%  0 out of 132774
+    http_reqs......................: 132774 191.970005/s
+    EXECUTION
+    iteration_duration.............: avg=2.43s    min=1s     med=2.38s    p(90)=3.4s  p(95)=3.82s p(99)=5.01s max=10.44s
+    iterations.....................: 132758 191.946871/s
+    vus............................: 7      min=5           max=500
+    vus_max........................: 500    min=500         max=500
+    NETWORK
+    data_received..................: 1.5 GB 2.1 MB/s
+    data_sent......................: 27 MB  40 kB/s
+quincena ✓ [ 100% ] 000/500 VUs  11m30s

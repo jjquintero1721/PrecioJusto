@@ -1,13 +1,12 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import type { Comparacion, ConsultaComparacion, PrecioComparado } from '@pj/contracts';
 import { describirCriterio, ordenarComparacion, redondearCoordenada, type Unidad } from '@pj/domain';
 import { CacheTtl } from '../../comun/cache';
+import { CONFIG, type Config } from '../../comun/config';
 import { BusEventos } from '../../comun/eventos';
 import { Reloj } from '../../comun/reloj';
 import { LecturaPrecios, type FilaPrecioVigente } from '../precios';
 import { RegistroPromociones, type PromocionVigente } from './proveedor-promociones';
-
-const TTL_MS = 30_000;
 
 function haceTexto(desde: Date, ahora: Date): string {
   const horas = (ahora.getTime() - desde.getTime()) / 3_600_000;
@@ -20,14 +19,16 @@ function haceTexto(desde: Date, ahora: Date): string {
 /** RF-02, RF-03, RF-10 y RN-12: comparación neutral con criterio declarado (ADR-0013). */
 @Injectable()
 export class ComparacionServicio {
-  private readonly cache = new CacheTtl<Comparacion>(TTL_MS);
+  private readonly cache: CacheTtl<Comparacion>;
 
   constructor(
     private readonly lectura: LecturaPrecios,
     private readonly reloj: Reloj,
     private readonly promociones: RegistroPromociones,
     eventos: BusEventos,
+    @Inject(CONFIG) config: Config,
   ) {
+    this.cache = new CacheTtl<Comparacion>(config.CACHE_COMPARACION_MS);
     // Las decisiones de moderación y las correcciones se reflejan sin esperar el TTL.
     eventos.suscribir('precios.cambiaron', () => this.cache.vaciar());
   }

@@ -1,0 +1,42 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.0.5 C:/Users/juanj/OneDrive/Desktop/Proyecto Nuclear 4/src/api
+
+ ❯ src/modulos/comercial/comercial.int.spec.ts (9 tests | 1 failed | 8 skipped) 17787ms
+   ❯ Precios oficiales (RF-C02, RF-C04, ADR-0012) (3)
+     × PI-COM-09 ADR-0012 el recálculo por decaimiento del worker conserva el precio oficial 531ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modulos/comercial/comercial.int.spec.ts > Precios oficiales (RF-C02, RF-C04, ADR-0012) > PI-COM-09 ADR-0012 el recálculo por decaimiento del worker conserva el precio oficial
+AssertionError: expected { …(19) } to match object { valorCop: 9200, origen: 'oficial' }
+(17 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "origen": "oficial",
+-   "valorCop": 9200,
++   "origen": "comunidad",
++   "valorCop": 8500,
+  }
+
+ ❯ src/modulos/comercial/comercial.int.spec.ts:166:18
+    164|     }
+    165|     const [fila] = await e.db.select().from(t.precioVigente).where(and…
+    166|     expect(fila).toMatchObject({ valorCop: 9_200, origen: 'oficial' });
+       |                  ^
+    167|   });
+    168|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 skipped (9)
+   Start at  08:36:15
+   Duration  41.46s (import 51%, tests 44%, transform 5%)
+
