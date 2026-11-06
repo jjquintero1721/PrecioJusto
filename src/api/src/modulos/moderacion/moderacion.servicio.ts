@@ -9,6 +9,7 @@ import { Reloj } from '../../comun/reloj';
 import { DB, type Db, type Ejecutor } from '../../infra/db';
 import { auditoria, casoModeracion, establecimiento, precioVigente, reportePrecio, solicitudCorreccion, usuario } from '../../infra/esquema';
 import { ProyectorPrecioVigente } from '../precios';
+import { RegistroDecisiones } from './registro-decisiones';
 
 const PRIORIDAD_DENUNCIA: Record<Denuncia['motivo'], number> = {
   valor_erroneo: 2,
@@ -29,6 +30,7 @@ export class ModeracionServicio {
     private readonly reloj: Reloj,
     private readonly proyector: ProyectorPrecioVigente,
     private readonly eventos: BusEventos,
+    private readonly extensiones: RegistroDecisiones,
   ) {
     eventos.suscribir('caso.requerido', async (c) => {
       await this.abrirCaso(c);
@@ -118,6 +120,12 @@ export class ModeracionServicio {
         await tx.delete(precioVigente).where(eq(precioVigente.establecimientoId, caso.objetoId));
         for (const p of new Set(pares.rows.map((x) => x.presentacion_id))) await this.proyector.recalcular(tx, p, d.destinoId, ahora);
         await auditar('fusionar', 'establecimiento', caso.objetoId, null, { fusionadoEn: d.destinoId });
+      } else if (d.accion === 'verificar' || d.accion === 'rechazar') {
+        // Puerto de extensión (ADR-0024): el módulo dueño del tipo de caso aplica la decisión (p. ej. ADR-0027).
+        const manejador = this.extensiones.para(caso.tipo);
+        if (!manejador) throw new ErrorHttp(HttpStatus.UNPROCESSABLE_ENTITY, 'Este tipo de caso no admite esa decisión');
+        await manejador(tx, caso.objetoId, d.accion, moderador.id);
+        await auditar(d.accion, caso.objetoTipo, caso.objetoId, null, { decision: d.accion });
       } else if (d.accion === 'suspender_cuenta') {
         const autorId =
           caso.objetoTipo === 'reporte'

@@ -1,6 +1,6 @@
 # ADR-0012: Conflicto entre precio oficial y reportado
 
-- **Estado:** Propuesto (se implementa con el módulo comercial en el corte 3; el núcleo deja preparado el punto de extensión)
+- **Estado:** Aceptado (implementado el 2026-11-02 con el módulo comercial)
 - **Fecha:** 2026-10-21
 - **Escenarios relacionados:** EC-02, EC-03, EC-06, EC-11
 - **Pregunta de diseño:** 1 — Cuando un comercio publica un precio oficial y los usuarios reportan uno distinto, ¿cuál se muestra y cómo se comunica al consumidor?
@@ -17,9 +17,9 @@ En el corte 3 los comercios con perfil publicarán precios oficiales. Pueden dif
 3. Mostrar el más reciente: simple, pero un reporte malicioso reciente desplazaría al oficial.
 4. **Mostrar ambos con su origen y usar para el orden el de mayor confianza.**
 
-### Decisión propuesta
+### Decisión
 
-Se propone la **alternativa 4**:
+Se adopta la **alternativa 4**:
 
 - El precio oficial entra al modelo de confianza como una evidencia de peso alto (`b = 0,70`, `r = 1,0`) con su propia vigencia declarada por el comercio.
 - Si el grupo oficial y el mejor grupo comunitario **coinciden** (RN-04), se muestra un único precio con la etiqueta «Confirmado por el comercio y la comunidad».
@@ -30,6 +30,13 @@ Se propone la **alternativa 4**:
 ### Punto de extensión en el núcleo
 
 El núcleo ya modela el `origen` del reporte y calcula la confianza con una lista de evidencias genérica; el módulo comercial añadirá el origen `oficial` y una fuente de evidencias sin modificar el algoritmo del dominio. El impacto se analizará con datos en AS2-E4.
+
+### Implementación
+
+- El dominio agrega la evidencia `oficial` (`b = 0,70`) y la función `reportesParticipantes`, que deja fuera los reportes anteriores al último precio oficial que no coinciden con él («superados»). El resultado indica si incluye el precio oficial y si la comunidad lo confirma (pruebas PU-OFI-01 a PU-OFI-06).
+- El módulo comercial entrega el precio oficial vigente al proyector por el puerto `FuenteEvidencias`; publicar o cambiar un precio recalcula la proyección en la misma transacción, por lo que la comparación lo muestra de inmediato (PI-COM-04, EC-02).
+- Cuando el precio oficial y un grupo comunitario posterior difieren, se aplica la regla de conflicto que el núcleo ya tenía: el precio queda con advertencia y la explicación lo indica.
+- Quedan como trabajo futuro la tarjeta con los dos precios lado a lado y el caso de moderación por conflicto persistente de más de 3 días.
 
 ### Consecuencias
 

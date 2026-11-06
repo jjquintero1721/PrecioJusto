@@ -49,6 +49,8 @@ export class IdentidadServicio {
           correoHash,
           correoCifrado: this.cifrador.cifrar(dto.correo),
           contrasenaHash: await hashContrasena(dto.contrasena),
+          // Una cuenta de comercio puede reclamar establecimientos; el reclamo lo verifica un moderador (ADR-0027).
+          rol: dto.tipoCuenta,
           verificado: auto,
           tokenVerificacion: auto ? null : huella(token),
           huella: huellaDispositivo ? huella(huellaDispositivo) : null,

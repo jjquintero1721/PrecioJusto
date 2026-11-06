@@ -36,6 +36,13 @@
       "when": 1792733807247,
       "tag": "0004_metodos_pago",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1793609895358,
+      "tag": "0005_modulo_comercial",
+      "breakpoints": true
     }
   ]
 }

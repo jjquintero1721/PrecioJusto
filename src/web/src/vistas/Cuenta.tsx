@@ -14,12 +14,13 @@ export function Cuenta() {
 }
 
 function Ingreso() {
-  const [modo, setModo] = useState<'ingresar' | 'registrarse'>('ingresar');
+  const [modo, setModo] = useState<'ingresar' | 'registrarse'>(() => (location.hash.includes('tipo=comercio') ? 'registrarse' : 'ingresar'));
   const [correo, setCorreo] = useState('');
   const [contrasena, setContrasena] = useState('');
   const [seudonimo, setSeudonimo] = useState('');
   const [autoriza, setAutoriza] = useState(false);
   const [comunicaciones, setComunicaciones] = useState(false);
+  const [tipoCuenta, setTipoCuenta] = useState<'reportante' | 'comercio'>(() => (location.hash.includes('tipo=comercio') ? 'comercio' : 'reportante'));
   const [enviando, setEnviando] = useState(false);
   const [mensaje, setMensaje] = useState<{ tipo: 'error' | 'exito'; texto: string } | null>(null);
 
@@ -36,7 +37,7 @@ function Ingreso() {
     try {
       const r = await api<{ verificado: boolean }>('/auth/registro', {
         metodo: 'POST',
-        cuerpo: { correo, contrasena, seudonimo, autorizaciones: { tratamientoDatos: autoriza, comunicaciones, versionPolitica: VERSION_POLITICA } },
+        cuerpo: { correo, contrasena, seudonimo, tipoCuenta, autorizaciones: { tratamientoDatos: autoriza, comunicaciones, versionPolitica: VERSION_POLITICA } },
       });
       if (r.verificado) await ingresar();
       else setMensaje({ tipo: 'exito', texto: 'Cuenta creada. Revisa tu correo para verificarla.' });
@@ -62,9 +63,13 @@ function Ingreso() {
     <section aria-labelledby="titulo-cuenta" className="cuenta anonima">
       <div className="lado-cuenta">
         <h1 id="titulo-cuenta" style={{ fontSize: 'var(--t-3xl)' }}>
-          {modo === 'ingresar' ? 'Ingresar' : 'Crear cuenta de reportante'}
+          {modo === 'ingresar' ? 'Ingresar' : tipoCuenta === 'comercio' ? 'Crear cuenta de comercio' : 'Crear cuenta de reportante'}
         </h1>
-        <p>Con una cuenta puedes registrar precios y confirmar los que ven otras personas. Para consultar no la necesitas.</p>
+        <p>
+          {tipoCuenta === 'comercio' && modo === 'registrarse'
+            ? 'Con una cuenta de comercio reclamas tu establecimiento y, una vez verificado, publicas tus precios y promociones.'
+            : 'Con una cuenta puedes registrar precios y confirmar los que ven otras personas. Para consultar no la necesitas.'}
+        </p>
         <ul>
           <li>
             <CircleCheck aria-hidden="true" />
@@ -115,8 +120,19 @@ function Ingreso() {
           </div>
           {modo === 'registrarse' && (
             <>
+              <fieldset className="tipo-cuenta">
+                <legend>¿Para qué usarás la cuenta?</legend>
+                <label className="casilla">
+                  <input type="radio" name="tipo-cuenta" checked={tipoCuenta === 'reportante'} onChange={() => setTipoCuenta('reportante')} />
+                  Registrar y confirmar precios que veo
+                </label>
+                <label className="casilla">
+                  <input type="radio" name="tipo-cuenta" checked={tipoCuenta === 'comercio'} onChange={() => setTipoCuenta('comercio')} />
+                  Publicar los precios de mi comercio
+                </label>
+              </fieldset>
               <div className="campo">
-                <label htmlFor="seudonimo">Seudónimo (es lo único que otros pueden ver)</label>
+                <label htmlFor="seudonimo">{tipoCuenta === 'comercio' ? 'Nombre de contacto (no se muestra a los consumidores)' : 'Seudónimo (es lo único que otros pueden ver)'}</label>
                 <input id="seudonimo" autoComplete="nickname" required value={seudonimo} onChange={(e) => setSeudonimo(e.target.value)} />
               </div>
               <label className="casilla">

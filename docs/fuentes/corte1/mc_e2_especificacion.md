@@ -4,8 +4,8 @@ subtitulo: Requisitos funcionales y no funcionales del núcleo, escenarios de ca
 codigo: MC-E2
 asignatura: Modelos de Calidad
 corte: "1"
-version: "1.2"
-fecha: 2026-10-23
+version: "1.3"
+fecha: 2026-11-02
 salida: entregables/corte1/calidad/MC_E2_Especificacion_Requisitos_Calidad_Datos.docx
 simulado: true
 historial:
@@ -18,6 +18,9 @@ historial:
   - version: "1.2"
     fecha: 2026-10-23
     descripcion: Checkout propio con tarjeta, Nequi y PSE (ADR-0031) — RF-C12 y RF-C13, reglas RN-C10 y RN-C11, RNF-20 ajustado y trazabilidad.
+  - version: "1.3"
+    fecha: 2026-11-02
+    descripcion: Módulo comercial implementado — reglas de precios oficiales y promociones (RN-C01 a RN-C04, RN-C12, RN-O01 a RN-O03), pasarela de demostración (ADR-0032) y trazabilidad de RF-C01 a RF-C05.
 ---
 
 # Introducción
@@ -28,7 +31,7 @@ Este documento especifica los requisitos funcionales y no funcionales del **núc
 
 ## Alcance del producto
 
-PrecioJusto es una plataforma **informativa** que permite registrar, consultar y comparar precios de productos de consumo masivo entre tiendas de barrio, minimercados y supermercados de Armenia y el Quindío. Los requisitos del **módulo comercial** (perfiles de comercio, precios oficiales y promociones) se enuncian de forma preliminar en la @sec:comercial porque condicionan decisiones del núcleo, pero se especifican en detalle en el corte 2 (análisis de impacto, AS2-E4).
+PrecioJusto es una plataforma **informativa** que permite registrar, consultar y comparar precios de productos de consumo masivo entre tiendas de barrio, minimercados y supermercados de Armenia y el Quindío. Los requisitos del **módulo comercial** (perfiles de comercio, precios oficiales y promociones) se enunciaron de forma preliminar en el corte 1 porque condicionan decisiones del núcleo; el análisis de impacto se hizo en el corte 2 (AS2-E4) y la @sec:comercial recoge los requisitos y las reglas con los que el módulo se implementó.
 
 **Fuera del alcance** (guía, §4.3): venta en línea, carrito, pagos entre consumidores y comercios, pedidos, domicilios, recomendaciones basadas en perfilamiento y cualquier función de intermediación comercial. Tampoco se pretende constituir un sistema oficial de precios.
 
@@ -125,9 +128,9 @@ Tabla: Reglas de negocio del núcleo {#tab:reglas}
 | RN-11 | **Cercanía del reportante:** el cliente calcula si el dispositivo está a ≤ 150 m del establecimiento al registrar y envía solo el resultado booleano y la precisión del GPS en categorías; el servidor nunca recibe coordenadas del reportante. | ADR-0018 |
 | RN-12 | **Neutralidad del orden:** el orden de la comparación depende exclusivamente del criterio elegido por el usuario (precio por unidad, distancia o precio + desplazamiento con tarifa declarada); ningún atributo comercial interviene en el orden. | ADR-0013 |
 
-# Requisitos funcionales preliminares del módulo comercial {#sec:comercial}
+# Requisitos funcionales del módulo comercial {#sec:comercial}
 
-Tabla: Requisitos preliminares del módulo comercial (se especifican en el corte 2) {#tab:rf-comercial}
+Tabla: Requisitos del módulo comercial {#tab:rf-comercial}
 
 | ID | Requisito | Prioridad |
 |:---:|---|:---:|
@@ -144,6 +147,19 @@ Tabla: Requisitos preliminares del módulo comercial (se especifican en el corte
 | RF-C11 | Aplicar los límites del plan vigente al reclamo de establecimientos y a las promociones activas. | M |
 | RF-C12 | Guardar, listar, elegir como predeterminado y eliminar métodos de pago (tarjeta o Nequi) y consultar el historial de pagos por páginas. | S |
 | RF-C13 | Activar o desactivar la renovación automática del plan con un método de pago guardado. | C |
+
+Tabla: Reglas de negocio de precios oficiales y promociones {#tab:reglas-comercial}
+
+| ID | Regla | ADR |
+|:---:|---|:---:|
+| RN-O01 | **Precio oficial como evidencia:** el precio que publica un comercio verificado entra al modelo de confianza con peso base 0,70 y reputación 1,0; se muestra como «Precio del comercio» y no admite votos ni denuncias de reporte. | ADR-0012 |
+| RN-O02 | **Reportes superados:** al publicar o cambiar un precio oficial, los reportes comunitarios anteriores que no coinciden con él dejan de participar; los posteriores que difieren generan el conflicto del núcleo (advertencia). | ADR-0012 |
+| RN-O03 | **Verificación:** un establecimiento admite un solo reclamo no rechazado; solo un perfil verificado por un moderador publica precios y promociones, y la prueba declarada se elimina al resolver el reclamo. | ADR-0027 |
+| RN-C01 | **Descuento porcentual:** precio = redondeo(precio regular × (1 − p/100)), con 0 < p ≤ 90. | ADR-0025 |
+| RN-C02 | **Precio especial:** valor fijo menor que el precio regular vigente del establecimiento. | ADR-0025 |
+| RN-C03 | **Pague X lleve Y:** 1 ≤ X < Y ≤ 10; nunca participa en el orden de la comparación. | ADR-0025 |
+| RN-C04 | **Vigencia de la promoción:** inicio ≤ fin, duración máxima de 60 días; activa solo entre inicio y fin, y vence sola. | ADR-0025 |
+| RN-C12 | **Separación:** las promociones se presentan en un bloque aparte con la etiqueta «Promoción publicada por el comercio» y nunca se intercalan como resultado; solo si el usuario activa los descuentos directos, el descuento porcentual y el precio especial ajustan el precio por unidad, con marca visible. | ADR-0025 |
 
 Tabla: Reglas de negocio de la suscripción {#tab:reglas-suscripcion}
 
@@ -199,7 +215,7 @@ Tabla: Restricciones del proyecto {#tab:restricciones}
 | R-07 | Despliegue de bajo costo, ejecutable localmente con un solo comando. | Decisión del equipo |
 | R-08 | Equipo de 2 integrantes y un periodo académico; stack TypeScript. | Contexto |
 | R-09 | Accesibilidad con referencia a WCAG 2.2 AA. | Guía §12 |
-| R-10 | Pagos solo en el entorno de pruebas de la pasarela: sin dinero real ni afiliación comercial. | Decisión del equipo (proyecto académico) |
+| R-10 | Pagos solo en un entorno de pruebas, sin dinero real ni afiliación comercial: la demostración usa la pasarela de pruebas compatible con Wompi (ADR-0032), porque Wompi exige registrar un comercio real para entregar llaves. | Decisión del equipo (proyecto académico) |
 
 # Escenarios de calidad refinados {#sec:escenarios}
 
@@ -339,6 +355,11 @@ Tabla: Matriz de trazabilidad requisito → escenario → decisión → prueba {
 | RNF-13 | EC-13 | ADR-0006 | PA-ACC-01 (axe-core), revisión manual |
 | RNF-14 | — | ADR-0017 | PS-00 (arranque desde cero) |
 | RNF-15 | — | ADR-0006 | Informe de cobertura |
+| RF-C01, RN-O03 | — | ADR-0027, ADR-0024 | PI-COM-01, PI-COM-02, PS-08 |
+| RF-C02, RF-C04, RN-O01, RN-O02 | EC-02 | ADR-0012, ADR-0024 | PU-OFI-01..06, PI-COM-04, PI-COM-05, PS-08 |
+| RF-C03, RN-C01..C04 | — | ADR-0025 | PU-PRO-01..08, PI-COM-06 |
+| RF-C05, RN-C12 | EC-06 | ADR-0025, ADR-0013 | PU-PRO (participación en el orden), PI-COM-07, PS-08 |
+| RF-C11, RN-C08 | — | ADR-0028, ADR-0029 | PI-COM-03, PI-COM-06, PI-COM-08 |
 | RF-C08, RF-C09, RF-C10, RN-C05, RN-C07, RN-C08 | — | ADR-0028, ADR-0029 | PU-SUS-01..08, PI-SUS-01..02, PS-07 |
 | RF-C11, RN-C06 | EC-06 | ADR-0028, ADR-0013 | PU-SUS (límites), PS-06 |
 | RN-C09, RNF-17, RNF-18 | EC-14, EC-15 | ADR-0030 | PI-PAG-01, PI-PAG-02 |

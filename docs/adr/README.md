@@ -17,7 +17,7 @@ Estados posibles: `Propuesto`, `Aceptado`, `Rechazado`, `Obsoleto`, `Reemplazado
 | [0009](ADR-0009-modelo-confianza.md) | Modelo de confianza de precios | Reemplazado por ADR-0023 |
 | [0010](ADR-0010-vigencia-precios.md) | Vigencia de precios por categoría | Aceptado |
 | [0011](ADR-0011-catalogo-normalizacion.md) | Catálogo, coincidencia de productos y normalización por unidad | Aceptado |
-| [0012](ADR-0012-oficial-vs-reportado.md) | Conflicto entre precio oficial y reportado | Propuesto |
+| [0012](ADR-0012-oficial-vs-reportado.md) | Conflicto entre precio oficial y reportado | Aceptado |
 | [0013](ADR-0013-neutralidad-orden.md) | Neutralidad del orden de la comparación | Aceptado |
 | [0014](ADR-0014-inmediato-vs-diferido.md) | Qué responde de inmediato y qué se actualiza con retraso | Aceptado |
 | [0015](ADR-0015-datos-iniciales.md) | Datos iniciales y arranque en frío | Aceptado |
@@ -29,10 +29,10 @@ Estados posibles: `Propuesto`, `Aceptado`, `Rechazado`, `Obsoleto`, `Reemplazado
 | [0021](ADR-0021-estadisticas-en-linea.md) | Estadísticas de anomalías calculadas en línea | Aceptado |
 | [0022](ADR-0022-cache-api-navegador.md) | Caché en la API y en el navegador, no en el proxy | Aceptado |
 | [0023](ADR-0023-modelo-confianza-v2.md) | Modelo de confianza v2 tras la evaluación de EC-03 | Aceptado |
-| [0024](ADR-0024-modulo-comercial-puertos.md) | Módulo comercial dentro del monolito con puertos de extensión | Propuesto |
-| [0025](ADR-0025-neutralidad-promociones.md) | Neutralidad de la comparación frente a las promociones | Propuesto |
+| [0024](ADR-0024-modulo-comercial-puertos.md) | Módulo comercial dentro del monolito con puertos de extensión | Aceptado |
+| [0025](ADR-0025-neutralidad-promociones.md) | Neutralidad de la comparación frente a las promociones | Aceptado |
 | [0026](ADR-0026-alertas-bajada-precio.md) | Alertas de bajada de precio — aplazadas | Rechazado para este periodo |
-| [0027](ADR-0027-reclamo-perfil-comercio.md) | Verificación del reclamo de perfil de comercio | Propuesto |
+| [0027](ADR-0027-reclamo-perfil-comercio.md) | Verificación del reclamo de perfil de comercio | Aceptado |
 | [0028](ADR-0028-modelo-ingresos-freemium.md) | Modelo de ingresos freemium para comercios | Aceptado (alcance sujeto a aprobación del docente) |
 | [0029](ADR-0029-suscripcion-prepagada-pasarela.md) | Suscripción prepagada con pasarela detrás de un puerto (Wompi en sandbox) | Aceptado; reemplazado parcialmente por ADR-0031 |
 | [0030](ADR-0030-confirmacion-pagos-eventos.md) | Confirmación de pagos: verificación de eventos e idempotencia | Aceptado |

@@ -6,7 +6,8 @@ import { z } from 'zod';
 
 export const UnidadSchema = z.enum(['g', 'kg', 'lb_co', 'lb', 'ml', 'cc', 'L', 'und', 'docena']);
 export const EstadoPrecioSchema = z.enum(['vigente', 'advertencia', 'pendiente', 'no_vigente']);
-export const OrigenSchema = z.enum(['comunidad', 'referencia', 'sintetico']);
+/** `oficial`: publicado por un comercio verificado (ADR-0012). */
+export const OrigenSchema = z.enum(['comunidad', 'referencia', 'sintetico', 'oficial']);
 export const TipoEstablecimientoSchema = z.enum(['tienda', 'minimercado', 'supermercado', 'plaza', 'otro']);
 export const CriterioSchema = z.enum(['precio_unidad', 'distancia', 'precio_desplazamiento']);
 
@@ -103,6 +104,25 @@ export const PrecioComparadoSchema = z.object({
   origen: OrigenSchema,
   explicacion: z.string(),
   distanciaM: z.number().nullable(),
+  /** Descuento directo del comercio aplicado al precio por unidad, solo si el usuario lo pidió (ADR-0025). */
+  promocionAplicada: z
+    .object({ descripcion: z.string(), valorRegularCop: z.number().int(), valorConPromocionCop: z.number().int() })
+    .nullable()
+    .default(null),
+});
+
+/** RN-C12: las promociones viajan aparte de los resultados y siempre identificadas como del comercio. */
+export const PromocionComparadaSchema = z.object({
+  id: z.uuid(),
+  establecimiento: z.object({ id: z.uuid(), nombre: z.string() }),
+  presentacion: z.object({ id: z.uuid(), descripcion: z.string() }),
+  tipo: z.enum(['descuento_porcentual', 'precio_especial', 'pague_lleve']),
+  descripcion: z.string(),
+  precioRegularCop: z.number().int().nullable(),
+  precioConPromocionCop: z.number().int().nullable(),
+  condiciones: z.string().nullable(),
+  fin: z.string(),
+  etiqueta: z.literal('Promoción publicada por el comercio'),
 });
 
 export const ComparacionSchema = z.object({
@@ -111,6 +131,7 @@ export const ComparacionSchema = z.object({
   referenciaMayorista: z
     .object({ precioKg: z.number(), mercado: z.string(), fecha: z.string(), fuente: z.string() })
     .nullable(),
+  promociones: z.array(PromocionComparadaSchema).default([]),
 });
 
 export const ConsultaComparacionSchema = z
@@ -125,6 +146,11 @@ export const ConsultaComparacionSchema = z
     incluirAdvertencia: z
       .enum(['true', 'false'])
       .default('true')
+      .transform((v) => v === 'true'),
+    /** Criterio declarado opcional: considerar descuentos directos vigentes de los comercios (ADR-0025). */
+    descuentosDirectos: z
+      .enum(['true', 'false'])
+      .default('false')
       .transform((v) => v === 'true'),
   })
   .refine((q) => q.producto || q.presentacion, { message: 'Indique producto o presentacion' })
@@ -157,7 +183,8 @@ export const CorreccionSchema = z.object({
 });
 
 export const DecisionModeracionSchema = z.object({
-  accion: z.enum(['ocultar', 'restaurar', 'fusionar', 'suspender_cuenta', 'descartar']),
+  /** `verificar` y `rechazar` resuelven reclamos de comercio (ADR-0027). */
+  accion: z.enum(['ocultar', 'restaurar', 'fusionar', 'suspender_cuenta', 'descartar', 'verificar', 'rechazar']),
   destinoId: z.uuid().optional(),
   nota: z.string().max(500).optional(),
 });
@@ -176,9 +203,72 @@ export const RegistroSchema = z.object({
     comunicaciones: z.boolean().default(false),
     versionPolitica: z.string().min(1),
   }),
+  /** Una cuenta de comercio puede reclamar establecimientos (módulo comercial). */
+  tipoCuenta: z.enum(['reportante', 'comercio']).default('reportante'),
 });
 
 export const SesionSchema = z.object({ correo: z.email(), contrasena: z.string().min(1) });
+
+/* Módulo comercial: reclamo de establecimientos, precios oficiales y promociones (ADR-0012, ADR-0024, ADR-0025, ADR-0027). */
+
+export const ReclamoSchema = z.object({
+  establecimientoId: z.uuid(),
+  relacion: z.enum(['propietario', 'administrador']),
+  /** Descripción de la prueba que el moderador revisará (RUT, cámara de comercio o factura de servicios). */
+  evidencia: z.string().trim().min(10).max(500),
+});
+
+export const PerfilComercioSchema = z.object({
+  id: z.uuid(),
+  establecimiento: z.object({ id: z.uuid(), nombre: z.string(), barrio: z.string().nullable(), direccion: z.string().nullable() }),
+  estado: z.enum(['solicitado', 'verificado', 'rechazado']),
+  /** RN-C08: un establecimiento por encima del límite del plan queda en solo lectura. */
+  soloLectura: z.boolean(),
+  preciosOficiales: z.number().int(),
+  promocionesActivas: z.number().int(),
+  creadoEn: z.string(),
+  verificadoEn: z.string().nullable(),
+});
+
+export const PrecioOficialEntradaSchema = z.object({ presentacionId: z.uuid(), valorCop: z.number().int().min(50).max(5_000_000) });
+
+export const PrecioOficialSchema = z.object({
+  id: z.uuid(),
+  presentacion: z.object({ id: z.uuid(), descripcion: z.string(), productoId: z.uuid() }),
+  valorCop: z.number().int(),
+  publicadoEn: z.string(),
+  confirmadoEn: z.string(),
+});
+
+export const SigueIgualSchema = z.object({ presentacionIds: z.array(z.uuid()).max(500).optional() });
+
+/** Carga masiva: líneas «GTIN o identificador de presentación; valor en pesos». */
+export const CargaCsvSchema = z.object({ contenido: z.string().min(1).max(200_000) });
+
+export const ResultadoCargaSchema = z.object({
+  publicados: z.number().int(),
+  errores: z.array(z.object({ linea: z.number().int(), texto: z.string(), motivo: z.string() })),
+});
+
+const VigenciaPromocion = { presentacionId: z.uuid(), inicio: z.iso.datetime({ offset: true }), fin: z.iso.datetime({ offset: true }), condiciones: z.string().trim().max(300).optional() };
+
+export const NuevaPromocionSchema = z.discriminatedUnion('tipo', [
+  z.object({ tipo: z.literal('descuento_porcentual'), porcentaje: z.number().int(), ...VigenciaPromocion }),
+  z.object({ tipo: z.literal('precio_especial'), precioEspecialCop: z.number().int(), ...VigenciaPromocion }),
+  z.object({ tipo: z.literal('pague_lleve'), pague: z.number().int(), lleve: z.number().int(), ...VigenciaPromocion }),
+]);
+
+export const PromocionSchema = z.object({
+  id: z.uuid(),
+  presentacion: z.object({ id: z.uuid(), descripcion: z.string() }),
+  tipo: z.enum(['descuento_porcentual', 'precio_especial', 'pague_lleve']),
+  descripcion: z.string(),
+  inicio: z.string(),
+  fin: z.string(),
+  condiciones: z.string().nullable(),
+  /** `pausada`: supera el límite del plan vigente (RN-C08). */
+  estado: z.enum(['programada', 'activa', 'pausada', 'vencida', 'retirada']),
+});
 
 /* Planes y suscripciones de comercios (ADR-0028 a ADR-0030). */
 
@@ -339,3 +429,11 @@ export type ConfiguracionPago = z.infer<typeof ConfiguracionPagoSchema>;
 export type PagoHistorial = z.infer<typeof PagoHistorialSchema>;
 export type MiSuscripcion = z.infer<typeof MiSuscripcionSchema>;
 export type EventoPago = z.infer<typeof EventoPagoSchema>;
+export type PromocionComparada = z.infer<typeof PromocionComparadaSchema>;
+export type Reclamo = z.infer<typeof ReclamoSchema>;
+export type PerfilComercio = z.infer<typeof PerfilComercioSchema>;
+export type PrecioOficialEntrada = z.infer<typeof PrecioOficialEntradaSchema>;
+export type PrecioOficial = z.infer<typeof PrecioOficialSchema>;
+export type ResultadoCarga = z.infer<typeof ResultadoCargaSchema>;
+export type NuevaPromocion = z.infer<typeof NuevaPromocionSchema>;
+export type PromocionComercio = z.infer<typeof PromocionSchema>;

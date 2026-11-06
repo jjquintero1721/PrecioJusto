@@ -3,6 +3,7 @@ import { ConsultaComparacionSchema } from '@pj/contracts';
 import { ErrorHttp, validar } from '../../comun/http';
 import { PreciosModulo } from '../precios';
 import { ComparacionServicio } from './comparacion.servicio';
+import { RegistroPromociones } from './proveedor-promociones';
 
 @Controller('comparaciones')
 export class ComparacionControlador {
@@ -24,5 +25,7 @@ export class ComparacionControlador {
   }
 }
 
-@Module({ imports: [PreciosModulo], controllers: [ComparacionControlador], providers: [ComparacionServicio] })
+@Module({ imports: [PreciosModulo], controllers: [ComparacionControlador], providers: [ComparacionServicio, RegistroPromociones], exports: [RegistroPromociones] })
 export class ComparacionModulo {}
+
+export { RegistroPromociones, type PromocionVigente, type ProveedorPromociones } from './proveedor-promociones';
