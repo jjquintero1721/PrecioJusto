@@ -2,7 +2,7 @@
 titulo: Informe de resultados de campo y proto-personas
 subtitulo: Análisis de actores y contexto (fase 1, actividad 1)
 codigo: CAMPO-04
-asignatura: Arquitectura de Software II · Modelos de Calidad
+asignatura: Arquitectura de Software II y Modelos de Calidad
 corte: "1"
 version: "1.0"
 fecha: 2026-10-21
