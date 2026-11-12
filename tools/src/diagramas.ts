@@ -34,14 +34,17 @@ mkdirSync(SALIDA, { recursive: true });
 const fuentes = readdirSync(DIR).filter((n) => n.endsWith('.mmd') && (filtro.size === 0 || filtro.has(path.basename(n, '.mmd'))));
 const navegador = await abrirNavegador();
 const pagina = await navegador.newPage({ deviceScaleFactor: 2 });
-await pagina.setContent('<!doctype html><html><body style="margin:0;background:#fff"><div id="d"></div></body></html>');
+// Los diagramas se publican en escala de grises, como el resto de los documentos.
+await pagina.setContent('<!doctype html><html><body style="margin:0;background:#fff"><div id="d" style="filter:grayscale(1)"></div></body></html>');
 await pagina.addScriptTag({ path: MERMAID });
 
 let renderizados = 0;
 for (const nombre of fuentes) {
   const entrada = path.join(DIR, nombre);
   const png = path.join(SALIDA, nombre.replace(/\.mmd$/, '.png'));
-  if (filtro.size === 0 && existsSync(png) && statSync(png).mtimeMs > statSync(entrada).mtimeMs) continue;
+  // Se vuelve a renderizar si cambió la fuente o el propio renderizador.
+  const fuenteMasNueva = Math.max(statSync(entrada).mtimeMs, statSync(fileURLToPath(import.meta.url)).mtimeMs);
+  if (filtro.size === 0 && existsSync(png) && statSync(png).mtimeMs > fuenteMasNueva) continue;
   console.log(`→ ${nombre}`);
   const codigo = readFileSync(entrada, 'utf8');
   await pagina.evaluate(
