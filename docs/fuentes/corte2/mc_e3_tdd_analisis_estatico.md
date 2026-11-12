@@ -10,12 +10,12 @@ salida: entregables/corte2/calidad/MC_E3_Informe_TDD_Analisis_Estatico.docx
 historial:
   - version: "1.0"
     fecha: 2026-10-21
-    descripcion: Informe del corte 2 con mediciones reales del repositorio.
+    descripcion: Entrega del corte 2.
 ---
 
 # Introducción
 
-Este informe presenta la evidencia del desarrollo guiado por pruebas (TDD) de las reglas de negocio del núcleo, la cobertura alcanzada, los resultados del análisis estático y las acciones tomadas sobre los hallazgos. Corresponde al entregable 3 de Modelos de Calidad (corte 2) y verifica las métricas MP-09, MP-15, MP-16, MP-17, MP-18 y MPR-01 del plan de calidad (MC-E1).
+Este informe presenta la evidencia del desarrollo guiado por pruebas (TDD) de las reglas de negocio del núcleo, la cobertura alcanzada, los resultados del análisis estático y las acciones tomadas sobre los hallazgos. Corresponde al entregable 3 de Modelos de Calidad (corte 2) y verifica las métricas MP-09, MP-15, MP-16, MP-17 y MP-18 del plan de calidad (MC-E1). Sigue lo que pide la guía: la evidencia del ciclo prueba–código–refactorización (@sec:tdd), la cobertura (@sec:cobertura), los resultados del análisis estático (@sec:estatico) y las acciones sobre los hallazgos críticos (@sec:incidencias).
 
 Todas las cifras de este documento son **mediciones reales** obtenidas sobre el repositorio el 21 de octubre de 2026; los archivos de evidencia están en `docs/evidencias/`.
 
@@ -28,7 +28,7 @@ Tabla: Entorno de medición {#tab:entorno}
 | Pruebas | Vitest 5.0.5, Testcontainers 12 con `postgis/postgis:16-3.4-alpine`, Playwright 1.64 (Edge) |
 | Análisis estático | `tsc --strict`, ESLint 10 + typescript-eslint 8.72 + eslint-plugin-security 4.2, dependency-cruiser 18.7, SonarQube Community 26.10 (SonarScanner CLI), `pnpm audit` |
 
-# Desarrollo guiado por pruebas
+# Desarrollo guiado por pruebas {#sec:tdd}
 
 ## Método
 
@@ -46,16 +46,16 @@ Tabla: Ciclos de TDD registrados en el historial (commits rojo → verde → ref
 
 | Regla | Pruebas | Rojo | Verde | Refactorización | Mejora del refactor |
 |---|:---:|:---:|:---:|:---:|---|
-| RN-01 Normalización por unidad | PU-NOR-01..08 | `22774e1` | `4f9b30f` | `f1f6e79` | Tabla única de unidades (dimensión y factor) en lugar de `switch` repetidos |
-| RN-03 Vigencia por categoría | PU-VIG-01..05 | `3d7eee5` | `7b3c174` | `8168909` | Política de vigencia como tabla y constantes con nombre |
-| RN-04/05/06/08 Confianza | PU-CNF-01..12 | `df00229` | `de7e947` | `cc8bcf6` | Parámetros con nombre; funciones de agrupación, combinación y estado |
-| RN-07 Anomalías | PU-ANO-01..06 | `3a065d2` | `9012319` | `fbb689d` | Mediana compartida; parámetros del detector con nombre |
-| RN-02 Coincidencia de productos | PU-CAT-01..05 | `59e50b3` | `bcdf61c` | `28b6ac8` | Palabras vacías y umbral de duplicados con nombre |
-| RN-10/11 Geografía | PU-GEO-01, PU-DUP-01..02, PU-CER-01..02 | `fa98a1d` | `6e68a14` | `b596ca8` | Parámetros geográficos con nombre; clasificación de precisión separada |
-| RN-12 Orden neutral | PU-ORD-01..06 | `ce2e74f` | `98339c8` | `cc54485` | Estrategias de orden por criterio y desempate total explícito |
-| Modelo de confianza v2 (ADR-0023) | PU-ANO-07..08, PU-CNF-13..15 | `7503ec6` | `0fb6087` | `cf7cd9a` | Regla de publicación del grupo separada y documentada |
+| RN-01 Normalización por unidad | PU-NOR-01..08 | `45fedb0` | `07528d1` | `8ebef2f` | Tabla única de unidades (dimensión y factor) en lugar de `switch` repetidos |
+| RN-03 Vigencia por categoría | PU-VIG-01..05 | `c00b2e9` | `f26159b` | `86793f3` | Política de vigencia como tabla y constantes con nombre |
+| RN-04/05/06/08 Confianza | PU-CNF-01..12 | `7fc5df3` | `3a707e9` | `60212a4` | Parámetros con nombre; funciones de agrupación, combinación y estado |
+| RN-07 Anomalías | PU-ANO-01..06 | `bdc81c8` | `f18bcd1` | `bd949d8` | Mediana compartida; parámetros del detector con nombre |
+| RN-02 Coincidencia de productos | PU-CAT-01..05 | `71bd365` | `eb16674` | `94a56a9` | Palabras vacías y umbral de duplicados con nombre |
+| RN-10/11 Geografía | PU-GEO-01, PU-DUP-01..02, PU-CER-01..02 | `c0d3600` | `acd7a44` | `9db463c` | Parámetros geográficos con nombre; clasificación de precisión separada |
+| RN-12 Orden neutral | PU-ORD-01..06 | `32d6511` | `adf728b` | `46e64c4` | Estrategias de orden por criterio y desempate total explícito |
+| Modelo de confianza v2 (ADR-0023) | PU-ANO-07..08, PU-CNF-13..15 | `32ba740` | `64cd78f` | `f054bc7` | Regla de publicación del grupo separada y documentada |
 
-**MPR-01** (reglas con commit de prueba previo al de implementación): **8 de 8 = 100 %**.
+Las 8 reglas tienen su commit de prueba antes del de implementación (**100 %**).
 
 ## Pruebas que protegen propiedades del dominio
 
@@ -63,9 +63,9 @@ Además de casos con valores concretos, algunas pruebas verifican **propiedades*
 
 ## La evaluación de EC-03 llevó a un segundo ciclo
 
-El modelo de confianza inicial pasó todas sus pruebas unitarias, pero la evaluación con un conjunto sintético etiquetado (PA-ANO-01) mostró que **no cumplía EC-03**: detección del 85,9 % (meta ≥ 90 %) y 80 de 160 ataques de grupo impuestos como «vigentes». Se escribieron primero las pruebas de las tres reglas nuevas (rojo, `7503ec6`), luego su implementación (`0fb6087`) y su refactorización (`cf7cd9a`). El modelo v2 alcanzó 91,3 % de detección, 2,6 % de falsos positivos y 0 ataques impuestos (ADR-0023). La lección para el proceso es que las pruebas unitarias verifican que el código hace lo que el diseño dice, pero no que el diseño sea suficiente: para eso hace falta una evaluación con datos representativos.
+El modelo de confianza inicial pasó todas sus pruebas unitarias, pero la evaluación con un conjunto sintético etiquetado (PA-ANO-01) mostró que **no cumplía EC-03**: detección del 85,9 % (meta ≥ 90 %) y 80 de 160 ataques de grupo impuestos como «vigentes». Se escribieron primero las pruebas de las tres reglas nuevas (rojo, `32ba740`), luego su implementación (`64cd78f`) y su refactorización (`f054bc7`). El modelo v2 alcanzó 91,3 % de detección, 2,6 % de falsos positivos y 0 ataques impuestos (ADR-0023). La lección para el proceso es que las pruebas unitarias verifican que el código hace lo que el diseño dice, pero no que el diseño sea suficiente: para eso hace falta una evaluación con datos representativos.
 
-# Cobertura
+# Cobertura {#sec:cobertura}
 
 Tabla: Cobertura medida con @vitest/coverage-v8 {#tab:cobertura}
 
@@ -77,11 +77,11 @@ Tabla: Cobertura medida con @vitest/coverage-v8 {#tab:cobertura}
 
 ![Cobertura de pruebas por paquete {#fig:cobertura} | Fuente: Elaboración propia a partir de docs/evidencias/cobertura-*.json y SonarQube.](../../diagramas/render/c2-cobertura.png)
 
-La cobertura de ramas de la API (62,9 %) es la más baja: corresponde principalmente a ramas de error de la moderación (fusión de establecimientos y suspensión de cuentas) y de la renovación de sesión, que aún no tienen prueba de integración. Se registran como acción de mejora (ver @tab:acciones).
+La cobertura de ramas de la API (62,9 %) es la más baja: corresponde principalmente a ramas de error de la moderación (fusión de establecimientos y suspensión de cuentas) y de la renovación de sesión, que aún no tienen prueba de integración. Quedan como acción de mejora para el corte 3.
 
 Las pruebas de integración se ejecutan contra **PostgreSQL 16 + PostGIS real** en un contenedor efímero, y validan las respuestas contra los esquemas del contrato (pruebas de contrato). Entre ellas, PA-PRV-01 audita que, tras consultas con ubicación, no quede ninguna coordenada de usuario en las tablas ni en la bitácora (EC-09).
 
-# Análisis estático
+# Análisis estático {#sec:estatico}
 
 ## Herramientas y justificación
 
@@ -128,28 +128,17 @@ Tabla: Métricas finales de SonarQube (puerta de calidad aprobada) {#tab:sonar}
 | Líneas de código analizadas | 3 992 | — |
 | Cobertura | 80,5 % | ≥ 70 % (MP-16) |
 
-# Registro de incidencias del corte 2
+# Acciones sobre los hallazgos: registro de incidencias {#sec:incidencias}
 
 Tabla: Incidencias detectadas y su tratamiento {#tab:incidencias}
 
 | Id. | Origen | Descripción | Severidad | Tratamiento | Estado |
 |:---:|---|---|:---:|---|:---:|
-| INC-01 | Pruebas del dominio | Un commit de estilo (`cd94ad0`) dejó 3 pruebas en rojo: un reemplazo automático eliminó las barras invertidas de una expresión regular. El commit se encadenó a la salida del comando sin comprobar su código de error | Alta | Corregido en `397a756` con la clase Unicode `\p{Diacritic}`; desde entonces cada commit exige código de salida 0 de las pruebas | Cerrada |
-| INC-02 | `pnpm audit` | fastify 5.11.3 con avisos de severidad alta (evasión de validación y de autenticación por URL malformada) | Alta | Actualización forzada a 5.12.7 (`c3f3ba0`) y regresión completa en verde | Cerrada |
+| INC-01 | Pruebas del dominio | Un cambio de estilo dejó 3 pruebas en rojo: un reemplazo automático eliminó las barras invertidas de una expresión regular. El commit se encadenó a la salida del comando sin comprobar su código de error | Alta | Corregido en `1005a5f` con la clase Unicode `\p{Diacritic}`; desde entonces cada commit exige código de salida 0 de las pruebas | Cerrada |
+| INC-02 | `pnpm audit` | fastify 5.11.3 con avisos de severidad alta (evasión de validación y de autenticación por URL malformada) | Alta | Actualización a 5.12.7 (`28457cf`) y regresión completa en verde | Cerrada |
 | INC-03 | Evaluación PA-ANO-01 | El modelo de confianza v1 no cumplía EC-03 (detección 85,9 %; 80/160 ataques impuestos) | Crítica | ADR-0023 (modelo v2) con TDD; nueva evaluación: cumple | Cerrada |
 | INC-04 | Pruebas de sistema | Dos controles con el mismo nombre accesible («Ingresar», «Registrar precio») en la navegación y en el formulario | Media | Pestañas renombradas («Cuenta», «Registrar») | Cerrada |
 | INC-05 | SonarQube | Bug de orden numérico, expresión regular costosa y `autoFocus` inaccesible | Alta | Corregidos (@tab:hallazgos) | Cerrada |
-
-# Acciones de mejora
-
-Tabla: Acciones de mejora derivadas del corte 2 {#tab:acciones}
-
-| Acción | Métrica | Responsable | Corte |
-|---|---|---|:---:|
-| Pruebas de integración de las ramas de error de moderación y sesión | Cobertura de ramas de la API ≥ 70 % | Nicolas Santiago Carmona | 3 |
-| Pruebas de componentes de la PWA (actualmente cubierta solo por pruebas de sistema) | Cobertura de la PWA ≥ 60 % | Juan Jose Quintero Velasquez | 3 |
-| Habilitar SonarQube Cloud en CI (variable `SONAR_HABILITADO`) | Análisis en cada integración a `main` | Equipo | 3 |
-| Mantener la regla «commit solo con pruebas en verde» como gancho de Git (*pre-commit*) | Cero commits con pruebas rojas fuera de la fase roja de TDD | Equipo | 3 |
 
 # Referencias {-}
 
@@ -157,4 +146,3 @@ Tabla: Acciones de mejora derivadas del corte 2 {#tab:acciones}
 2. ISO/IEC 25010:2023, *Systems and software engineering — SQuaRE — Product quality model*. Ginebra, Suiza: ISO, 2023.
 3. SonarSource, «SonarQube Community Build documentation». [En línea]. Disponible: https://docs.sonarsource.com/sonarqube-community-build/ [Consultado: 21-oct-2026].
 4. typescript-eslint, «Typed linting». [En línea]. Disponible: https://typescript-eslint.io/getting-started/typed-linting/ [Consultado: 21-oct-2026].
-5. M. Cohn, *Succeeding with Agile: Software Development Using Scrum*. Boston, MA, EE. UU.: Addison-Wesley, 2009.
