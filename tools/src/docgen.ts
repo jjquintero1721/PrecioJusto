@@ -8,7 +8,8 @@
  *    `{#sec:id}` define una etiqueta referenciable con `@sec:id`.
  *  - Figuras: párrafo con una sola imagen `![Título {#fig:id} | Fuente: ...](ruta.png)`; referencia `@fig:id`.
  *  - Tablas: párrafo `Tabla: Título {#tab:id} | Fuente: ...` justo antes de la tabla; referencia `@tab:id`.
- *  - Recuadros: `> [!NOTA] ...`, `> [!SIMULADO] ...`; `<!-- salto -->` o `---` fuerza salto de página.
+ *  - Notas: `> [!NOTA] ...` e `> [!IMPORTANTE] ...` salen como párrafo con rótulo; `> [!SIMULADO] ...` se omite.
+ *  - `<!-- salto -->` o `---` fuerza salto de página.
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -51,8 +52,13 @@ const ANCHO_MAX_IMG_PX = 620;
 const ALTO_MAX_IMG_PX = 780;
 const ANCHO_MAX_IMG_HORIZONTAL_PX = 860;
 const ALTO_MAX_IMG_HORIZONTAL_PX = 400;
-const COLOR_PRIMARIO = '1F3864';
-const FUENTE = 'Arial';
+// Formato sobrio: Times New Roman, texto negro y tablas en escala de grises (tamaños de la plantilla IEEE).
+const FUENTE = 'Times New Roman';
+const TAM_TEXTO = 20; // 10 pt
+const TAM_TABLA = 16; // 8 pt
+const TAM_PORTADA = 24; // 12 pt
+const GRIS_ENCABEZADO = 'D9D9D9';
+const GRIS_BORDE = '808080';
 
 interface Config {
   institucion: string;
@@ -63,6 +69,7 @@ interface Config {
   producto: string;
   proyecto: string;
   docente: string;
+  facultad: string;
   integrantes: string[];
 }
 
@@ -193,8 +200,8 @@ function corridaTexto(texto: string, f: Formato): TextRun {
     text: decodificar(texto),
     bold: f.bold,
     italics: f.italics,
-    size: f.code ? (f.size ?? 22) - 2 : f.size,
-    color: f.code ? 'A31515' : f.color,
+    size: f.code ? (f.size ?? TAM_TEXTO) - 2 : f.size,
+    color: f.color,
     font: f.code ? 'Consolas' : undefined,
   });
 }
@@ -250,9 +257,6 @@ function enLinea(tokens: Token[] | undefined, f: Formato, refs: Referencias): Pa
             children: [
               new TextRun({
                 text: decodificar(l.text),
-                style: 'Hyperlink',
-                color: '0563C1',
-                underline: {},
                 size: f.size,
               }),
             ],
@@ -281,7 +285,7 @@ function leyenda(etiqueta: string, titulo: string, opciones: IParagraphOptions =
     style: 'Caption',
     alignment: AlignmentType.CENTER,
     ...opciones,
-    children: [new TextRun({ text: `${etiqueta}. `, bold: true }), new TextRun({ text: titulo })],
+    children: [new TextRun({ text: `${etiqueta}. `, bold: true, size: TAM_TABLA }), new TextRun({ text: titulo, size: TAM_TABLA })],
   });
 }
 
@@ -289,7 +293,7 @@ function notaFuente(fuente: string): Paragraph {
   return new Paragraph({
     alignment: AlignmentType.CENTER,
     spacing: { after: 240 },
-    children: [new TextRun({ text: `Fuente: ${fuente}`, size: 18, italics: true, color: '404040' })],
+    children: [new TextRun({ text: `Fuente: ${fuente}`, size: TAM_TABLA, italics: true })],
   });
 }
 
@@ -448,7 +452,7 @@ class Constructor {
    * más angosta que su palabra más larga (para que no se corten palabras como «EC-01» o «Prioridad»).
    */
   private anchosColumnas(t: Tokens.Table): number[] {
-    const DXA_POR_CARACTER = 105; // Arial 9 pt; los encabezados van en negrita
+    const DXA_POR_CARACTER = 92; // Times New Roman 8 pt; los encabezados van en negrita
     const RELLENO_DXA = 220;
     const celdas = (c: number): string[] => [t.header[c]!.text, ...t.rows.map((r) => r[c]?.text ?? '')];
     const columnas = t.header.length;
@@ -484,27 +488,23 @@ class Constructor {
     const anchos = this.anchosColumnas(t);
     const alineacion = (a: string | null): (typeof AlignmentType)[keyof typeof AlignmentType] =>
       a === 'center' ? AlignmentType.CENTER : a === 'right' ? AlignmentType.RIGHT : AlignmentType.LEFT;
-    const borde = { style: BorderStyle.SINGLE, size: 4, color: '8EAADB' };
+    const borde = { style: BorderStyle.SINGLE, size: 4, color: GRIS_BORDE };
     const bordes = { top: borde, bottom: borde, left: borde, right: borde };
 
-    const celda = (tokens: Token[], c: number, encabezado: boolean, par: boolean): TableCell =>
+    const celda = (tokens: Token[], c: number, encabezado: boolean): TableCell =>
       new TableCell({
         width: { size: anchos[c]!, type: WidthType.DXA },
         borders: bordes,
         verticalAlign: VerticalAlign.CENTER,
         margins: { top: 40, bottom: 40, left: 80, right: 80 },
-        shading: encabezado
-          ? { type: ShadingType.CLEAR, color: 'auto', fill: COLOR_PRIMARIO }
-          : par
-            ? { type: ShadingType.CLEAR, color: 'auto', fill: 'EEF3FA' }
-            : undefined,
+        shading: encabezado ? { type: ShadingType.CLEAR, color: 'auto', fill: GRIS_ENCABEZADO } : undefined,
         children: [
           new Paragraph({
             alignment: encabezado ? AlignmentType.CENTER : alineacion(t.align[c] ?? null),
             spacing: { after: 0, line: 240 },
             children: enLinea(
               tokens,
-              encabezado ? { bold: true, color: 'FFFFFF', size: 18 } : { size: 18 },
+              encabezado ? { bold: true, size: TAM_TABLA } : { size: TAM_TABLA },
               this.refs,
             ),
           }),
@@ -515,13 +515,13 @@ class Constructor {
       new TableRow({
         tableHeader: true,
         cantSplit: true,
-        children: t.header.map((h, c) => celda(h.tokens, c, true, false)),
+        children: t.header.map((h, c) => celda(h.tokens, c, true)),
       }),
       ...t.rows.map(
-        (r, i) =>
+        (r) =>
           new TableRow({
             cantSplit: true,
-            children: Array.from({ length: columnas }, (_, c) => celda(r[c]?.tokens ?? [], c, false, i % 2 === 1)),
+            children: Array.from({ length: columnas }, (_, c) => celda(r[c]?.tokens ?? [], c, false)),
           }),
       ),
     ];
@@ -552,41 +552,27 @@ class Constructor {
   }
 
   private recuadro(b: Tokens.Blockquote): Paragraph[] {
-    const tipos: Record<string, { fondo: string; borde: string; titulo: string }> = {
-      SIMULADO: { fondo: 'FCE4D6', borde: 'C55A11', titulo: 'Datos simulados con fines de demostración. ' },
-      NOTA: { fondo: 'DEEAF6', borde: '2E75B6', titulo: 'Nota. ' },
-      IMPORTANTE: { fondo: 'FFF2CC', borde: 'BF8F00', titulo: 'Importante. ' },
-    };
+    const rotulos: Record<string, string> = { NOTA: 'Nota. ', IMPORTANTE: 'Importante. ' };
     const salida: Paragraph[] = [];
-    let estilo = { fondo: 'F2F2F2', borde: '7F7F7F', titulo: '' };
-    b.tokens.forEach((sub, i) => {
-      if (sub.type !== 'paragraph' && sub.type !== 'text') {
-        if (sub.type === 'list') salida.push(...this.lista(sub as Tokens.List, 0));
-        return;
+    for (const [i, sub] of b.tokens.entries()) {
+      if (sub.type === 'list') {
+        salida.push(...this.lista(sub as Tokens.List, 0));
+        continue;
       }
+      if (sub.type !== 'paragraph' && sub.type !== 'text') continue;
       let tokens = (sub as Tokens.Paragraph).tokens;
-      const titulo: TextRun[] = [];
+      const rotulo: TextRun[] = [];
       if (i === 0) {
         const m = (sub as Tokens.Paragraph).text.match(/^\[!(\w+)\]\s*/);
-        if (m && tipos[m[1]!]) {
-          estilo = tipos[m[1]!]!;
-          titulo.push(new TextRun({ text: estilo.titulo, bold: true, color: estilo.borde }));
-          tokens = marked.lexer((sub as Tokens.Paragraph).text.slice(m[0].length)).flatMap((x) =>
-            'tokens' in x && x.tokens ? x.tokens : [],
-          );
+        if (m) {
+          // Los avisos de datos simulados se explican en la sustentación, no en el documento.
+          if (m[1] === 'SIMULADO') return [];
+          if (rotulos[m[1]!]) rotulo.push(new TextRun({ text: rotulos[m[1]!], bold: true }));
+          tokens = marked.lexer((sub as Tokens.Paragraph).text.slice(m[0].length)).flatMap((x) => ('tokens' in x && x.tokens ? x.tokens : []));
         }
       }
-      salida.push(
-        new Paragraph({
-          alignment: AlignmentType.JUSTIFIED,
-          shading: { type: ShadingType.CLEAR, color: 'auto', fill: estilo.fondo },
-          border: { left: { style: BorderStyle.SINGLE, size: 24, color: estilo.borde, space: 6 } },
-          indent: { left: 200, right: 200 },
-          spacing: { before: 120, after: 120 },
-          children: [...titulo, ...enLinea(tokens, { size: 20 }, this.refs)],
-        }),
-      );
-    });
+      salida.push(new Paragraph({ alignment: AlignmentType.JUSTIFIED, children: [...rotulo, ...enLinea(tokens, {}, this.refs)] }));
+    }
     return salida;
   }
 }
@@ -595,33 +581,36 @@ class Constructor {
 // Portada, control de versiones y documento
 // ---------------------------------------------------------------------------
 
-function centrado(texto: string, opciones: { size?: number; bold?: boolean; color?: string; after?: number; before?: number } = {}): Paragraph {
+function centrado(texto: string, opciones: { bold?: boolean; after?: number; before?: number } = {}): Paragraph {
   return new Paragraph({
     alignment: AlignmentType.CENTER,
-    spacing: { before: opciones.before ?? 0, after: opciones.after ?? 80 },
-    children: [new TextRun({ text: texto, size: opciones.size ?? 24, bold: opciones.bold, color: opciones.color })],
+    spacing: { before: opciones.before ?? 0, after: opciones.after ?? 0, line: 276 },
+    children: [new TextRun({ text: texto, size: TAM_PORTADA, bold: opciones.bold })],
   });
 }
 
+const LOGO = path.join(RAIZ, 'tools', 'recursos', 'logo-humboldt.png');
+
+/** Portada de la plantilla del programa: título, integrantes, logo, institución, docente, ciudad y año. */
 function portada(meta: Meta): Paragraph[] {
+  const entregable = [meta.asignatura, meta.codigo, meta.corte ? `corte ${meta.corte}` : ''].filter(Boolean).join(' – ');
+  const anio = (meta.fecha ?? '').slice(0, 4) || '2026';
   return [
-    centrado(CONFIG.institucion.toUpperCase(), { bold: true, size: 26, color: COLOR_PRIMARIO }),
-    centrado(`Programa de ${CONFIG.programa}`, { size: 24 }),
-    centrado(CONFIG.seminario, { size: 24, after: 600 }),
-    ...(meta.asignatura ? [centrado(meta.asignatura, { size: 26, bold: true, after: 200 })] : []),
-    centrado(meta.titulo, { size: 40, bold: true, color: COLOR_PRIMARIO, after: 200 }),
-    ...(meta.subtitulo ? [centrado(meta.subtitulo, { size: 26, after: 200 })] : []),
-    centrado(`Proyecto: ${CONFIG.producto}`, { size: 22, color: '404040' }),
-    centrado(CONFIG.proyecto, { size: 20, color: '404040', after: 600 }),
-    ...(meta.codigo || meta.corte
-      ? [centrado([meta.codigo ? `Entregable ${meta.codigo}` : '', meta.corte ? `Corte ${meta.corte}` : ''].filter(Boolean).join(' · '), { size: 22, after: 400 })]
-      : []),
-    centrado('Integrantes', { bold: true, size: 22 }),
-    ...CONFIG.integrantes.map((n) => centrado(n, { size: 22, after: 20 })),
-    centrado('Docente', { bold: true, size: 22, before: 300 }),
-    centrado(CONFIG.docente, { size: 22, after: 600 }),
-    centrado(`${CONFIG.ciudad} · Periodo académico ${CONFIG.periodo}`, { size: 22 }),
-    centrado(`Versión ${meta.version ?? '1.0'} · ${meta.fecha ?? ''}`, { size: 20, color: '404040' }),
+    centrado(meta.titulo.toUpperCase(), { bold: true, after: 160 }),
+    ...(entregable ? [centrado(entregable, { after: 0 })] : []),
+    new Paragraph({ spacing: { after: 1100 }, children: [] }),
+    ...CONFIG.integrantes.map((n) => centrado(n)),
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      spacing: { before: 900, after: 900 },
+      children: [new ImageRun({ type: 'png', data: readFileSync(LOGO), transformation: { width: 125, height: 125 } })],
+    }),
+    centrado(CONFIG.institucion, { after: 280 }),
+    centrado(CONFIG.facultad, { after: 280 }),
+    centrado(CONFIG.programa, { after: 1100 }),
+    centrado(CONFIG.docente, { bold: true, after: 1100 }),
+    centrado(CONFIG.ciudad),
+    centrado(anio),
   ];
 }
 
@@ -640,15 +629,6 @@ function controlVersiones(meta: Meta, refs: Referencias): Bloque[] {
 }
 
 function crearDocumento(meta: Meta, secciones: Seccion[], refs: Referencias): Document {
-  const encabezado = `${CONFIG.producto} · ${meta.codigo ? `${meta.codigo} · ` : ''}${meta.titulo}`;
-  const avisoSimulado: Bloque[] = meta.simulado
-    ? new Constructor(refs, RAIZ).bloques(
-        marked.lexer(
-          '> [!SIMULADO] Este documento incluye resultados de investigación de campo o de pruebas con usuarios que fueron **simulados** para completar el ejercicio. Las secciones afectadas se señalan con un recuadro como este y deben reemplazarse por datos reales obtenidos con los instrumentos del proyecto.',
-        ),
-      )
-    : [];
-
   return new Document({
     creator: 'Equipo del proyecto',
     title: meta.titulo,
@@ -656,15 +636,15 @@ function crearDocumento(meta: Meta, secciones: Seccion[], refs: Referencias): Do
     features: { updateFields: true },
     styles: {
       default: {
-        document: { run: { font: FUENTE, size: 22 }, paragraph: { spacing: { line: 276, after: 120 } } },
+        document: { run: { font: FUENTE, size: TAM_TEXTO, color: '000000' }, paragraph: { spacing: { line: 240, after: 100 } } },
       },
       paragraphStyles: [
-        { id: 'Title', name: 'Title', basedOn: 'Normal', next: 'Normal', run: { size: 32, bold: true, color: COLOR_PRIMARIO }, paragraph: { spacing: { after: 240 } } },
-        { id: 'Heading1', name: 'Heading 1', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { size: 32, bold: true, color: COLOR_PRIMARIO }, paragraph: { spacing: { before: 360, after: 160 }, keepNext: true, keepLines: true, outlineLevel: 0 } },
-        { id: 'Heading2', name: 'Heading 2', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { size: 27, bold: true, color: '2E5395' }, paragraph: { spacing: { before: 280, after: 120 }, keepNext: true, keepLines: true, outlineLevel: 1 } },
-        { id: 'Heading3', name: 'Heading 3', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { size: 24, bold: true, color: '2E5395' }, paragraph: { spacing: { before: 200, after: 100 }, keepNext: true, keepLines: true, outlineLevel: 2 } },
-        { id: 'Heading4', name: 'Heading 4', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { size: 22, bold: true, italics: true, color: '404040' }, paragraph: { spacing: { before: 160, after: 80 }, keepNext: true, outlineLevel: 3 } },
-        { id: 'Caption', name: 'Caption', basedOn: 'Normal', next: 'Normal', run: { size: 19, color: '262626' }, paragraph: { spacing: { after: 60 } } },
+        { id: 'Title', name: 'Title', basedOn: 'Normal', next: 'Normal', run: { size: TAM_TEXTO, bold: true, smallCaps: true }, paragraph: { alignment: AlignmentType.CENTER, spacing: { before: 120, after: 160 } } },
+        { id: 'Heading1', name: 'Heading 1', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { size: TAM_TEXTO, bold: true, smallCaps: true }, paragraph: { spacing: { before: 280, after: 120 }, keepNext: true, keepLines: true, outlineLevel: 0 } },
+        { id: 'Heading2', name: 'Heading 2', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { size: TAM_TEXTO, italics: true }, paragraph: { spacing: { before: 200, after: 80 }, keepNext: true, keepLines: true, outlineLevel: 1 } },
+        { id: 'Heading3', name: 'Heading 3', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { size: TAM_TEXTO, italics: true }, paragraph: { spacing: { before: 160, after: 60 }, keepNext: true, keepLines: true, outlineLevel: 2 } },
+        { id: 'Heading4', name: 'Heading 4', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { size: TAM_TEXTO, italics: true }, paragraph: { spacing: { before: 120, after: 60 }, keepNext: true, outlineLevel: 3 } },
+        { id: 'Caption', name: 'Caption', basedOn: 'Normal', next: 'Normal', run: { size: TAM_TABLA }, paragraph: { spacing: { after: 60 } } },
       ],
     },
     numbering: {
@@ -704,28 +684,10 @@ function crearDocumento(meta: Meta, secciones: Seccion[], refs: Referencias): Do
         headers: {
           first: new Header({ children: [] }),
           default: new Header({
-            children: [
-              new Paragraph({
-                alignment: AlignmentType.RIGHT,
-                border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: '8EAADB', space: 4 } },
-                children: [new TextRun({ text: encabezado, size: 16, color: '595959' })],
-              }),
-            ],
+            children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun({ size: TAM_TEXTO, children: [PageNumber.CURRENT] })] })],
           }),
         },
-        footers: {
-          first: new Footer({ children: [] }),
-          default: new Footer({
-            children: [
-              new Paragraph({
-                alignment: AlignmentType.CENTER,
-                children: [
-                  new TextRun({ size: 16, color: '595959', children: ['Página ', PageNumber.CURRENT, ' de ', PageNumber.TOTAL_PAGES] }),
-                ],
-              }),
-            ],
-          }),
-        },
+        footers: { first: new Footer({ children: [] }), default: new Footer({ children: [] }) },
         children:
           i === 0
             ? [
@@ -735,7 +697,6 @@ function crearDocumento(meta: Meta, secciones: Seccion[], refs: Referencias): Do
                 new Paragraph({ heading: HeadingLevel.TITLE, spacing: { before: 480 }, children: [new TextRun('Tabla de contenido')] }),
                 new TableOfContents('Tabla de contenido', { hyperlink: true, headingStyleRange: '1-3' }),
                 new Paragraph({ children: [new PageBreak()] }),
-                ...avisoSimulado,
                 ...seccion.bloques,
               ]
             : seccion.bloques,
