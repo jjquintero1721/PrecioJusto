@@ -136,7 +136,7 @@ Tabla: No riesgos (decisiones que se comportaron como se esperaba) {#tab:noriesg
 
 ## Qué exigía el escenario
 
-EC-05 pide incorporar el módulo comercial **sin rediseño estructural**, con **≤ 20 % de los archivos del núcleo modificados** (≤ 13 de 69) y una **desviación del esfuerzo ≤ 30 %**. AS2-E4 predijo 13 archivos para el módulo comercial de la guía y 2 más por la ampliación del modelo de ingresos. La línea base es la etiqueta `fin-rediseno-web`.
+EC-05 pide incorporar el módulo comercial **sin rediseño estructural**, con **≤ 20 % de los archivos del núcleo modificados** (≤ 13 de 69) y una **desviación del esfuerzo ≤ 30 %**. AS2-E4 predijo 13 archivos para el módulo comercial y 2 más por los planes para comercios. La línea base es la etiqueta `fin-rediseno-web`.
 
 ## Lo que pasó
 
@@ -166,14 +166,14 @@ Tabla: Archivos del núcleo modificados por el módulo comercial, por causa {#ta
 
 - **Sin rediseño estructural: cumple.** No se reorganizó ningún módulo, no se invirtió ninguna dependencia y el algoritmo de confianza no cambió de forma: solo se agregó un tipo de evidencia. Los puertos funcionaron donde existían (API).
 - **Umbral de archivos: no cumple.** El 31,9 % supera el 20 %. Dos causas explican la diferencia: la **PWA no tiene puntos de extensión** (7 archivos frente a 2 previstos) y el análisis no contó cambios pequeños pero inevitables (tipo de origen, registro con tipo de cuenta, datos de demostración). Excluyendo la PWA y las semillas, el núcleo de la API y el dominio tuvieron 14 archivos modificados, cerca de los 11 previstos para esas capas.
-- **Desviación del esfuerzo: no medible con evidencia objetiva.** La estimación fue de 60,8 horas-persona para el módulo comercial y 54,8 para la ampliación (AS2-E4). El equipo no registró horas por tarea, y las fechas de los commits no sirven como sustituto: reflejan cuándo se integró el trabajo y no cuánto duró. Además, parte del desarrollo se hizo con un asistente de IA (declarado en `docs/AI_USAGE.md`), lo que impide comparar esas horas con una estimación hecha para trabajo sin asistencia. La @tab:horas queda para que cada integrante registre sus horas; la mejora correspondiente está en MC-E6 (MEJ-PR-03).
+- **Desviación del esfuerzo: no medible con evidencia objetiva.** La estimación fue de 60,8 horas-persona para el módulo comercial y 54,8 para los planes (AS2-E4). El equipo no registró horas por tarea, y las fechas de los commits no sirven como sustituto: reflejan cuándo se integró el trabajo y no cuánto duró. Además, parte del desarrollo se hizo con un asistente de IA (declarado en `docs/AI_USAGE.md`), lo que impide comparar esas horas con una estimación hecha para trabajo sin asistencia. La @tab:horas queda para que cada integrante registre sus horas; la mejora correspondiente está en MC-E6 (MEJ-PR-03).
 
 Tabla: Esfuerzo estimado y real por bloque (horas-persona) {#tab:horas}
 
 | Bloque | Estimado (PERT) | Intervalo al 90 % | Real (registrado por el equipo) | Desviación |
 |---|:---:|:---:|:---:|:---:|
 | Módulo comercial (T1–T10) | 60,8 | 56,4–65,2 | [por registrar] | [por calcular] |
-| Ampliación de ingresos (T11–T21) | 54,8 | 50,9–58,7 | [por registrar] | [por calcular] |
+| Planes para comercios (T11–T21) | 54,8 | 50,9–58,7 | [por registrar] | [por calcular] |
 
 **Conclusión sobre EC-05: parcialmente cumplido.** La arquitectura absorbió el cambio sin rediseño, que era el objetivo de fondo, pero la métrica de archivos mostró un punto débil real (la PWA) que el análisis de impacto subestimó.
 

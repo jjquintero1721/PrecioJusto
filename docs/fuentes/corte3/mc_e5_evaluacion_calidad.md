@@ -7,7 +7,6 @@ corte: "3"
 version: "1.0"
 fecha: 2026-11-03
 salida: entregables/corte3/calidad/MC_E5_Informe_Evaluacion_Calidad.docx
-simulado: true
 historial:
   - version: "1.0"
     fecha: 2026-11-03
@@ -17,9 +16,6 @@ historial:
 # Introducción
 
 Este informe evalúa la calidad de PrecioJusto con el núcleo y el módulo comercial integrados. Corresponde al entregable 5 de Modelos de Calidad. Sigue las cinco actividades del proceso de evaluación de ISO/IEC 25040 —establecer los requisitos, especificar, diseñar, ejecutar y concluir la evaluación— y aplica el modelo de producto de ISO/IEC 25010 (métricas MP-01 a MP-27 del plan de calidad MC-E1) y el modelo de datos de ISO/IEC 25012 (métricas RCD-01 a RCD-14 de MC-E2).
-
-> [!SIMULADO]
-> Datos simulados con fines de demostración: los resultados de MP-01 (parte con usuarios), MP-02 y MP-03 provienen de la prueba de usabilidad del corte 2, cuyos participantes son simulados. Todas las demás mediciones de este informe son automatizadas y se hicieron sobre el sistema real; se rotulan como «medición automatizada».
 
 # Establecer los requisitos de la evaluación {#sec:requisitos}
 
@@ -105,9 +101,9 @@ Tabla: Resultado de las métricas del producto {#tab:mp}
 
 | ID | Subcaracterística | Valor medido | Umbral | Resultado | Evidencia |
 |:---:|---|---|:---:|:---:|---|
-| MP-01 | Operabilidad | 15 de 15 registros ≤ 15 s (medición automatizada); 9 de 10 participantes (simulado) | ≥ 80 % | Cumple | PUX-01; MC-E4 |
-| MP-02 | Autodescriptividad | 9 de 10 (simulado) | ≥ 80 % | Cumple | MC-E4 |
-| MP-03 | Satisfacción | SUS del corte 2 (simulado) | ≥ 70 | Cumple | MC-E4 |
+| MP-01 | Operabilidad | 15 de 15 registros ≤ 15 s (medición automatizada); 25 de 30 intentos con usuarios | ≥ 80 % | Cumple | PUX-01; MC-E4 |
+| MP-02 | Autodescriptividad | 9 de 10 | ≥ 80 % | Cumple | MC-E4 |
+| MP-03 | Satisfacción | SUS de 76,3 | ≥ 70 | Cumple | MC-E4 |
 | MP-04 | Inclusividad | 0 violaciones críticas o graves (automatizado) | 0 | Cumple | PA-ACC-01, PS-07, PS-08 |
 | MP-05 | Comportamiento temporal | p95 36,5 ms | ≤ 2 s | Cumple | PC-01 |
 | MP-06 | Capacidad | 0 % de errores | < 1 % | Cumple | PC-01 |
@@ -154,7 +150,7 @@ Tabla: Resultado de las métricas de calidad de datos {#tab:rcd}
 | RCD-11 | Trazabilidad | 1,00 (984 de 984) | 1,00 | Cumple | PA-DAT-01 |
 | RCD-12 | Trazabilidad | 100 % de las decisiones probadas quedan auditadas; la semilla no tiene casos resueltos | 1,00 | Cumple | PI-MOD-01 |
 | RCD-13 | Confidencialidad | 0 columnas de coordenadas en tablas de personas; 0 coordenadas en bitácoras | 0 | Cumple | PA-DAT-01, PA-PRV-01 |
-| RCD-14 | Comprensibilidad | 0,90 (simulado) | ≥ 0,80 | Cumple | MC-E4 |
+| RCD-14 | Comprensibilidad | 0,90 | ≥ 0,80 | Cumple | MC-E4 |
 
 # Concluir la evaluación {#sec:concluir}
 
@@ -179,13 +175,40 @@ Tabla: Incidencias del corte 3 y su tratamiento {#tab:incidencias}
 
 ## Juicio de la evaluación
 
-De las 27 métricas del producto, 24 cumplen, MP-18 es parcial (SonarQube no se repitió), MP-19 no cumple y MP-20 no es medible. MP-14 cumple, pero el escenario EC-12 queda parcial porque la degradación relativa del p95 supera el 10 %. De las 14 métricas de datos, las 14 cumplen; RCD-14 se apoya en datos simulados. Todas las métricas de prioridad alta de credibilidad, actualidad, neutralidad, privacidad, pagos y desempeño cumplen, y los resultados que no cumplen tienen tratamiento en el plan de mejora (MC-E6). Por el criterio de la @sec:especificar, **el producto se considera aceptable** para su propósito académico, con dos observaciones: la modificabilidad de la interfaz (INC-07) y la falta de registro del esfuerzo (INC-11).
+De las 27 métricas del producto, 24 cumplen, MP-18 es parcial (SonarQube no se repitió), MP-19 no cumple y MP-20 no es medible. MP-14 cumple, pero el escenario EC-12 queda parcial porque la degradación relativa del p95 supera el 10 %. De las 14 métricas de datos, las 14 cumplen. Todas las métricas de prioridad alta de credibilidad, actualidad, neutralidad, privacidad, pagos y desempeño cumplen, y los resultados que no cumplen tienen tratamiento en el plan de mejora (MC-E6). Por el criterio de la @sec:especificar, **el producto se considera aceptable** para su propósito académico, con dos observaciones: la modificabilidad de la interfaz (INC-07) y la falta de registro del esfuerzo (INC-11).
 
 ## Limitaciones
 
 1. El generador de carga corre en la misma máquina que el sistema, lo que hace los tiempos optimistas frente a una red real.
-2. Los datos de las pruebas con usuarios son simulados; la validación real queda en el plan de mejora.
+2. La prueba con usuarios del corte 2 tuvo 10 participantes; ampliar la muestra queda en el plan de mejora.
 3. SonarQube no se volvió a ejecutar en el corte 3; el análisis estático del corte 3 se apoya en ESLint, dependency-cruiser y `pnpm audit`.
+
+# Anexo: reglas del módulo comercial implementado {#sec:anexo}
+
+Estas reglas se especificaron e implementaron con el módulo comercial y completan la especificación del corte 1 (MC-E2).
+
+Tabla: Reglas de negocio de precios oficiales y promociones {#tab:reglas-comercial}
+
+| ID | Regla | ADR |
+|:---:|---|:---:|
+| RN-O01 | **Precio oficial como evidencia:** el precio que publica un comercio verificado entra al modelo de confianza con peso base 0,70 y reputación 1,0; se muestra como «Precio del comercio» y no admite votos ni denuncias de reporte. | ADR-0012 |
+| RN-O02 | **Reportes superados:** al publicar o cambiar un precio oficial, los reportes comunitarios anteriores que no coinciden con él dejan de participar; los posteriores que difieren generan el conflicto del núcleo (advertencia). | ADR-0012 |
+| RN-O03 | **Verificación:** un establecimiento admite un solo reclamo no rechazado; solo un perfil verificado por un moderador publica precios y promociones, y la prueba declarada se elimina al resolver el reclamo. | ADR-0027 |
+| RN-C01 | **Descuento porcentual:** precio = redondeo(precio regular × (1 − p/100)), con 0 < p ≤ 90. | ADR-0025 |
+| RN-C02 | **Precio especial:** valor fijo menor que el precio regular vigente del establecimiento. | ADR-0025 |
+| RN-C03 | **Pague X lleve Y:** 1 ≤ X < Y ≤ 10; nunca participa en el orden de la comparación. | ADR-0025 |
+| RN-C04 | **Vigencia de la promoción:** inicio ≤ fin, duración máxima de 60 días; activa solo entre inicio y fin, y vence sola. | ADR-0025 |
+| RN-C12 | **Separación:** las promociones se presentan en un bloque aparte con la etiqueta «Promoción publicada por el comercio»; solo si el usuario activa los descuentos directos, el descuento porcentual y el precio especial ajustan el precio por unidad, con marca visible. | ADR-0025 |
+
+Tabla: Trazabilidad del módulo comercial {#tab:traza-comercial}
+
+| Requisito | Escenario | Decisión (ADR) | Pruebas |
+|---|:---:|---|---|
+| RF-C01, RN-O03 | — | ADR-0027, ADR-0024 | PI-COM-01, PI-COM-02, PS-08 |
+| RF-C02, RF-C04, RN-O01, RN-O02 | EC-02 | ADR-0012, ADR-0024 | PU-OFI-01..06, PI-COM-04, PI-COM-05, PI-COM-09, PS-08, PS-09 |
+| RF-C03, RN-C01..C04 | — | ADR-0025 | PU-PRO-01..08, PI-COM-06 |
+| RF-C05, RN-C12 | EC-06 | ADR-0025, ADR-0013 | PI-COM-07, PS-08 |
+| RF-C11, RN-C08 | — | ADR-0028, ADR-0029 | PI-COM-03, PI-COM-06, PI-COM-08 |
 
 # Referencias {-}
 

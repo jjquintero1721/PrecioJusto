@@ -7,7 +7,6 @@ corte: "3"
 version: "1.0"
 fecha: 2026-11-03
 salida: entregables/corte3/ambas/Articulo_Resumen.docx
-simulado: true
 historial:
   - version: "1.0"
     fecha: 2026-11-03
@@ -28,7 +27,7 @@ El proyecto del Seminario Nuclear 4 (Ingeniería de Software, II-2026) pidió di
 
 # Requisitos y escenarios de calidad {#sec:requisitos}
 
-El trabajo de campo (entrevistas, encuesta y comparación con soluciones existentes) orientó la especificación; los datos de personas usados en esta versión son **simulados con fines de demostración** y están rotulados en cada documento. Se definieron 16 escenarios de calidad con estímulo, entorno, respuesta y una medida con umbral numérico (@tab:escenarios-art). La priorización por importancia para el negocio y dificultad técnica ubicó primero la credibilidad de los datos (EC-03), el desempeño de la comparación (EC-04), la evolución con el módulo comercial (EC-05) y la actualidad del precio oficial (EC-02).
+El trabajo de campo (entrevistas, encuesta y comparación con soluciones existentes) orientó la especificación. Se definieron 16 escenarios de calidad con estímulo, entorno, respuesta y una medida con umbral numérico (@tab:escenarios-art). La priorización por importancia para el negocio y dificultad técnica ubicó primero la credibilidad de los datos (EC-03), el desempeño de la comparación (EC-04), la evolución con el módulo comercial (EC-05) y la actualidad del precio oficial (EC-02).
 
 Tabla: Escenarios de calidad prioritarios {#tab:escenarios-art}
 

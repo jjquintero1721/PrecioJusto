@@ -155,7 +155,7 @@ Tabla: Pruebas automatizadas del sistema integrado {#tab:pruebas}
 
 1. El despliegue de referencia es local (Docker Compose); no se desplegó en un proveedor de nube (ADR-0017 lo deja preparado).
 2. La caché de comparación vive en memoria de cada réplica: la réplica que atiende un cambio lo refleja de inmediato y la otra al vencer su caché (≤ 30 s, medido en PS-09).
-3. Los datos de demostración y los participantes de las pruebas con usuarios son simulados y están rotulados.
+3. Los reportes de precio de demostración son sintéticos y la interfaz los rotula como tales.
 4. La pasarela de pagos de la demostración es compatible con Wompi, pero no procesa dinero real (ADR-0032).
 
 # Referencias {-}

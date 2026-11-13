@@ -11,9 +11,11 @@ const RENDER = path.join(RAIZ, 'docs/diagramas/render');
 const SALIDA = path.join(RAIZ, 'entregables/corte3/ambas/Sustentacion.pptx');
 
 // Identidad de la PWA: verde cordillera y amarillo de etiqueta de precio.
-const C = { verde: '12372A', verde2: '1D4D3B', hoja: '256B42', amarillo: 'F3C845', crema: 'FDF3D2', niebla: 'F4F7F5', tinta: '15211B', gris: '5B6A62', blanco: 'FFFFFF', rojo: 'B42318' };
-const TITULO = 'Georgia';
-const TEXTO = 'Segoe UI';
+// Mismo formato de los documentos: fondo blanco, texto negro, acentos en escala de grises y Times New Roman.
+const C = { verde: '262626', verde2: '404040', hoja: '404040', amarillo: 'A6A6A6', crema: 'F2F2F2', niebla: 'FFFFFF', tinta: '000000', gris: '595959', blanco: 'FFFFFF', rojo: '000000' };
+const TITULO = 'Times New Roman';
+const TEXTO = 'Times New Roman';
+const LOGO = path.join(RAIZ, 'tools/recursos/logo-humboldt.png');
 
 const R = {
   ec04P95: '36,5 ms',
@@ -31,12 +33,12 @@ let numero = 0;
 function diapositiva(titulo: string, opciones: { oscura?: boolean } = {}) {
   const s = pptx.addSlide();
   numero++;
-  s.background = { color: opciones.oscura ? C.verde : C.niebla };
+  s.background = { color: C.niebla };
   if (titulo) {
-    s.addText(titulo, { x: 0.6, y: 0.35, w: 12.1, h: 0.8, fontFace: TITULO, fontSize: 30, bold: true, color: opciones.oscura ? C.blanco : C.verde });
+    s.addText(titulo, { x: 0.6, y: 0.35, w: 12.1, h: 0.8, fontFace: TITULO, fontSize: 28, bold: true, color: C.tinta });
     s.addShape(pptx.ShapeType.rect, { x: 0.6, y: 1.15, w: 1.2, h: 0.08, fill: { color: C.amarillo }, line: { color: C.amarillo } });
   }
-  s.addText(`${numero}`, { x: 12.4, y: 7.0, w: 0.6, h: 0.3, fontFace: TEXTO, fontSize: 10, color: opciones.oscura ? C.crema : C.gris, align: 'right' });
+  s.addText(`${numero}`, { x: 12.4, y: 7.0, w: 0.6, h: 0.3, fontFace: TEXTO, fontSize: 10, color: C.gris, align: 'right' });
   return s;
 }
 
@@ -70,18 +72,20 @@ function imagen(s: PptxGenJS.Slide, archivo: string, caja: { x: number; y: numbe
   else s.addText(`[Falta ${archivo}]`, { ...caja, fontFace: TEXTO, color: C.rojo });
 }
 
-/* 1. Portada */
+/* 1. Portada: la misma estructura de la portada de los documentos */
 {
-  const s = diapositiva('', { oscura: true });
-  s.addShape(pptx.ShapeType.rect, { x: 0.6, y: 2.0, w: 2.2, h: 0.9, fill: { color: C.amarillo }, line: { color: C.amarillo }, rotate: -6 });
-  s.addText('$ justo', { x: 0.6, y: 2.0, w: 2.2, h: 0.9, fontFace: TITULO, fontSize: 24, bold: true, color: C.verde, align: 'center', rotate: -6 });
-  s.addText('PrecioJusto', { x: 0.6, y: 3.1, w: 12, h: 1.1, fontFace: TITULO, fontSize: 54, bold: true, color: C.blanco });
-  s.addText('Diseño, evolución y evaluación de una plataforma colaborativa de comparación de precios entre tiendas y supermercados', {
-    x: 0.6, y: 4.2, w: 11, h: 0.9, fontFace: TEXTO, fontSize: 20, color: C.crema,
-  });
-  s.addText('Juan Jose Quintero Velasquez · Nicolas Santiago Carmona\nSeminario Nuclear 4 — Arquitectura de Software II y Modelos de Calidad\nCorporación Universitaria Empresarial Alexander von Humboldt · II-2026', {
-    x: 0.6, y: 5.6, w: 12, h: 1.2, fontFace: TEXTO, fontSize: 14, color: C.crema,
-  });
+  const s = diapositiva('');
+  const centro = { x: 0.6, w: 12.1, align: 'center' as const, fontFace: TITULO, color: C.tinta };
+  s.addText('PRECIOJUSTO', { ...centro, y: 0.5, h: 0.6, fontSize: 28, bold: true });
+  s.addText('Diseño, evolución y evaluación de una plataforma colaborativa de comparación de precios entre tiendas y supermercados', { ...centro, y: 1.1, h: 0.8, fontSize: 18 });
+  s.addText('Juan Jose Quintero Velasquez\nNicolas Santiago Carmona', { ...centro, y: 2.1, h: 0.8, fontSize: 16 });
+  s.addImage({ path: LOGO, x: 5.99, y: 3.05, w: 1.35, h: 1.35 });
+  s.addText(
+    'Corporación Universitaria Empresarial Alexander von Humboldt\nFacultad de Ingenierías, Ingeniería de Software\nSeminario Nuclear 4: Arquitectura de Software II y Modelos de Calidad',
+    { ...centro, y: 4.6, h: 1.1, fontSize: 14 },
+  );
+  s.addText('Rubén Darío Díaz Bautista', { ...centro, y: 5.9, h: 0.4, fontSize: 14, bold: true });
+  s.addText('Armenia, Quindío, 2026', { ...centro, y: 6.4, h: 0.4, fontSize: 14 });
 }
 
 /* 2. Problema */
@@ -238,14 +242,14 @@ function imagen(s: PptxGenJS.Slide, archivo: string, caja: { x: number; y: numbe
 
 /* 13. Conclusiones */
 {
-  const s = diapositiva('Conclusiones', { oscura: true });
+  const s = diapositiva('Conclusiones');
   viñetas(s, [
     'Medir escenarios con umbrales permitió ver aciertos y límites con datos, no con impresiones.',
     'Los puertos de extensión funcionaron donde existían; faltaron en la interfaz.',
     'La credibilidad de los datos colaborativos se resolvió con diseño: independencia, decaimiento y anomalías.',
     'La neutralidad se convirtió en una propiedad que se prueba en cada integración.',
     'El proceso también se mide: horas y autoría son la primera mejora.',
-  ], { x: 0.6, y: 1.5, w: 12, h: 5.3 }, 20, C.blanco);
+  ], { x: 0.6, y: 1.5, w: 12, h: 5.3 }, 20);
 }
 
 mkdirSync(path.dirname(SALIDA), { recursive: true });

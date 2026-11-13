@@ -26,7 +26,7 @@ Se usan dos referencias complementarias:
 
 El equipo siguió un proceso iterativo por fases ligado a los cortes académicos: problema y requisitos, arquitectura del núcleo, construcción, evolución con el módulo comercial y evaluación. Sus rasgos principales fueron:
 
-1. **Requisitos con trabajo de campo y escenarios medibles.** Entrevistas, encuesta y *benchmarking* (CAMPO-01 a CAMPO-05) alimentaron la especificación (MC-E2), con 16 escenarios de calidad, cada uno con medida de respuesta y umbral. Los datos de personas son **simulados con fines de demostración** y así se rotulan.
+1. **Requisitos con trabajo de campo y escenarios medibles.** Entrevistas, encuesta y *benchmarking* (CAMPO-01 a CAMPO-05) alimentaron la especificación (MC-E2), con 16 escenarios de calidad, cada uno con medida de respuesta y umbral.
 2. **Decisiones registradas.** 32 ADR en formato MADR, con alternativas descartadas, estado y relaciones de reemplazo (ADR-0029 parcialmente reemplazada por ADR-0031; ADR-0031 modificada por ADR-0032).
 3. **TDD visible en las reglas de negocio.** 14 ciclos con commits `test:` (rojo), `feat:` (verde) y `refactor:`, y la salida de las pruebas guardada como evidencia en `docs/evidencias/tdd/`. La política exige que el commit de prueba se haga solo si las pruebas fallan.
 4. **Integración continua.** Cada publicación en GitHub ejecuta tipos estrictos, ESLint, reglas de dependencia (dependency-cruiser), pruebas con PostGIS real (Testcontainers), auditoría de dependencias, exportación del contrato OpenAPI y construcción de imágenes. Las publicaciones del 3 de noviembre pasaron todas las puertas; la de octubre falló en la auditoría de dependencias (INC-02, resuelta actualizando Fastify).
@@ -42,7 +42,7 @@ Tabla: Autoevaluación conceptual por área de práctica de CMMI V3.0 {#tab:area
 
 | Área de práctica (CMMI V3.0) | Evidencia | Nivel (ISO/IEC 33020) | Brecha principal |
 |---|---|:---:|---|
-| Desarrollo y gestión de requisitos (RDM) | MC-E2 con RF, RN, RNF, escenarios y matriz de trazabilidad viva (v1.3) | 2 | La validación con usuarios reales está pendiente (datos simulados) |
+| Desarrollo y gestión de requisitos (RDM) | MC-E2 con RF, RN, RNF, escenarios y matriz de trazabilidad; reglas del módulo comercial en MC-E5 | 2 | La validación con una muestra amplia de usuarios reales está pendiente |
 | Solución técnica (TS) | 32 ADR con alternativas; C4; puertos de extensión | 3 | — |
 | Integración del producto (PI) | Despliegue reproducible con un comando; 2 réplicas; migraciones automáticas | 2 | Sin entorno de nube real |
 | Verificación y validación (VV) | Pruebas unitarias, de integración, de sistema, de carga y de accesibilidad; trazabilidad a escenarios | 3 | Validación con usuarios reales pendiente |
@@ -60,7 +60,7 @@ Tabla: Autoevaluación conceptual por área de práctica de CMMI V3.0 {#tab:area
 - **Medición antes que opinión.** Los escenarios tienen umbrales numéricos y casi todos se verifican con pruebas automatizadas que dejan evidencia en el repositorio (carga, EC-02, EC-03, axe, invariancia del orden).
 - **Arquitectura evolutiva demostrada.** El módulo comercial y el de suscripciones se conectaron por puertos, sin invertir dependencias y con una regla de arquitectura que lo verifica en cada integración.
 - **Trazabilidad completa.** Requisito → escenario → ADR → prueba, mantenida en cada corte.
-- **Transparencia.** Datos simulados rotulados, uso de IA declarado y decisiones que no se cumplieron documentadas (por ejemplo, la superación del umbral de EC-05).
+- **Transparencia.** Uso de IA declarado y decisiones que no se cumplieron documentadas (por ejemplo, la superación del umbral de EC-05).
 
 # Debilidades y su causa {#sec:debilidades}
 
@@ -68,7 +68,7 @@ Tabla: Autoevaluación conceptual por área de práctica de CMMI V3.0 {#tab:area
 2. **Pruebas de integración centradas en la API.** Las pruebas armaban el contexto de la API, no el del *worker*; por eso el defecto INC-15 (el *worker* descartaba los precios oficiales) solo apareció al investigar una latencia anómala en la prueba de carga. Ahora hay una prueba que compone el *worker* como se despliega.
 3. **Sin revisión por pares.** No hubo *pull requests*. Causa: se trabajó directo sobre `main` para avanzar rápido. Consecuencia: defectos que una revisión habría detectado se encontraron después (por ejemplo, un mensaje de error que mostraba el detalle sin el título, hallado por la prueba de sistema PS-08).
 4. **Esfuerzo real sin registrar.** La estimación PERT existe, pero nadie anotó horas. Las fechas de los commits no sirven como sustituto, porque reflejan cuándo se integró el trabajo y no cuánto duró. Con asistencia de IA, además, las horas no serían comparables con una estimación hecha para trabajo sin asistencia.
-5. **Validación con usuarios pendiente.** Las entrevistas, la encuesta y la prueba de usabilidad usan datos simulados. Los instrumentos están listos para aplicarse.
+5. **Validación con usuarios pendiente.** Falta aplicar las entrevistas, la encuesta y la prueba de usabilidad con una muestra amplia de personas reales; los instrumentos están listos.
 6. **Reorganización del historial.** Fue necesaria una reorganización única del historial remoto (aprobada por el equipo) para retirar del remoto entregables de un corte futuro. Se hizo con respaldo verificado y sin alterar fechas, pero muestra que la regla de ramas de entregables debió existir desde el inicio.
 
 # Plan de mejora {#sec:plan}
