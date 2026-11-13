@@ -2,18 +2,15 @@
 titulo: Guion de entrevistas semiestructuradas
 subtitulo: Instrumento de investigación de campo — análisis de actores y contexto
 codigo: CAMPO-01
-asignatura: Arquitectura de Software II · Modelos de Calidad
+asignatura: Arquitectura de Software II y Modelos de Calidad
 corte: "1"
-version: "1.1"
+version: "1.0"
 fecha: 2026-10-22
 salida: entregables/corte1/campo/CAMPO-01_Guion_Entrevistas_Actores.docx
 historial:
   - version: "1.0"
-    fecha: 2026-10-21
-    descripcion: Versión inicial del guion para los cuatro actores.
-  - version: "1.1"
     fecha: 2026-10-22
-    descripcion: Bloque de disposición a pagar para comercios, para validar los planes del modelo de ingresos (ADR-0028).
+    descripcion: Entrega del corte 1.
 ---
 
 # Propósito del instrumento

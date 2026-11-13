@@ -1,0 +1,12 @@
+---
+config:
+  xyChart:
+    width: 900
+    height: 420
+---
+xychart-beta
+  title "Hallazgos del análisis estático: inicial (negro) y tras las acciones (gris)"
+  x-axis ["ESLint errores", "ESLint advertencias", "SonarQube bugs", "SonarQube olores", "Dependencias altas", "Reglas de arquitectura"]
+  y-axis "Hallazgos" 0 --> 30
+  bar [28, 15, 1, 2, 4, 0]
+  bar [0, 0, 0, 0, 0, 0]

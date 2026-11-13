@@ -2,7 +2,7 @@
 titulo: Benchmarking de soluciones de comparación de precios
 subtitulo: Cómo resuelven (o no) la confiabilidad del dato — fase 1, actividad 2
 codigo: CAMPO-05
-asignatura: Arquitectura de Software II · Modelos de Calidad
+asignatura: Arquitectura de Software II y Modelos de Calidad
 corte: "1"
 version: "1.0"
 fecha: 2026-10-21

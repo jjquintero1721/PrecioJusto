@@ -2,7 +2,7 @@
 titulo: Encuesta a consumidores y potenciales reportantes
 subtitulo: Instrumento de investigación de campo — hábitos de compra, comparación y confianza
 codigo: CAMPO-02
-asignatura: Arquitectura de Software II · Modelos de Calidad
+asignatura: Arquitectura de Software II y Modelos de Calidad
 corte: "1"
 version: "1.0"
 fecha: 2026-10-21
