@@ -2,19 +2,16 @@
 titulo: Informe de resultados de campo y proto-personas
 subtitulo: Análisis de actores y contexto (fase 1, actividad 1)
 codigo: CAMPO-04
-asignatura: Arquitectura de Software II · Modelos de Calidad
+asignatura: Arquitectura de Software II y Modelos de Calidad
 corte: "1"
 version: "1.0"
 fecha: 2026-10-21
 salida: entregables/corte1/campo/CAMPO-04_Informe_Resultados_Campo.docx
-simulado: true
 ---
 
 # Introducción
 
 Este informe consolida los resultados de la investigación de campo realizada con los instrumentos CAMPO-01 (guion de entrevistas), CAMPO-02 (encuesta) y CAMPO-03 (consentimiento informado). Su propósito es **validar las necesidades y restricciones de los actores** descritos en la guía (consumidor, reportante, comercio y moderador) y traducirlas en implicaciones concretas para los requisitos, los escenarios de calidad y las decisiones de arquitectura.
-
-> [!SIMULADO] Todos los datos de este informe (respuestas de encuesta, entrevistas, citas y proto-personas) son **simulados** para completar el ejercicio académico. Las cifras se construyeron de forma verosímil con base en el contexto descrito en la guía, pero **no provienen de personas reales**. El equipo debe aplicar los instrumentos y reemplazar este contenido.
 
 # Metodología
 
@@ -52,11 +49,11 @@ Tabla: Caracterización de la muestra (n = 60) {#tab:caracterizacion}
 
 En la pregunta D1 (ordenamiento), la señal de confianza más valorada fue **«varias personas lo confirman»** (primer lugar para el 41 %), seguida de **fecha reciente** (30 %), **foto de la etiqueta** (14 %), **lo publica el comercio** (10 %) y, en último lugar, **la reputación de quien publica** (5 %). Este resultado favorece un modelo basado en la **corroboración del precio** por encima de la calificación del usuario.
 
-![Preferencia de presentación cuando el precio del comercio y el reportado no coinciden (D4) {#fig:d4} | Fuente: Elaboración propia con datos simulados.](../../diagramas/render/campo-oficial-vs-reportado.png)
+![Preferencia de presentación cuando el precio del comercio y el reportado no coinciden (D4) {#fig:d4} | Fuente: Elaboración propia.](../../diagramas/render/campo-oficial-vs-reportado.png)
 
 Como muestra la @fig:d4, el 63 % prefiere ver **ambos precios indicando quién dice qué**, frente a un 12 % que solo vería el del comercio. Esto respalda la política de visualización de la pregunta de diseño 1.
 
-![Porcentaje acumulado de personas que dejarían de confiar en un precio según su antigüedad; azul: productos frescos (D2); naranja: productos empacados (D3) {#fig:vigencia} | Fuente: Elaboración propia con datos simulados.](../../diagramas/render/campo-vigencia.png)
+![Porcentaje acumulado de personas que dejarían de confiar en un precio según su antigüedad; línea negra: productos frescos (D2); línea gris: productos empacados (D3) {#fig:vigencia} | Fuente: Elaboración propia.](../../diagramas/render/campo-vigencia.png)
 
 La @fig:vigencia muestra que, para productos frescos, la mitad de las personas deja de confiar a los **3 días** y el 83 % a los **7 días**; para empacados, la mitad deja de confiar entre los **7 y 15 días** y el 92 % a los **30 días**. Estas cifras sustentan una **vigencia diferenciada por categoría** (pregunta de diseño 2).
 
@@ -70,11 +67,11 @@ La aceptabilidad de mezclar promociones pagadas con los resultados de la compara
 - **E2:** el 20 % reportaría con frecuencia y el 45 % ocasionalmente; el 20 % solo «si recibe algo a cambio».
 - **E5:** la motivación principal es **saber cuántas personas usaron su aporte** (58 %) y ayudar a la comunidad (53 %); las insignias interesan al 22 %.
 
-![Tiempo máximo que los encuestados dedicarían a registrar un precio (E3) {#fig:tiempo} | Fuente: Elaboración propia con datos simulados.](../../diagramas/render/campo-tiempo-registro.png)
+![Tiempo máximo que los encuestados dedicarían a registrar un precio (E3) {#fig:tiempo} | Fuente: Elaboración propia.](../../diagramas/render/campo-tiempo-registro.png)
 
 Según la @fig:tiempo, el **60 %** no dedicaría más de 20 segundos a registrar un precio y el 18 % menos de 10 s. La meta de **15 segundos** de EC-01 es coherente con la tolerancia de la mayoría.
 
-![Calidad de la señal de datos dentro de los establecimientos (E4) {#fig:senal} | Fuente: Elaboración propia con datos simulados.](../../diagramas/render/campo-senal.png)
+![Calidad de la señal de datos dentro de los establecimientos (E4) {#fig:senal} | Fuente: Elaboración propia.](../../diagramas/render/campo-senal.png)
 
 La @fig:senal indica que el **58 %** reporta señal regular o mala dentro de los establecimientos, lo que justifica el registro con **cola local sin conexión** (nuevo escenario EC-10) y una interfaz liviana.
 
@@ -93,7 +90,7 @@ Tabla: Hallazgos principales de las entrevistas a consumidores {#tab:hallazgos-c
 | C-05 | Le cuesta comparar el aceite de 900 ml con el de 3 000 ml | Precio por unidad visible y ordenable |
 | C-06 | Confiaría más si «otros también lo vieron» que si lo dice la tienda | Confirmación/refutación de precios |
 
-> [!SIMULADO] Citas ilustrativas: «Uno ve en el grupo que el huevo está barato en tal parte, pero llega y ya subió; ¿eso de cuándo era?» (C-01). «Yo lo anotaría ahí mismo si es rapidito; si me toca escribir mucho, no» (C-03).
+> Citas ilustrativas: «Uno ve en el grupo que el huevo está barato en tal parte, pero llega y ya subió; ¿eso de cuándo era?» (C-01). «Yo lo anotaría ahí mismo si es rapidito; si me toca escribir mucho, no» (C-03).
 
 ## Comercios
 

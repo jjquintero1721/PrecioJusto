@@ -4,41 +4,26 @@ subtitulo: Modelo de calidad adoptado, características priorizadas, métricas, 
 codigo: MC-E1
 asignatura: Modelos de Calidad
 corte: "1"
-version: "1.1"
+version: "1.0"
 fecha: 2026-10-22
 salida: entregables/corte1/calidad/MC_E1_Plan_Aseguramiento_Calidad.docx
 historial:
   - version: "1.0"
-    fecha: 2026-10-21
-    descripcion: Versión inicial del plan para los tres cortes.
-  - version: "1.1"
     fecha: 2026-10-22
-    descripcion: Métricas MP-24 a MP-27 y pruebas del modelo de ingresos (suscripciones y pagos, EC-14 a EC-16).
+    descripcion: Entrega del corte 1.
 ---
 
 # Introducción
 
 ## Propósito
 
-Este plan define cómo el equipo hará que la calidad de PrecioJusto sea un **objetivo explícito y verificable desde el inicio** y no una revisión al final. Establece el modelo de calidad adoptado y su justificación frente a modelos clásicos, las características y subcaracterísticas de ISO/IEC 25010:2023 priorizadas, las métricas con sus umbrales de aceptación, la estrategia de pruebas y las actividades de aseguramiento del proceso. Corresponde al entregable 1 de Modelos de Calidad (corte 1) y se complementa con la especificación de requisitos y calidad de datos (MC-E2).
+Este plan define cómo el equipo hará que la calidad de PrecioJusto sea un **objetivo explícito y verificable desde el inicio**. Corresponde al entregable 1 de Modelos de Calidad y sigue los cuatro puntos que pide la guía: el modelo de calidad adoptado y su justificación frente a modelos clásicos (@sec:modelo), las características de ISO/IEC 25010:2023 priorizadas con la razón de su prioridad (@sec:caracteristicas), las métricas con sus umbrales de aceptación (@sec:metricas) y la estrategia de pruebas (@sec:pruebas). Los requisitos y la calidad de los datos se especifican en MC-E2.
 
 ## Alcance
 
-El plan cubre la calidad del **producto** (software y datos) y la del **proceso** con que el equipo lo construye, durante los tres cortes del periodo II-2026: diseño del núcleo (corte 1), construcción del núcleo y análisis del cambio (corte 2), módulo comercial y evaluación final (corte 3).
+El plan cubre la calidad del **producto** (software y datos) durante los tres cortes del periodo II-2026: diseño del núcleo (corte 1), construcción del núcleo y análisis del cambio (corte 2), módulo comercial y evaluación final (corte 3).
 
-## Conceptos base
-
-Tabla: Conceptos de calidad usados en el plan {#tab:conceptos}
-
-| Concepto | Significado en este proyecto |
-|---|---|
-| Calidad del producto | Grado en que la plataforma satisface las necesidades declaradas e implícitas de sus actores, medido con ISO/IEC 25010:2023 (software) e ISO/IEC 25012 (datos) |
-| Calidad del proceso | Grado en que la forma de trabajo del equipo es definida, repetible y mejora con el tiempo; se reflexiona con referencia a ISO/IEC 33000 y CMMI V3.0 en el corte 3 |
-| Gestión de la calidad | Planificación, aseguramiento, control y mejora de la calidad (este plan y sus revisiones) |
-| Aseguramiento de la calidad (QA) | Actividades preventivas sobre el proceso que dan confianza en que el producto cumplirá: revisiones, definición de terminado, puertas de calidad en integración continua |
-| Control de la calidad (QC) | Actividades que verifican el producto: pruebas, análisis estático, mediciones |
-
-# Modelo de calidad adoptado
+# Modelo de calidad adoptado {#sec:modelo}
 
 ## Evolución de los modelos de calidad
 
@@ -67,7 +52,7 @@ Tabla: Comparación de modelos de calidad para este proyecto {#tab:modelos}
 
 **Decisión.** Se adopta **ISO/IEC 25010:2023** para la calidad del producto, **ISO/IEC 25012** para la calidad de los datos e **ISO/IEC 25040** como marco de evaluación. Las razones son: (a) la plataforma depende tanto de la calidad de los datos como de la del software, y solo la familia SQuaRE cubre ambas; (b) los riesgos críticos del proyecto —credibilidad, privacidad, neutralidad, accesibilidad— tienen subcaracterísticas explícitas en la versión 2023; (c) existe un proceso de evaluación normalizado y métricas de referencia (ISO/IEC 25023); y (d) es el marco que exige la guía. De **FURPS+** se conserva la práctica de clasificar las **restricciones** («+») de diseño, implementación e interfaz, que ISO/IEC 25010 no modela como características y que el proyecto registra aparte (restricciones R-01 a R-09 de MC-E2). McCall y Boehm se reconocen como antecedentes: su descomposición jerárquica característica → criterio → métrica inspira la estructura de la @tab:metricas.
 
-# Características priorizadas
+# Características priorizadas {#sec:caracteristicas}
 
 No todas las características son críticas en la misma medida. La prioridad se asignó según el impacto en la razón de ser de la plataforma (un comparador colaborativo e informativo), los escenarios de calidad (EC-01 a EC-13 de MC-E2) y las obligaciones éticas y legales de la guía (§12).
 
@@ -170,81 +155,6 @@ Tabla: Reglas de negocio desarrolladas con TDD {#tab:tdd}
 ## Puertas de calidad en integración continua
 
 Cada cambio integrado debe pasar, en este orden: (1) `tsc --noEmit` sin errores; (2) ESLint sin errores; (3) dependency-cruiser sin violaciones; (4) pruebas unitarias e integración; (5) cobertura mínima (MP-16); (6) `pnpm audit` sin vulnerabilidades altas o críticas; (7) construcción de imágenes. En la rama principal se ejecuta además el análisis de SonarQube con su puerta de calidad.
-
-# Aseguramiento del proceso
-
-## Definición de terminado
-
-Una tarea se considera terminada cuando: el código está integrado y pasa todas las puertas de CI; las reglas de negocio nuevas tienen pruebas escritas primero; los documentos y ADR afectados están actualizados; la matriz de trazabilidad refleja los requisitos y pruebas nuevos; y otro integrante revisó el cambio.
-
-## Prácticas
-
-- **Control de versiones:** Git con commits pequeños en formato *Conventional Commits* en español; cada integrante trabaja en ramas cortas e integra mediante solicitud de revisión.
-- **Revisión por pares:** lista de verificación con corrección, pruebas, seguridad (validación de entradas, datos personales), neutralidad y legibilidad.
-- **Documentación viva:** documentos generados desde Markdown versionado; los ADR no se reescriben, se reemplazan.
-- **Gestión de riesgos:** revisión del registro de riesgos al inicio de cada corte.
-- **Retrospectiva** al cierre de cada corte con acciones de mejora medibles.
-
-## Métricas del proceso
-
-Tabla: Métricas del proceso {#tab:metricas-proceso}
-
-| ID | Métrica | Umbral / uso |
-|:---:|---|---|
-| MPR-01 | % de reglas de negocio con commit de prueba previo al de implementación | 100 % |
-| MPR-02 | Defectos encontrados después de integrar (escapados) por corte | Tendencia decreciente |
-| MPR-03 | Tiempo medio entre detección y cierre de incidencias críticas | ≤ 3 días |
-| MPR-04 | % de commits con mensaje conforme a la convención | ≥ 95 % |
-| MPR-05 | Precisión de la estimación (esfuerzo real / estimado) del módulo comercial | 0,7–1,3 |
-| MPR-06 | Distribución de commits entre integrantes | Evidencia de trabajo de todos |
-
-# Plan de evaluación conforme a ISO/IEC 25040
-
-ISO/IEC 25040 organiza la evaluación de la calidad en actividades que el proyecto distribuye en los cortes:
-
-Tabla: Actividades de evaluación (ISO/IEC 25040) y su ubicación en el proyecto {#tab:25040}
-
-| Actividad | Qué se hace en el proyecto | Entregable | Corte |
-|---|---|---|:---:|
-| Establecer los requisitos de la evaluación | Propósito, partes interesadas, características priorizadas | MC-E1, MC-E2 | 1 |
-| Especificar la evaluación | Métricas, umbrales y criterios de decisión | MC-E1 (@tab:metricas), MC-E2 | 1 |
-| Diseñar la evaluación | Plan de pruebas, conjuntos de datos (incluido el sintético de anomalías), entornos | MC-E1, MC-E3 | 1–2 |
-| Ejecutar la evaluación | Mediciones, pruebas de integración, sistema y carga, prueba de usabilidad | MC-E3, MC-E4, MC-E5 | 2–3 |
-| Concluir la evaluación | Comparación con umbrales, incidencias, recomendaciones | MC-E5 | 3 |
-
-# Gestión de incidencias
-
-Toda falla, umbral incumplido u hallazgo crítico de análisis estático se registra con: identificador, fecha, origen (prueba, medición, revisión), descripción, severidad (crítica, alta, media, baja), característica afectada, causa raíz, tratamiento y verificación del cierre. El registro de incidencias se reporta en MC-E3 (corte 2) y MC-E5 (corte 3).
-
-Tabla: Criterios de severidad {#tab:severidad}
-
-| Severidad | Criterio | Tiempo objetivo de tratamiento |
-|---|---|---|
-| Crítica | Compromete un escenario crítico (EC-03, EC-06, EC-09) o pierde datos | Antes de la siguiente integración |
-| Alta | Incumple un umbral de prioridad alta | En el mismo corte |
-| Media | Degradación sin incumplir umbrales | Plan de mejora |
-| Baja | Cosmética o de mantenimiento menor | Según capacidad |
-
-# Roles y responsabilidades
-
-Tabla: Responsabilidades de calidad (propuesta, a ajustar por el equipo) {#tab:roles}
-
-| Rol | Responsabilidades | Integrante |
-|---|---|---|
-| Responsable de calidad y de datos | Mantener este plan, métricas, registro de incidencias y puertas de CI; calidad de datos (ISO/IEC 25012), privacidad y documentos legales | Juan Jose Quintero Velasquez |
-| Responsable de arquitectura y pruebas | ADR, documento de arquitectura, reglas de dependencia, evaluación tipo ATAM; estrategia de pruebas, carga y usabilidad | Nicolas Santiago Carmona |
-
-Ambos integrantes escriben código con TDD y revisan el trabajo del otro.
-
-# Cronograma de actividades de calidad
-
-Tabla: Actividades de calidad por corte {#tab:cronograma}
-
-| Corte | Actividades |
-|:---:|---|
-| 1 | Plan de calidad; especificación de requisitos y calidad de datos; escenarios refinados; matriz de trazabilidad; revisión de diseño en clase |
-| 2 | TDD de reglas de negocio; CI con puertas de calidad; análisis estático y tratamiento de hallazgos; cobertura; prototipo y prueba de usabilidad (EC-01); prueba de carga de línea base; conjunto sintético de anomalías |
-| 3 | Pruebas de integración, sistema y carga del sistema integrado; evaluación ISO/IEC 25040 y 25012; registro de incidencias; reflexión del proceso (ISO/IEC 33000, CMMI) y plan de mejora |
 
 # Referencias {-}
 

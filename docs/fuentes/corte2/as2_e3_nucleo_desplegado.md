@@ -10,14 +10,14 @@ salida: entregables/corte2/arquitectura/AS2_E3_Nucleo_Funcional_Desplegado.docx
 historial:
   - version: "1.0"
     fecha: 2026-10-21
-    descripcion: Núcleo construido, desplegado y verificado (corte 2).
+    descripcion: Entrega del corte 2.
 ---
 
 # Introducción
 
-Este documento presenta el núcleo de PrecioJusto **construido y desplegado**: catálogo, directorio de establecimientos con ubicación, registro colaborativo de precios con su modelo de confianza, comparación neutral (incluida la de cercanía) y moderación. Corresponde al entregable 3 de Arquitectura de Software II (corte 2). Contiene la evidencia del despliegue reproducible, la integración continua, la documentación de la API y la verificación de los escenarios de calidad alcanzables en este corte, así como las decisiones que cambiaron durante la construcción.
+Este documento presenta el núcleo de PrecioJusto **construido y desplegado**: catálogo, directorio de establecimientos con ubicación, registro colaborativo de precios con su modelo de confianza, comparación neutral (incluida la de cercanía) y moderación. Corresponde al entregable 3 de Arquitectura de Software II y responde a lo que pide la guía: el registro y la comparación operando de extremo a extremo (@sec:esqueleto), el despliegue reproducible con su integración continua (@sec:despliegue) y la API documentada (@sec:api-e3). Al final se registran las decisiones que cambiaron durante la construcción (@sec:cambios).
 
-# Esqueleto arquitectónico y construcción incremental
+# Esqueleto arquitectónico y construcción incremental {#sec:esqueleto}
 
 La construcción siguió el orden previsto en el plan: primero las reglas del dominio con TDD (sin infraestructura), luego el esqueleto de extremo a extremo del registro y la comparación sobre PostgreSQL/PostGIS real, y después el resto de los módulos, la PWA, el despliegue y la integración continua. La @tab:modulos-implementados contrasta lo diseñado en AS2-E1 con lo construido.
 
@@ -37,7 +37,22 @@ Tabla: Módulos diseñados (AS2-E1) frente a lo implementado {#tab:modulos-imple
 | Worker | Tareas diferidas | pg-boss: decaimiento (15 min), reputación (1 h), independencia (diaria) | Sin tarea de estadísticas (ADR-0021) |
 | PWA | Mobile-first, sin conexión, mapa | React 19 + Vite 8 + Workbox, IndexedDB, Leaflet 1.9.4 | — |
 
-# Despliegue reproducible
+## Registro y comparación de extremo a extremo
+
+Los dos flujos centrales se verifican con pruebas automatizadas sobre la base PostgreSQL/PostGIS real y, en el navegador, sobre el despliegue completo:
+
+Tabla: Evidencia del funcionamiento de extremo a extremo {#tab:e2e}
+
+| Flujo | Qué se comprueba | Pruebas |
+|---|---|---|
+| Registrar un precio | Validación, idempotencia, límites, cálculo de confianza y proyección en una transacción | PI-REP-01 a PI-REP-03, PUX-01 (registro en el navegador con red limitada) |
+| Registrar sin conexión | El registro se encola y se sincroniza sin duplicados al volver la señal | PS-03, PI-REP-02 |
+| Confirmar o refutar | Las confirmaciones de fuentes independientes vuelven vigente un precio | PI-VOT-01 |
+| Comparar | La proyección coincide con su reconstrucción completa; el criterio de orden se declara y se respeta | PI-CMP-01, PS-06 |
+| Cercanos | Filtro por radio con índice espacial y orden declarado | PI-CER-01 |
+| Mapa caído | La comparación sigue disponible con un aviso | PS-04 |
+
+# Despliegue reproducible {#sec:despliegue}
 
 ## Un comando
 
@@ -65,7 +80,7 @@ Tabla: Evidencia del despliegue local (21-oct-2026) {#tab:despliegue}
 
 ## Proveedor y modelo de servicio
 
-Se mantiene la decisión del ADR-0017: **IaaS** (una máquina virtual Linux con Docker Compose), sin Kubernetes. El mismo `compose.yaml` es el artefacto de despliegue local y en la nube. La evaluación de carga de este corte (@sec:carga) respalda que una sola máquina con dos réplicas basta para EC-04.
+Se mantiene la decisión del ADR-0017: **IaaS** (una máquina virtual Linux con Docker Compose), sin Kubernetes. El mismo `compose.yaml` es el artefacto de despliegue local y en la nube.
 
 # Integración continua
 
@@ -87,7 +102,7 @@ Tabla: Puertas de calidad y resultado local {#tab:puertas}
 | Imágenes | Docker Buildx (api, web) | Construyen |
 | SonarQube | Puerta de calidad | Aprobada: 0 bugs, 0 vulnerabilidades, A/A/A, 0 % duplicación |
 
-# API documentada
+# API documentada {#sec:api-e3}
 
 La API REST se documenta con **OpenAPI 3.1 generado desde los esquemas Zod del código** (`docs/api/openapi.json`, servido en `GET /api/v1/openapi.json`). El documento se validó con Redocly CLI sin errores ni advertencias, y las pruebas de integración validan las respuestas contra los mismos esquemas (pruebas de contrato). Los errores siguen RFC 9457 (Problem Details).
 
@@ -114,46 +129,7 @@ Tabla: Operaciones de la API v1 implementadas {#tab:operaciones}
 | getMeAportes · getMeDatos · deleteMeDatos | `/me/…` | Titular | RF-15, RF-19 |
 | getSalud | `GET /salud` | Público | Operación |
 
-# Verificación de escenarios en el corte 2 {#sec:verificacion}
-
-Tabla: Escenarios verificados con el núcleo desplegado {#tab:escenarios-c2}
-
-| Escenario | Evidencia | Resultado |
-|---|---|---|
-| EC-01 Registro ≤ 15 s (80 %) | PUX-01 automatizado: 15/15, ≈ 1,2 s de sistema; prueba con usuarios (simulada): 83,3 % (MC-E4) | Cumple (pendiente confirmar con usuarios reales) |
-| EC-03 Credibilidad | PA-ANO-01: modelo v1 no cumplía; modelo v2 91,3 % de detección, 2,6 % de falsos positivos, 0/160 ataques impuestos | Cumple tras ADR-0023 |
-| EC-04 500 usuarios, p95 ≤ 2 s | PC-01 de línea base (@sec:carga) | Ver resultados |
-| EC-06 Neutralidad | PU-ORD-04/05 (invariancia) y PS-06 (orden y criterio en la interfaz) | Cumple para el núcleo; promociones en el corte 3 |
-| EC-07 Cercanos | PI-CER-01 (filtro por radio, orden declarado, índice GiST usado) | Funcional; carga en el corte 3 |
-| EC-08 Mapa caído | PS-04: aviso inmediato y lista disponible | Cumple |
-| EC-09 Privacidad | PA-PRV-01: 0 coordenadas en BD y bitácora; Caddy sin bitácora de accesos | Cumple |
-| EC-10 Sin conexión | PS-03 (cola y sincronización sin duplicados) y PI-REP-02 (idempotencia) | Cumple |
-| EC-11 Corrección | PI-COR-01 («en revisión» inmediato y caso de prioridad 1) | Cumple (falta medir la respuesta en 48 h) |
-| EC-12 Ráfagas | PI-LIM-01 (429 en el reporte 21 y en el par repetido) | Cumple; carga en el corte 3 |
-| EC-13 Accesibilidad | PA-ACC-01 (axe-core): 0 violaciones en 4 vistas | Cumple (falta revisión manual) |
-| EC-02 y EC-05 | Dependen del módulo comercial | Corte 3 |
-
-# Prueba de carga de línea base (EC-04) {#sec:carga}
-
-Se ejecutó de verdad una prueba de carga con k6 contra el despliegue local para obtener una línea base de EC-04 antes del módulo comercial. El script `tests/carga/ec04-comparacion.js` simula usuarios que consultan comparaciones de productos variados, el 70 % cerca de un barrio (ubicación redondeada) y con los tres criterios de orden, con una pausa de lectura de 1 a 3 s entre consultas.
-
-Tabla: Condiciones y resultados de la prueba de carga PC-01 (línea base) {#tab:carga}
-
-| Elemento | Valor |
-|---|---|
-| Entorno | Portátil con Windows 11, 16 CPU lógicas, Docker Desktop con 8 GB; k6 2.3.0 en contenedor **en la misma máquina** |
-| Despliegue | `docker compose` con 2 réplicas de la API, PostGIS 16, Caddy; datos semilla (982 pares) |
-| Perfil | Rampa de 1 min hasta **500 usuarios virtuales**, 5 min sostenidos, 30 s de bajada |
-| Condición especial | Límite general por IP desactivado para la prueba (todas las peticiones salen de una sola IP) |
-| Peticiones | 86 262 (220 por segundo) |
-| p95 de la comparación | **9,5 ms** (mediana 4,0 ms; p99 14,8 ms; máximo 110 ms) |
-| Tasa de error | **0,00 %**; verificaciones (estado 200 y criterio declarado) 100 % |
-| Umbrales de k6 | `p(95) < 2000 ms` ✓ y `rate < 1 %` ✓ |
-| Evidencia | `docs/evidencias/carga/pc01-ec04-linea-base.txt` y `.json` |
-
-**Interpretación.** EC-04 se cumple con un margen amplio. El resultado se explica por la proyección de lectura indexada (ADR-0002) y, en buena parte, por la caché de 30 s (ADR-0022): con 220 consultas por segundo sobre unas pocas decenas de productos, muchas respuestas salen de memoria. **Limitaciones:** el generador de carga comparte la máquina con el sistema, los datos son los de la semilla (no el volumen de un año de operación) y la prueba duró 5 minutos en lugar de los 10 del escenario. En el corte 3 se repetirá con 10 minutos, con el módulo comercial y con una variante sin caché como peor caso.
-
-# Decisiones que cambiaron durante la construcción
+# Decisiones que cambiaron durante la construcción {#sec:cambios}
 
 La construcción reveló tres decisiones que debían corregirse o precisarse. Ninguna implicó un rediseño estructural; todas se registraron sin reescribir los ADR originales:
 
@@ -167,17 +143,8 @@ Tabla: Decisiones de construcción registradas {#tab:cambios}
 
 Otras precisiones de implementación sin cambio arquitectónico: NestJS 11 (CommonJS) y TypeScript 5.9 en lugar de las versiones más nuevas, porque typescript-eslint aún no soporta TypeScript 7 y NestJS 12 cambió a módulos ES; contraseñas con Argon2id de `node:crypto` (Node.js ≥ 24.7) en lugar de un módulo nativo; límites de aportes calculados en la base de datos (válidos con varias réplicas) y límite general por IP en memoria.
 
-# Limitaciones conocidas
-
-- La geocodificación con Nominatim (ADR-0007) no se implementó: la ubicación de un establecimiento nuevo se toma del punto del usuario o del mapa.
-- La foto de la etiqueta (peso 0,60) está modelada pero la carga de imágenes no está implementada.
-- El límite general por IP (120 lecturas/min) puede afectar a usuarios detrás de una misma IP (CGNAT de operadores móviles); se revisará con la evaluación de carga del corte 3.
-- La PWA no tiene pruebas de componentes; se cubre con pruebas de sistema.
-
 # Referencias {-}
 
 1. Docker Inc., «Docker Compose». [En línea]. Disponible: https://docs.docker.com/compose/ [Consultado: 21-oct-2026].
 2. OpenAPI Initiative, «OpenAPI Specification v3.1.0», 2021. [En línea]. Disponible: https://spec.openapis.org/oas/v3.1.0
 3. Redocly, «Redocly CLI». [En línea]. Disponible: https://redocly.com/docs/cli/ [Consultado: 21-oct-2026].
-4. Grafana Labs, «k6 documentation». [En línea]. Disponible: https://grafana.com/docs/k6/latest/ [Consultado: 21-oct-2026].
-5. L. Bass, P. Clements y R. Kazman, *Software Architecture in Practice*, 4.ª ed. Addison-Wesley Professional, 2021.

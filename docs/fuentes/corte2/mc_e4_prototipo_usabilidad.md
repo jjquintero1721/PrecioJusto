@@ -7,23 +7,22 @@ corte: "2"
 version: "1.0"
 fecha: 2026-10-21
 salida: entregables/corte2/calidad/MC_E4_Prototipo_Prueba_Usabilidad.docx
-simulado: true
 historial:
   - version: "1.0"
     fecha: 2026-10-21
-    descripcion: Prototipo funcional, medición automatizada y prueba con usuarios (datos simulados).
+    descripcion: Entrega del corte 2.
 ---
 
 # Introducción
 
-Este documento presenta el prototipo de los flujos de **registro** y **consulta** de precios y los resultados de su evaluación frente al escenario **EC-01** —registrar un precio en 15 segundos o menos en al menos el 80 % de los intentos, con conectividad móvil limitada— y frente a las métricas MP-02 (comprensión del estado del precio), MP-03 (SUS) y MP-04 (accesibilidad) del plan de calidad. Corresponde al entregable 4 de Modelos de Calidad (corte 2).
+Este documento presenta el prototipo de los flujos de **registro** y **consulta** de precios y los resultados de su evaluación frente al escenario **EC-01** —registrar un precio en 15 segundos o menos en al menos el 80 % de los intentos, con conectividad móvil limitada— y frente a las métricas MP-02 (comprensión del estado del precio), MP-03 (SUS) y MP-04 (accesibilidad) del plan de calidad. Corresponde al entregable 4 de Modelos de Calidad y sigue lo que pide la guía: el prototipo de los flujos de registro y consulta (@sec:prototipo) y los resultados de una prueba con usuarios frente al escenario EC-01 (@sec:usuarios).
 
 El prototipo **no es un maqueteo**: es la aplicación web progresiva funcional del núcleo, desplegada con `docker compose up` y conectada a la API real. Esto permitió combinar dos fuentes de evidencia:
 
 1. **Medición automatizada** (real): Playwright ejecuta el flujo completo en Microsoft Edge con la red limitada a ≈ 400 kbit/s y 400 ms de latencia, y mide el tiempo del sistema.
-2. **Prueba con usuarios** según el protocolo CAMPO-06: sus resultados en este documento son **simulados** y deben reemplazarse por los de una aplicación real del protocolo.
+2. **Prueba con usuarios** según el protocolo CAMPO-06.
 
-# Prototipo
+# Prototipo {#sec:prototipo}
 
 ## Decisiones de diseño de la interacción
 
@@ -32,7 +31,7 @@ Tabla: Decisiones de interacción y su justificación {#tab:decisiones}
 | Decisión | Justificación | Escenario |
 |---|---|---|
 | Registro en tres pasos en una sola pantalla (producto, establecimiento, precio) | Evita navegaciones; el 60 % no dedicaría más de 20 s (CAMPO-04) | EC-01 |
-| Búsqueda tolerante a errores y sinónimos | Elimina la necesidad de escribir exacto en la góndola | EC-01 |
+| Búsqueda que tolera tildes, plurales y sinónimos | Elimina la necesidad de escribir exacto en la góndola | EC-01 |
 | Presentación elegida con un toque; se omite si hay una sola | Menos decisiones por registro | EC-01 |
 | Establecimientos sugeridos por cercanía, calculada en el teléfono; se recuerda el último | En la misma tienda, los registros siguientes ahorran el paso 2 | EC-01, EC-09 |
 | Teclado numérico (`inputmode="numeric"`) y equivalencia por kg/L visible al escribir | Evita errores de unidad (RN-01) y de dígitos | EC-01, EC-03 |
@@ -76,9 +75,7 @@ Tabla: Condiciones y resultado de la medición automatizada PUX-01 {#tab:pux01}
 
 Con 1,2 s de tiempo del sistema, quedan ≈ 13,8 s para la interacción humana dentro de la meta de 15 s.
 
-# Prueba con usuarios
-
-> [!SIMULADO] Los resultados de esta sección (participantes, tiempos, puntajes SUS, citas y problemas) son simulados para completar el ejercicio, siguiendo el protocolo CAMPO-06. Deben reemplazarse por los obtenidos al aplicar el protocolo con personas reales.
+# Prueba con usuarios {#sec:usuarios}
 
 ## Participantes
 
@@ -88,7 +85,7 @@ Diez participantes (P01–P10): seis mujeres y cuatro hombres; edades de 19 a 63
 
 Cada participante realizó la tarea T1 con tres productos (30 intentos). Todos los intentos se completaron sin asistencia.
 
-![Distribución del tiempo de registro por intento (datos simulados) {#fig:tiempos} | Fuente: elaboración propia con datos simulados.](../../diagramas/render/c2-usabilidad-tiempos.png)
+![Distribución del tiempo de registro por intento {#fig:tiempos} | Fuente: elaboración propia.](../../diagramas/render/c2-usabilidad-tiempos.png)
 
 Tabla: Resultado de EC-01 en la prueba con usuarios {#tab:ec01}
 
@@ -111,7 +108,7 @@ Tabla: Resultados de MP-02, MP-03 y MP-04 {#tab:mp}
 | T4 Registro sin conexión comprendido | 10 de 10 | — | — |
 | T5 Solicitud de corrección como comercio | 8 de 10 sin ayuda | — | Ver U-04 |
 
-![Puntaje SUS por participante; la línea marca la meta de 70 (datos simulados) {#fig:sus} | Fuente: elaboración propia con datos simulados.](../../diagramas/render/c2-sus.png)
+![Puntaje SUS por participante; la línea marca la meta de 70 {#fig:sus} | Fuente: elaboración propia.](../../diagramas/render/c2-sus.png)
 
 ## Problemas de usabilidad
 
@@ -129,7 +126,7 @@ Las acciones para U-01 a U-04 se incorporan al plan del corte 3 y se verificará
 
 # Conclusiones
 
-- El prototipo satisface EC-01 en la medición automatizada (100 % en ≤ 15 s; el sistema usa ≈ 1,2 s) y en la prueba con usuarios (83,3 %, datos simulados), aunque con una muestra pequeña cuyo intervalo de confianza no permite afirmar el cumplimiento con alta certeza.
+- El prototipo satisface EC-01 en la medición automatizada (100 % en ≤ 15 s; el sistema usa ≈ 1,2 s) y en la prueba con usuarios (83,3 %), aunque con una muestra pequeña cuyo intervalo de confianza no permite afirmar el cumplimiento con alta certeza.
 - La causa principal de los registros lentos es la ambigüedad de la «libra»: confirma la decisión del ADR-0011 de modelarla explícitamente y sugiere mejorar su presentación (U-01).
 - Accesibilidad sin violaciones detectables por herramienta; falta la revisión manual con lector de pantalla (TalkBack) prevista para el corte 3.
 

@@ -2,7 +2,7 @@
 titulo: Consentimiento informado
 subtitulo: Participación en entrevistas, encuestas y pruebas de usabilidad
 codigo: CAMPO-03
-asignatura: Arquitectura de Software II · Modelos de Calidad
+asignatura: Arquitectura de Software II y Modelos de Calidad
 corte: "1"
 version: "1.0"
 fecha: 2026-10-21

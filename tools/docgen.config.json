@@ -7,5 +7,9 @@
   "producto": "PrecioJusto",
   "proyecto": "Diseño, evolución y evaluación de la calidad de una plataforma colaborativa de comparación de precios entre tiendas y supermercados",
   "docente": "Rubén Darío Díaz Bautista",
-  "integrantes": ["Juan Jose Quintero Velasquez", "Nicolas Santiago Carmona"]
+  "integrantes": [
+    "Juan Jose Quintero Velasquez",
+    "Nicolas Santiago Carmona"
+  ],
+  "facultad": "Facultad de Ingenierías"
 }

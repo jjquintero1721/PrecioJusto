@@ -4,7 +4,7 @@ Plataforma colaborativa de comparación de precios de productos de consumo masiv
 
 Proyecto del **Seminario Nuclear 4** — Ingeniería de Software, Corporación Universitaria Empresarial Alexander von Humboldt, periodo II-2026. Asignaturas: *Arquitectura de Software II* y *Modelos de Calidad*. Equipo: Juan Jose Quintero Velasquez y Nicolas Santiago Carmona.
 
-> La plataforma es **informativa**: permite registrar, consultar y comparar precios, y que los comercios publiquen precios y promociones. No vende, no cobra, no toma pedidos ni hace domicilios.
+> La plataforma es **informativa**: permite registrar, consultar y comparar precios, y que los comercios publiquen precios y promociones. No vende productos, no toma pedidos ni hace domicilios; el único cobro es el plan de los comercios que quieren más escala.
 
 ## Ejecutar el sistema (un comando)
 

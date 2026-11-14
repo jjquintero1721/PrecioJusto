@@ -14,7 +14,7 @@ flowchart TB
   geocod["<b>Nominatim</b><br/>[Sistema externo]"]:::externo
   correo["<b>SMTP</b><br/>[Sistema externo]"]:::externo
   sipsa["<b>SIPSA – DANE</b><br/>[Sistema externo]"]:::externo
-  wompi["<b>Wompi (sandbox)</b><br/>[Sistema externo]"]:::externo
+  wompi["<b>Wompi (entorno de pruebas)</b><br/>[Sistema externo]"]:::externo
 
   usuarios -- "Usa [HTTPS]" --> proxy
   proxy -- "Sirve la PWA" --> web
