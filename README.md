@@ -40,6 +40,14 @@ La plataforma se sostiene con planes de comercio *freemium* (ADR-0028): particip
 
 Para un servidor, copia `.env.example` como `.env` y define secretos propios (los valores por defecto de `compose.yaml` son solo para desarrollo).
 
+### Despliegue en la nube
+
+Siguiendo el ADR-0017 (IaaS con Docker Compose, sin Kubernetes), la plataforma corre en una máquina virtual Ubuntu 24.04 de Azure (2 vCPU, 4 GB, región North Central US) con el mismo `compose.yaml`: **https://preciojusto-armenia.northcentralus.cloudapp.azure.com**.
+
+- En el servidor, `.env` define `PUERTO_WEB=80`, `PUERTO_HTTPS=443` y `SITIO` con el nombre DNS; Caddy obtiene y renueva el certificado TLS de Let's Encrypt.
+- Para actualizar: copiar el código al servidor y ejecutar `docker compose up -d --build`.
+- La máquina se puede detener (desasignar) cuando no se usa; al encenderla, los contenedores arrancan solos y la dirección se conserva.
+
 ## Desarrollo
 
 Requisitos: Node.js ≥ 24 y pnpm ≥ 10 (`npm install -g pnpm`).
