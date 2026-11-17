@@ -4,7 +4,8 @@
 	admin off
 }
 
-:80 {
+# SITIO: «:80» en local; en el servidor, el nombre DNS público para que Caddy obtenga el certificado TLS.
+{$SITIO::80} {
 	encode zstd gzip
 
 	header {

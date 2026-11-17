@@ -67,11 +67,17 @@ services:
 
   web:
     build: { context: ., dockerfile: infra/Dockerfile, target: web }
+    environment:
+      SITIO: ${SITIO:-:80}
     ports:
       - "${PUERTO_WEB:-8080}:80"
+      - "${PUERTO_HTTPS:-8443}:443"
+    volumes:
+      - caddy_datos:/data
     depends_on:
       api: { condition: service_healthy }
     restart: unless-stopped
 
 volumes:
   pgdata:
+  caddy_datos:
