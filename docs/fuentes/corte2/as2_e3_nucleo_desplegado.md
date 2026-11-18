@@ -15,7 +15,7 @@ historial:
 
 # Introducción
 
-Este documento presenta el núcleo de PrecioJusto **construido y desplegado**: catálogo, directorio de establecimientos con ubicación, registro colaborativo de precios con su modelo de confianza, comparación neutral (incluida la de cercanía) y moderación. Corresponde al entregable 3 de Arquitectura de Software II y responde a lo que pide la guía: el registro y la comparación operando de extremo a extremo (@sec:esqueleto), el despliegue reproducible con su integración continua (@sec:despliegue) y la API documentada (@sec:api-e3). Al final se registran las decisiones que cambiaron durante la construcción (@sec:cambios).
+Este documento presenta el núcleo de PrecioJusto **construido y desplegado**: catálogo, directorio de establecimientos con ubicación, registro colaborativo de precios con su modelo de confianza, comparación neutral (incluida la de cercanía) y moderación. Corresponde al entregable 3 de Arquitectura de Software II y responde a lo que pide la guía: el registro y la comparación operando de extremo a extremo (@sec:esqueleto), el despliegue reproducible, en el equipo local y en una máquina virtual de Azure, con su integración continua (@sec:despliegue) y la API documentada (@sec:api-e3). Al final se registran las decisiones que cambiaron durante la construcción (@sec:cambios).
 
 # Esqueleto arquitectónico y construcción incremental {#sec:esqueleto}
 
@@ -64,6 +64,8 @@ docker compose up --build
 
 El archivo `compose.yaml` construye la imagen multietapa (`infra/Dockerfile`), levanta PostgreSQL 16 + PostGIS, ejecuta una sola vez el contenedor `semillas` (migraciones y datos de demostración), arranca **dos réplicas de la API**, el *worker* y el proxy Caddy con la PWA en `http://localhost:8080`. Las variables tienen valores por defecto **solo para desarrollo**; en un servidor se definen en `.env` (plantilla `.env.example`). Ningún secreto está en el repositorio.
 
+La @tab:despliegue resume el despliegue en el equipo local, y la sección siguiente, el despliegue en la nube.
+
 Tabla: Evidencia del despliegue local (21-oct-2026) {#tab:despliegue}
 
 | Verificación | Resultado |
@@ -76,11 +78,37 @@ Tabla: Evidencia del despliegue local (21-oct-2026) {#tab:despliegue}
 | Encabezados de seguridad | CSP, `Referrer-Policy`, `X-Content-Type-Options`, `Permissions-Policy` presentes |
 | Salud | `GET /api/v1/salud` → `{"estado":"en_servicio"}` |
 
-![Vista de despliegue de referencia {#fig:despliegue-e3}](../../diagramas/render/despliegue.png)
-
 ## Proveedor y modelo de servicio
 
-Se mantiene la decisión del ADR-0017: **IaaS** (una máquina virtual Linux con Docker Compose), sin Kubernetes. El mismo `compose.yaml` es el artefacto de despliegue local y en la nube.
+Se mantiene la decisión del ADR-0017: **IaaS** (una máquina virtual Linux con Docker Compose), sin Kubernetes. El mismo `compose.yaml` es el artefacto de despliegue local y en la nube; solo cambian las variables de `.env`.
+
+- **Proveedor:** Microsoft Azure con la suscripción Azure for Students, que no exige tarjeta y ofrece un crédito suficiente para el semestre. La suscripción solo permite cinco regiones; se eligió **North Central US**.
+- **Máquina:** Ubuntu 24.04 de tamaño `Standard_B2als_v2` (2 vCPU, 4 GB), el tamaño que fija el ADR-0017. El tamaño `Standard_B2s` no tenía capacidad disponible en la región al momento del despliegue.
+- **Red:** solo se abren los puertos 22 (SSH con llave), 80 y 443. El nombre DNS `preciojusto-armenia.northcentralus.cloudapp.azure.com` es fijo aunque la máquina se detenga.
+- **HTTPS:** Caddy obtiene y renueva el certificado de Let's Encrypt para el nombre definido en la variable `SITIO`; en local, la misma configuración sirve HTTP en `http://localhost:8080`.
+- **Secretos:** se generan al azar en el servidor y viven solo en su `.env`; la pasarela de pagos es la de demostración (ADR-0032).
+- **Costo:** la máquina se puede detener (desasignar) cuando no se usa; así solo se cobra el disco y el crédito alcanza para las demostraciones del semestre.
+
+## Despliegue en Azure
+
+La plataforma está disponible en **https://preciojusto-armenia.northcentralus.cloudapp.azure.com** (@fig:despliegue-e3).
+
+Tabla: Evidencia del despliegue en Azure (17-nov-2026) {#tab:despliegue-azure}
+
+| Verificación | Resultado |
+|---|---|
+| Construcción y arranque en la máquina virtual | `docker compose up -d --build` con el código de `main`; la construcción de las imágenes tardó cerca de 7 minutos |
+| Primer arranque | La base PostGIS se reinicia al terminar su inicialización y las semillas fallaron por conexión rechazada; repetir `docker compose up -d` lo resolvió |
+| Semillas | 41 productos, 61 presentaciones, 30 establecimientos, 63 cuentas, 2 081 reportes; 984 pares proyectados (306 vigentes, 512 con advertencia, 166 no vigentes) |
+| Estado de los contenedores | `api-1` y `api-2` sanos; `db` sano; `worker` y `web` en ejecución |
+| HTTPS | Certificado de Let's Encrypt válido; `http://` redirige a `https://` (308) |
+| Encabezados de seguridad | CSP y `Referrer-Policy` presentes |
+| Salud | `GET /api/v1/salud` → `{"estado":"en_servicio"}` |
+| Comparación desde el navegador | Búsqueda «aceite» con 33 precios ordenados por el criterio declarado |
+
+![Vista de despliegue en Azure {#fig:despliegue-e3}](../../diagramas/render/despliegue-azure.png)
+
+El respaldo diario de la base que prevé el ADR-0017 aún no está programado en el servidor.
 
 # Integración continua
 

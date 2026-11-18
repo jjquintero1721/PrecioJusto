@@ -1,0 +1,38 @@
+flowchart TB
+  subgraph cliente["Dispositivo del usuario"]
+    nav["Navegador móvil o de escritorio<br/>PWA + Service Worker + IndexedDB"]
+  end
+
+  subgraph azure["Microsoft Azure — región North Central US (suscripción Azure for Students)"]
+    dns["Nombre DNS público<br/>preciojusto-armenia.northcentralus.cloudapp.azure.com"]
+    subgraph vm["Máquina virtual Ubuntu 24.04 (IaaS, Standard_B2als_v2: 2 vCPU · 4 GB) — Docker Engine + Docker Compose"]
+      direction TB
+      caddy["web: caddy:2.10<br/>:443 / :80<br/>certificado TLS de Let's Encrypt, estáticos de la PWA"]
+      api1["api (réplica 1)<br/>node:24-alpine · :3000"]
+      api2["api (réplica 2)<br/>node:24-alpine · :3000"]
+      worker["worker<br/>node:24-alpine (rol worker)"]
+      pg[("db: postgis/postgis:16-3.4<br/>volumen pgdata")]
+    end
+  end
+
+  subgraph ext["Servicios externos"]
+    osm["Teselas OSM"]
+    dane["DANE SIPSA"]
+  end
+
+  subgraph equipo["Equipo de desarrollo"]
+    gh["GitHub Actions<br/>tipos · lint · arquitectura · pruebas · imágenes"]
+    dev["Código de main copiado por SSH<br/>docker compose up -d --build"]
+  end
+
+  nav -- "HTTPS" --> dns
+  dns --> caddy
+  caddy -- "round robin" --> api1
+  caddy -- "round robin" --> api2
+  api1 --> pg
+  api2 --> pg
+  worker --> pg
+  nav -- "HTTPS" --> osm
+  worker --> dane
+  gh -. "valida cada cambio antes de integrarlo" .-> dev
+  dev -. "SSH" .-> vm

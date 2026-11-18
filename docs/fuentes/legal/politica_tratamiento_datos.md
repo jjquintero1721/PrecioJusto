@@ -72,7 +72,7 @@ Cifrado del correo en reposo, resumen de contraseñas con Argon2id, tokens de ac
 
 # Transferencias y encargados {#sec:encargados}
 
-No hay transferencias internacionales de datos personales. Si se contrata una pasarela de pagos o un proveedor de infraestructura, actuará como encargado del tratamiento bajo un contrato que garantice las obligaciones del artículo 18 de la Ley 1581 y del Decreto 1074 de 2015.
+No hay transferencias internacionales de datos personales a terceros. La plataforma se aloja en una máquina virtual de Microsoft Azure ubicada en Estados Unidos (región North Central US); el proveedor de infraestructura actúa como encargado del tratamiento, lo que constituye una transmisión internacional de datos que debe ampararse en un contrato que garantice las obligaciones del artículo 18 de la Ley 1581 y del Decreto 1074 de 2015. Lo mismo aplica si se contrata una pasarela de pagos.
 
 # Vigencia {#sec:vigencia}
 
