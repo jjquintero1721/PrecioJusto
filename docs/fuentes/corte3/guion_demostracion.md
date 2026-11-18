@@ -17,7 +17,7 @@ historial:
 
 1. Iniciar Docker Desktop y, desde la raíz del repositorio, ejecutar `docker compose up --build`. El primer arranque tarda cerca de un minuto.
 2. Reiniciar los datos de demostración para que no queden rastros de las pruebas: `docker compose run --rm semillas node dist/semillas/sembrar.js --reiniciar`.
-3. Abrir tres ventanas del navegador en http://localhost:8080: una sin sesión (consumidor), una con `comercio@preciojusto.test` y otra con `moderador@preciojusto.test`. La contraseña de las cuentas de demostración está en `SEMILLA_CONTRASENA_DEMO` de `.env.example`.
+3. Abrir tres ventanas del navegador en http://localhost:8080 (o en https://preciojusto-armenia.northcentralus.cloudapp.azure.com si se usa el despliegue en Azure, encendiendo antes la máquina virtual): una sin sesión (consumidor), una con `comercio@preciojusto.test` y otra con `moderador@preciojusto.test`. La contraseña de las cuentas de demostración está en `SEMILLA_CONTRASENA_DEMO` de `.env.example`.
 4. Tener a mano la vista de herramientas del navegador en modo móvil (390 × 844) y la carpeta `docs/evidencias/` para mostrar resultados.
 5. Plan B si algo falla: las capturas del sistema están en `docs/diagramas/render/capturas/` y los resultados de las pruebas en `docs/evidencias/`.
 

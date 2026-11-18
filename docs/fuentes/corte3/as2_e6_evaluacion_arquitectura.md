@@ -218,7 +218,7 @@ El modelo del núcleo (AS2-E1) se amplió con las tablas del módulo comercial (
 
 ## Despliegue
 
-![Despliegue de referencia {#fig:despliegue-final}](../../diagramas/render/despliegue.png)
+![Despliegue en Azure {#fig:despliegue-final}](../../diagramas/render/despliegue-azure.png)
 
 ## Cobertura de los escenarios
 

@@ -44,7 +44,7 @@ Tabla: Autoevaluación conceptual por área de práctica de CMMI V3.0 {#tab:area
 |---|---|:---:|---|
 | Desarrollo y gestión de requisitos (RDM) | MC-E2 con RF, RN, RNF, escenarios y matriz de trazabilidad; reglas del módulo comercial en MC-E5 | 2 | La validación con una muestra amplia de usuarios reales está pendiente |
 | Solución técnica (TS) | 32 ADR con alternativas; C4; puertos de extensión | 3 | — |
-| Integración del producto (PI) | Despliegue reproducible con un comando; 2 réplicas; migraciones automáticas | 2 | Sin entorno de nube real |
+| Integración del producto (PI) | Despliegue reproducible con un comando; 2 réplicas; migraciones automáticas | 2 | Desplegado en Azure, pero sin respaldos automáticos ni medición de disponibilidad |
 | Verificación y validación (VV) | Pruebas unitarias, de integración, de sistema, de carga y de accesibilidad; trazabilidad a escenarios | 3 | Validación con usuarios reales pendiente |
 | Revisión por pares (PR) | No hubo *pull requests* ni revisiones registradas | 0 | Todo el trabajo entró directo a `main` |
 | Gestión de la configuración (CM) | Git con Conventional Commits, etiquetas de línea base, ramas de entregables, CI | 2 | Una sola identidad de autor en el historial |
@@ -97,7 +97,7 @@ Tabla: Plan de mejora del producto {#tab:plan-producto}
 | MEJ-PD-04 | Tarjeta con los dos precios cuando el oficial y el comunitario difieren, y caso de moderación por conflicto persistente | ADR-0012, pendiente declarado | Prueba de sistema del conflicto | Media |
 | MEJ-PD-05 | Verificación de reclamos con código de un solo uso entregado en el local | ADR-0027, pendiente declarado | Segunda vía de verificación disponible | Baja |
 | MEJ-PD-06 | Revisar la licencia Hippocratic 2.1 de `react-leaflet` antes de un uso comercial | Inventario de licencias | Decisión registrada en un ADR | Baja |
-| MEJ-PD-07 | Despliegue en un proveedor de nube con HTTPS y respaldos automáticos | Integración solo local | Disponibilidad medida ≥ 99 % en un mes | Media |
+| MEJ-PD-07 | Respaldos automáticos y monitoreo de disponibilidad del despliegue en Azure | La máquina virtual ya sirve la plataforma con HTTPS (AS2-E3), pero sin respaldos programados ni medición de disponibilidad | Respaldo diario restaurable y disponibilidad medida ≥ 99 % en un mes | Media |
 
 # Conclusión {#sec:conclusion}
 

@@ -55,7 +55,7 @@ Con Docker instalado, desde la raíz del repositorio:
 docker compose up --build
 ```
 
-El primer arranque construye las imágenes, aplica las seis migraciones, carga los datos de demostración (41 productos, 61 presentaciones, 30 establecimientos, 2 081 reportes sintéticos, 63 cuentas y un comercio verificado con precios oficiales y una promoción) y deja la plataforma en http://localhost:8080 en cerca de un minuto.
+El primer arranque construye las imágenes, aplica las seis migraciones, carga los datos de demostración (41 productos, 61 presentaciones, 30 establecimientos, 2 081 reportes sintéticos, 63 cuentas y un comercio verificado con precios oficiales y una promoción) y deja la plataforma en http://localhost:8080 en cerca de un minuto. La misma configuración corre en una máquina virtual de Azure, con HTTPS, en https://preciojusto-armenia.northcentralus.cloudapp.azure.com (AS2-E3).
 
 Tabla: Servicios del despliegue {#tab:servicios}
 
@@ -80,7 +80,8 @@ Tabla: Variables de configuración principales {#tab:variables}
 | `PAGOS_HABILITADOS` | true | Apaga los planes de pago sin afectar el resto (EC-16) |
 | `PASARELA` | (vacío) | `simulada` o `wompi`; sin llaves de Wompi se usa la pasarela de demostración (ADR-0032) |
 | `MOSTRAR_SINTETICOS` | true | Muestra los datos de demostración, siempre rotulados |
-| `VERIFICACION_AUTOMATICA` | true | Verifica el correo automáticamente en el entorno local |
+| `VERIFICACION_AUTOMATICA` | true | Verifica el correo automáticamente (local y demostración en Azure, que no tienen servidor de correo) |
+| `SITIO` | `:80` | En el servidor, nombre DNS público para que Caddy obtenga el certificado TLS |
 
 # API documentada {#sec:api}
 
@@ -153,7 +154,7 @@ Tabla: Pruebas automatizadas del sistema integrado {#tab:pruebas}
 
 # Limitaciones conocidas {#sec:limitaciones}
 
-1. El despliegue de referencia es local (Docker Compose); no se desplegó en un proveedor de nube (ADR-0017 lo deja preparado).
+1. El sistema está desplegado en una máquina virtual de Azure con el mismo `compose.yaml` (AS2-E3), pero el respaldo diario de la base aún no está programado y la disponibilidad no se ha medido.
 2. La caché de comparación vive en memoria de cada réplica: la réplica que atiende un cambio lo refleja de inmediato y la otra al vencer su caché (≤ 30 s, medido en PS-09).
 3. Los reportes de precio de demostración son sintéticos y la interfaz los rotula como tales.
 4. La pasarela de pagos de la demostración es compatible con Wompi, pero no procesa dinero real (ADR-0032).
