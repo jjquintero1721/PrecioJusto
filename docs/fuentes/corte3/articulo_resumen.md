@@ -110,7 +110,7 @@ La evaluación inspirada en ATAM construyó un árbol de utilidad a partir de lo
 
 # Reconocimientos {-}
 
-Al docente Rubén Darío Díaz Bautista por la orientación del seminario, y a la comunidad de OpenStreetMap y al DANE por los datos abiertos que usa la plataforma.
+Al docente Rubén Darío Díaz Bautista por la orientación del seminario.
 
 # Referencias {-}
 

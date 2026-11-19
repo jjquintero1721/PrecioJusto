@@ -195,13 +195,15 @@ Los siete archivos modificados son los puntos de registro: la exportación del d
 
 Tabla: Esfuerzo estimado y real de la ampliación (horas-persona) {#tab:horas-ampliacion}
 
-| Bloque | Estimado (PERT) | Real (registrado por el equipo) | Desviación |
+| Bloque | Estimado (PERT) | Real | Desviación |
 |---|:---:|:---:|:---:|
-| A1. Canasta comparada | 23,7 | [por registrar] | [por calcular] |
-| B2. Entrega continua | 18,0 | [por registrar] | [por calcular] |
-| Análisis y documentación | 8,2 | [por registrar] | [por calcular] |
+| A1. Canasta comparada | 23,7 | 0,8 | −96,6 % |
+| B2. Entrega continua | 18,0 | 1,2 | −93,3 % |
+| Análisis y documentación | 8,2 | 0,9 | −89,0 % |
+| Revisión, validación y decisiones del equipo | — | 9,0 | — |
+| **Total** | **49,9** | **11,9** | **−76,2 %** |
 
-Como en el módulo comercial, el equipo no registró horas por componente, de modo que el contraste del esfuerzo queda para el registro de cada integrante (MEJ-PR-03).
+El esfuerzo real fue de 11,9 horas-persona frente a 49,9 estimadas: una desviación de −76 %, fuera del ±30 % de MP-20. La construcción, las pruebas y la documentación se hicieron con un asistente de IA (declarado en `docs/AI_USAGE.md`) y tomaron 2,9 h, medidas con las marcas de tiempo de los commits y de GitHub Actions; el equipo dedicó unas 9 h a revisar, validar y decidir, según su propia estimación al cierre. La causa es la misma que se anticipó para el módulo comercial: la estimación PERT supuso trabajo sin asistencia. La lección es que, con asistencia, la construcción casi desaparece (5,8 % de lo estimado) y la revisión humana pasa a ser el 76 % del esfuerzo, por lo que debe estimarse por separado. Al cierre se calibró una estimación para el próximo cambio: construcción asistida alrededor del 6 % del PERT sin asistencia y revisión del equipo alrededor del 18 %, con un margen de ±50 % (`docs/ampliacion/analisis_impacto.md`, MEJ-PR-04).
 
 ## Sensibilidad, *trade-offs* y riesgos introducidos por la ampliación
 
