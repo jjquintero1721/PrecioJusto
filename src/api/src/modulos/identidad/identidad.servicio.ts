@@ -1,5 +1,5 @@
 import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
-import type { Registro } from '@pj/contracts';
+import type { Rectificacion, Registro } from '@pj/contracts';
 import { randomBytes } from 'node:crypto';
 import { eq, or, sql } from 'drizzle-orm';
 import { Tokens, type Rol, type UsuarioActual } from '../../comun/auth';
@@ -121,6 +121,35 @@ export class IdentidadServicio {
       autorizaciones: autorizaciones.map((a) => ({ finalidad: a.finalidad, versionPolitica: a.versionPolitica, otorgadoEn: a.otorgadoEn, revocadoEn: a.revocadoEn })),
       ubicacionAlmacenada: 'Ninguna: la plataforma no guarda su ubicación',
     };
+  }
+
+  /** Derecho de rectificación (RF-19): seudónimo y correo, sin repetir los de otra cuenta. */
+  async rectificar(usuarioId: string, d: Rectificacion): Promise<{ seudonimo: string; correo: string }> {
+    const cambios: Partial<typeof usuario.$inferInsert> = {};
+    if (d.seudonimo !== undefined) cambios.seudonimo = d.seudonimo;
+    if (d.correo !== undefined) {
+      cambios.correoHash = huella(d.correo);
+      cambios.correoCifrado = this.cifrador.cifrar(d.correo);
+    }
+    const repetidos = await this.db
+      .select({ id: usuario.id })
+      .from(usuario)
+      .where(or(cambios.seudonimo ? eq(usuario.seudonimo, cambios.seudonimo) : undefined, cambios.correoHash ? eq(usuario.correoHash, cambios.correoHash) : undefined));
+    if (repetidos.some((x) => x.id !== usuarioId)) throw new ErrorHttp(HttpStatus.CONFLICT, 'Ese seudónimo o correo ya está en uso');
+    await this.db.update(usuario).set(cambios).where(eq(usuario.id, usuarioId));
+    const datos = await this.datos(usuarioId);
+    return { seudonimo: datos.seudonimo, correo: datos.correo };
+  }
+
+  /** Otorgar o revocar la autorización de comunicaciones (RF-19); la de tratamiento se revoca suprimiendo la cuenta. */
+  async autorizarComunicaciones(usuarioId: string, otorgar: boolean): Promise<void> {
+    const ahora = this.reloj.ahora();
+    if (otorgar) {
+      const vigente = await this.db.execute(sql`SELECT 1 FROM consentimiento WHERE usuario_id = ${usuarioId} AND finalidad = 'comunicaciones' AND revocado_en IS NULL`);
+      if (vigente.rows.length === 0) await this.db.insert(consentimiento).values({ usuarioId, finalidad: 'comunicaciones', versionPolitica: '1.0', otorgadoEn: ahora });
+    } else {
+      await this.db.execute(sql`UPDATE consentimiento SET revocado_en = ${ahora} WHERE usuario_id = ${usuarioId} AND finalidad = 'comunicaciones' AND revocado_en IS NULL`);
+    }
   }
 
   /** Derecho de supresión: se elimina la cuenta; los precios aportados se conservan sin vínculo con la persona. */

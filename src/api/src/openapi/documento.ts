@@ -66,6 +66,8 @@ export const RUTAS: Ruta[] = [
   { metodo: 'post', ruta: '/auth/renovar', resumen: 'Renovar el token de acceso', etiqueta: 'identidad', respuesta: { codigo: 200, descripcion: 'Nuevo token' }, errores: [401] },
   { metodo: 'get', ruta: '/me/aportes', resumen: 'Impacto privado de los aportes (RF-15)', etiqueta: 'identidad', respuesta: { codigo: 200, descripcion: 'Resumen' }, seguridad: true },
   { metodo: 'get', ruta: '/me/datos', resumen: 'Consulta de datos personales (Ley 1581)', etiqueta: 'identidad', respuesta: { codigo: 200, descripcion: 'Datos del titular' }, seguridad: true },
+  { metodo: 'post', ruta: '/me/datos/rectificacion', resumen: 'Rectificar el seudónimo o el correo (RF-19, Ley 1581)', etiqueta: 'identidad', cuerpo: C.RectificacionSchema, respuesta: { codigo: 200, esquema: z.object({ seudonimo: z.string(), correo: z.string() }), descripcion: 'Datos actualizados' }, seguridad: true, errores: [400, 401, 409] },
+  { metodo: 'post', ruta: '/me/autorizaciones/comunicaciones', resumen: 'Otorgar o revocar la autorización de comunicaciones (RF-19)', etiqueta: 'identidad', cuerpo: C.AutorizacionComunicacionesSchema, respuesta: { codigo: 204, descripcion: 'Autorización actualizada' }, seguridad: true, errores: [400, 401] },
   { metodo: 'delete', ruta: '/me/datos', resumen: 'Supresión de la cuenta (Ley 1581)', etiqueta: 'identidad', respuesta: { codigo: 204, descripcion: 'Suprimida' }, seguridad: true },
   { metodo: 'get', ruta: '/salud', resumen: 'Estado del servicio y de la base de datos', etiqueta: 'operacion', respuesta: { codigo: 200, descripcion: 'En servicio' } },
 ];

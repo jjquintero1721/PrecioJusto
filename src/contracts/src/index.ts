@@ -259,6 +259,17 @@ export const RegistroSchema = z.object({
   tipoCuenta: z.enum(['reportante', 'comercio']).default('reportante'),
 });
 
+/** RF-19, derecho de rectificación (Ley 1581): cambiar el seudónimo o el correo. */
+export const RectificacionSchema = z
+  .object({
+    seudonimo: RegistroSchema.shape.seudonimo.optional(),
+    correo: z.email().optional(),
+  })
+  .refine((d) => d.seudonimo !== undefined || d.correo !== undefined, { message: 'Indique el seudónimo o el correo' });
+
+/** RF-19, revocatoria: la autorización de comunicaciones se puede otorgar o revocar en cualquier momento. */
+export const AutorizacionComunicacionesSchema = z.object({ otorgar: z.boolean() });
+
 export const SesionSchema = z.object({ correo: z.email(), contrasena: z.string().min(1) });
 
 /* Módulo comercial: reclamo de establecimientos, precios oficiales y promociones (ADR-0012, ADR-0024, ADR-0025, ADR-0027). */
@@ -490,6 +501,7 @@ export type ResultadoCarga = z.infer<typeof ResultadoCargaSchema>;
 export type NuevaPromocion = z.infer<typeof NuevaPromocionSchema>;
 export type PromocionComercio = z.infer<typeof PromocionSchema>;
 export type CatalogoCompleto = z.infer<typeof CatalogoCompletoSchema>;
+export type Rectificacion = z.infer<typeof RectificacionSchema>;
 export type ConsultaCanasta = z.infer<typeof ConsultaCanastaSchema>;
 export type CanastaComparada = z.infer<typeof CanastaComparadaSchema>;
 export type CriterioCanastaContrato = z.infer<typeof CriterioCanastaSchema>;

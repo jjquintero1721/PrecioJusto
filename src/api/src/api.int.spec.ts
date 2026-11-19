@@ -320,6 +320,23 @@ describe('Identidad, roles y moderación', () => {
     await pedir(e, 'POST', `/moderacion/casos/${casoProducto.id}/decision`, { token: moderador, cuerpo: { accion: 'rechazar' } });
     expect((await pedir(e, 'GET', '/productos?q=inventado xyz')).cuerpo.items).toEqual([]);
   });
+
+  it('PI-AUT-05 derechos del titular: rectificar seudónimo y correo sin repetir otros, y revocar comunicaciones (RF-19)', async () => {
+    const a = await crearCuenta(e, {});
+    const b = await crearCuenta(e, {});
+    const nuevo = `renombrado_${randomUUID().slice(0, 6)}`;
+    const r = await pedir(e, 'POST', '/me/datos/rectificacion', { token: a.token, cuerpo: { seudonimo: nuevo, correo: `${nuevo}@ejemplo.test` } });
+    expect(r.status).toBe(200);
+    expect(r.cuerpo).toEqual({ seudonimo: nuevo, correo: `${nuevo}@ejemplo.test` });
+    const repetido = await pedir(e, 'POST', '/me/datos/rectificacion', { token: b.token, cuerpo: { seudonimo: nuevo } });
+    expect(repetido.status).toBe(409);
+    expect((await pedir(e, 'POST', '/me/datos/rectificacion', { token: a.token, cuerpo: {} })).status).toBe(400);
+
+    expect((await pedir(e, 'POST', '/me/autorizaciones/comunicaciones', { token: a.token, cuerpo: { otorgar: true } })).status).toBe(204);
+    expect((await pedir(e, 'POST', '/me/autorizaciones/comunicaciones', { token: a.token, cuerpo: { otorgar: false } })).status).toBe(204);
+    const datos = (await pedir(e, 'GET', '/me/datos', { token: a.token })).cuerpo as { autorizaciones: Array<{ finalidad: string; revocadoEn: string | null }> };
+    expect(datos.autorizaciones.filter((x) => x.finalidad === 'comunicaciones').every((x) => x.revocadoEn !== null)).toBe(true);
+  });
 });
 
 describe('Auditoría de privacidad (EC-09)', () => {
