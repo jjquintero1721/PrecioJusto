@@ -1,9 +1,10 @@
-import { CirclePlus, Gavel, House, Search, Store, UserRound } from 'lucide-react';
+import { CirclePlus, Gavel, House, Search, ShoppingBasket, Store, UserRound } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { sincronizar } from './cola';
 import { Logo } from './componentes';
 import { enlace, useRuta, type Vista } from './rutas';
 import { useSesion } from './sesion';
+import { Canasta } from './vistas/Canasta';
 import { Comparar } from './vistas/Comparar';
 import { Cuenta } from './vistas/Cuenta';
 import { Inicio } from './vistas/Inicio';
@@ -32,6 +33,7 @@ export function App() {
 
   const secciones: Array<[Vista, string, ReactNode]> = [
     ['comparar', 'Comparar', <Search key="i" aria-hidden="true" />],
+    ['canasta', 'Canasta', <ShoppingBasket key="i" aria-hidden="true" />],
     ...(s?.usuario.rol === 'comercio'
       ? ([['comercio', 'Mi comercio', <Store key="i" aria-hidden="true" />]] as Array<[Vista, string, ReactNode]>)
       : ([['registrar', 'Registrar', <CirclePlus key="i" aria-hidden="true" />]] as Array<[Vista, string, ReactNode]>)),
@@ -65,6 +67,7 @@ export function App() {
         </div>
         {ruta.vista === 'inicio' && <Inicio />}
         {ruta.vista === 'comparar' && <Comparar key={ruta.visita} consultaInicial={ruta.parametros.get('q') ?? ''} />}
+        {ruta.vista === 'canasta' && <Canasta />}
         {ruta.vista === 'registrar' && <Registrar key={ruta.visita} />}
         {ruta.vista === 'cuenta' && <Cuenta />}
         {ruta.vista === 'moderacion' && s?.usuario.rol === 'moderador' && <Moderacion />}

@@ -1,0 +1,124 @@
+/* Canasta comparada (anexo 1, A1): la misma etiqueta de precio y los mismos paneles de la comparación. */
+.canasta-rejilla {
+  display: grid;
+  gap: 1.25rem;
+  align-items: start;
+}
+@media (min-width: 960px) {
+  .canasta-rejilla {
+    grid-template-columns: minmax(300px, 380px) 1fr;
+  }
+}
+.canasta-lista {
+  display: grid;
+  gap: 0.9rem;
+}
+.canasta-lista h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--t-l);
+}
+.canasta-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.canasta-items li {
+  display: grid;
+  grid-template-columns: 1fr 4.5rem 4.25rem auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--r-s);
+  background: var(--superficie);
+}
+.canasta-items input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: var(--r-s);
+  font: inherit;
+  text-align: right;
+}
+.canasta-nombre {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.canasta-unidad {
+  color: var(--tinta-3);
+  font-size: var(--t-s);
+}
+.canasta-resultados {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.canasta-establecimientos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.9rem;
+}
+.canasta-establecimiento {
+  display: grid;
+  gap: 0.75rem;
+}
+.canasta-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.canasta-cabecera h3 {
+  font-size: var(--t-l);
+  margin: 0;
+}
+.canasta-posicion {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  color: var(--hoja);
+  font-weight: 700;
+}
+.canasta-faltantes {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--r-s);
+  background: var(--ambar-suave);
+  color: var(--tinta);
+}
+.canasta-faltantes svg {
+  flex: none;
+  color: var(--ambar);
+}
+.canasta-detalle {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.6rem;
+  font-size: var(--t-s);
+}
+.canasta-detalle th,
+.canasta-detalle td {
+  text-align: left;
+  padding: 0.45rem 0.4rem;
+  border-bottom: 1px solid var(--borde);
+  vertical-align: top;
+}
+.canasta-detalle td:last-child {
+  text-align: right;
+  white-space: nowrap;
+}
+.canasta-detalle tbody th {
+  font-weight: 600;
+}

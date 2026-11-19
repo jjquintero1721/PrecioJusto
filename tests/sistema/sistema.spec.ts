@@ -1,6 +1,6 @@
 /**
  * Pruebas de sistema de extremo a extremo sobre el despliegue local:
- * PUX-01 (EC-01, medición automatizada), PS-03 (EC-10), PS-04 (EC-08), PS-06 (EC-06), PA-ACC-01 (EC-13), PS-07 (RF-C09) y PS-08 (RF-C01 a RF-C03, EC-02).
+ * PUX-01 (EC-01, medición automatizada), PS-03 (EC-10), PS-04 (EC-08), PS-06 (EC-06), PA-ACC-01 (EC-13), PS-07 (RF-C09), PS-08 (RF-C01 a RF-C03, EC-02) y PS-10 (canasta comparada, anexo 1 A1).
  */
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -222,4 +222,39 @@ test('PS-08 RF-C01 a RF-C03: un comercio reclama su local, un moderador lo verif
   await page.getByRole('checkbox', { name: 'Considerar descuentos directos de los comercios' }).check();
   await expect(page.getByText(/con los descuentos directos vigentes/)).toBeVisible();
   await auditar();
+});
+
+test('PS-10 A1: canasta comparada con faltantes señalados, criterio declarado y sin violaciones de accesibilidad', async ({ page }) => {
+  await page.goto('/#/canasta');
+  await page.evaluate(() => localStorage.removeItem('pj.canasta'));
+  await page.reload();
+  for (const q of ['arroz', 'aceite', 'panela', 'leche']) {
+    // Espera a que la búsqueda muestre el producto pedido (la lista anterior sigue visible mientras tanto).
+    await page.getByLabel('¿Qué producto buscas?').fill(q);
+    await page.locator('.resultados-busqueda button').filter({ hasText: new RegExp(q, 'i') }).first().click();
+  }
+  await expect(page.getByRole('heading', { name: /Tu canasta \(4 de 20\)/ })).toBeVisible();
+  await expect(page.locator('.criterio')).toContainText('Más productos disponibles primero');
+  const establecimientos = page.locator('.canasta-establecimiento');
+  await expect(establecimientos.first()).toBeVisible();
+
+  // Cada resultado declara su cobertura; los faltantes se listan y no suman al total (RN-K03).
+  // Espera la comparación de los 4 productos (la anterior, de 3, se muestra mientras llega).
+  await expect
+    .poll(async () => (await page.locator('.canasta-establecimiento .por-unidad').allTextContents()).every((t) => /canasta completa|\d de 4 productos/.test(t)))
+    .toBe(true);
+  const conFaltantes = page.locator('.canasta-establecimiento').filter({ has: page.locator('.canasta-faltantes') });
+  if ((await conFaltantes.count()) > 0) await expect(conFaltantes.first().locator('.canasta-faltantes')).toContainText('no suman al total');
+
+  // La canasta sobrevive a la recarga porque vive en el dispositivo (ADR-0033).
+  await page.reload();
+  await expect(page.getByRole('heading', { name: /Tu canasta \(4 de 20\)/ })).toBeVisible();
+
+  await page.getByRole('radio', { name: 'Menor total' }).check();
+  await expect(page.locator('.criterio')).toContainText('Menor total primero');
+
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().iterations === Infinity));
+  const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+  writeFileSync(path.join(SALIDA, 'ps10-canasta-axe.json'), `${JSON.stringify(r.violations.map((v) => ({ id: v.id, impacto: v.impact, nodos: v.nodes.length })), null, 2)}\n`);
+  expect(r.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious').map((v) => v.id)).toEqual([]);
 });
