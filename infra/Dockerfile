@@ -35,7 +35,7 @@ EXPOSE 3000
 HEALTHCHECK --interval=10s --timeout=3s --retries=6 CMD wget -qO- http://127.0.0.1:3000/api/v1/salud || exit 1
 CMD ["node", "dist/main.js"]
 
-FROM caddy:2.11.9-alpine AS web
-RUN apk upgrade --no-cache
+FROM caddy:2.7.4-alpine AS web
+RUN true
 COPY infra/Caddyfile /etc/caddy/Caddyfile
 COPY --from=construccion /app/src/web/dist /srv
