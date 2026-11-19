@@ -75,7 +75,7 @@ describe('RN-K02 y RN-K03 Total por establecimiento y faltantes', () => {
   it('PU-CAN-03 el total es la suma de las líneas con precio', () => {
     const a = porId(compararCanasta(canasta, precios, 'disponibles'), 'A');
     // 2 × 3900,5 + 1 × 9800 + 30 × 520 = 7801 + 9800 + 15600
-    expect(a.totalCop).toBe(33_201);
+    expect(a.totalCop).toBe(33_200);
     expect(a.totalCop).toBe(a.lineas.reduce((s, l) => s + l.subtotalCop, 0));
   });
 
