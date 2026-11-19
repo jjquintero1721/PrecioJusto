@@ -1,0 +1,18 @@
+# Excepciones del escaneo de imágenes (ADR-0036). Cada una tiene justificación y fecha de vencimiento:
+# al vencer, el pipeline vuelve a bloquear y el equipo debe revisar si ya hay una versión corregida.
+vulnerabilities:
+  - id: CVE-2026-78661
+    paths:
+      - usr/bin/caddy
+    expired_at: 2026-12-31
+    statement: >-
+      golang.org/x/net/html dentro del binario oficial de Caddy 2.11.9, la versión más reciente publicada.
+      No hay una versión de Caddy que lo corrija; el proxy no procesa HTML de terceros (solo sirve la PWA y
+      reenvía /api). Revisar en cada versión nueva de Caddy.
+  - id: CVE-2026-97054
+    paths:
+      - usr/bin/caddy
+    expired_at: 2026-12-31
+    statement: >-
+      Biblioteca estándar de Go 1.27.3 compilada en el binario oficial de Caddy 2.11.9. Se corrige con Go 1.27.4,
+      pendiente de una versión nueva de Caddy. Revisar en cada versión nueva de Caddy.
