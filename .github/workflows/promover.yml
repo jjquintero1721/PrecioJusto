@@ -1,0 +1,54 @@
+# Promoción manual a producción (ADR-0035): despliega en producción la versión que pasó staging y su prueba de humo.
+name: Promover a producción
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Commit a promover (vacío: el último candidato aprobado en staging)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: despliegue-produccion
+  cancel-in-progress: false
+
+jobs:
+  produccion:
+    name: Despliegue en producción
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: produccion
+    steps:
+      - name: Preparar acceso SSH
+        env:
+          LLAVE: ${{ secrets.DESPLIEGUE_LLAVE }}
+          CONOCIDOS: ${{ secrets.DESPLIEGUE_CONOCIDOS }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$LLAVE" > ~/.ssh/despliegue && chmod 600 ~/.ssh/despliegue
+          printf '%s\n' "$CONOCIDOS" > ~/.ssh/known_hosts
+      - name: Elegir la versión
+        id: version
+        env:
+          HOST: ${{ secrets.DESPLIEGUE_HOST }}
+          PEDIDA: ${{ inputs.version }}
+        run: |
+          if [ -n "$PEDIDA" ]; then v="$PEDIDA"; else v="$(ssh -i ~/.ssh/despliegue "$HOST" 'cat ~/despliegue/candidato')"; fi
+          # Solo se promueve una versión que pasó staging: debe estar en el historial de staging.
+          ssh -i ~/.ssh/despliegue "$HOST" "grep -q ' staging $v\$' ~/despliegue/historial.log" || { echo "La versión $v no pasó por staging" >&2; exit 1; }
+          echo "valor=$v" >> "$GITHUB_OUTPUT"
+      - name: Desplegar en producción
+        env:
+          HOST: ${{ secrets.DESPLIEGUE_HOST }}
+        run: ssh -i ~/.ssh/despliegue "$HOST" "bash ~/despliegue/desplegar.sh produccion ${{ steps.version.outputs.valor }}"
+      - name: Prueba de humo en producción
+        env:
+          HOST: ${{ secrets.DESPLIEGUE_HOST }}
+          URL: ${{ vars.URL_PRODUCCION || 'https://preciojusto-armenia.northcentralus.cloudapp.azure.com' }}
+        run: ssh -i ~/.ssh/despliegue "$HOST" "docker run --rm -i --network host -e URL_BASE=$URL -e DURACION=20s grafana/k6:2.3.0 run --quiet - < ~/despliegue/humo.js"
+      - name: Resumen
+        run: echo "Producción en la versión \`${{ steps.version.outputs.valor }}\`. Para revertir, ejecute el flujo «Revertir producción»." >> "$GITHUB_STEP_SUMMARY"

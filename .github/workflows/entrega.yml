@@ -1,0 +1,97 @@
+# Entrega continua a staging (ADR-0035, ADR-0036). Se ejecuta cuando la integración continua aprueba un cambio
+# en main: construye las imágenes del commit, las escanea con Trivy, las despliega en staging y corre la prueba de humo.
+name: Entrega a staging
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: despliegue-staging
+  cancel-in-progress: false
+
+jobs:
+  staging:
+    name: Imágenes, escaneo, staging y prueba de humo
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: staging
+    env:
+      VERSION: ${{ github.event.workflow_run.head_sha || github.sha }}
+      TRIVY: aquasec/trivy:0.58.1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: docker/setup-buildx-action@v3
+      - name: Imagen de la API
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: infra/Dockerfile
+          target: api
+          load: true
+          tags: preciojusto-api:${{ env.VERSION }}
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
+      - name: Imagen web
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: infra/Dockerfile
+          target: web
+          load: true
+          tags: preciojusto-web:${{ env.VERSION }}
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,mode=max,scope=web
+      - name: Escaneo de vulnerabilidades de las imágenes (Trivy)
+        # Bloquea ante vulnerabilidades CRÍTICAS o ALTAS con corrección disponible (ADR-0036).
+        run: |
+          for imagen in preciojusto-api preciojusto-web; do
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$HOME/.cache/trivy:/root/.cache/trivy" \
+              -v "$PWD/.trivyignore.yaml:/ignorar.yaml:ro" "$TRIVY" image --ignorefile /ignorar.yaml \
+              --scanners vuln --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 --no-progress "$imagen:$VERSION"
+          done
+      - name: Preparar acceso SSH
+        env:
+          LLAVE: ${{ secrets.DESPLIEGUE_LLAVE }}
+          CONOCIDOS: ${{ secrets.DESPLIEGUE_CONOCIDOS }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$LLAVE" > ~/.ssh/despliegue && chmod 600 ~/.ssh/despliegue
+          printf '%s\n' "$CONOCIDOS" > ~/.ssh/known_hosts
+      - name: Transferir las imágenes y los scripts a la máquina
+        env:
+          HOST: ${{ secrets.DESPLIEGUE_HOST }}
+        run: |
+          docker save "preciojusto-api:$VERSION" "preciojusto-web:$VERSION" | gzip -1 > imagenes.tar.gz
+          ls -lh imagenes.tar.gz
+          ssh -i ~/.ssh/despliegue "$HOST" 'mkdir -p ~/despliegue'
+          scp -i ~/.ssh/despliegue compose.yaml infra/despliegue/desplegar.sh infra/despliegue/revertir.sh tests/humo/humo.js "$HOST:despliegue/"
+          ssh -i ~/.ssh/despliegue "$HOST" 'docker load' < imagenes.tar.gz
+      - name: Desplegar en staging
+        env:
+          HOST: ${{ secrets.DESPLIEGUE_HOST }}
+        run: ssh -i ~/.ssh/despliegue "$HOST" "chmod +x ~/despliegue/*.sh && ~/despliegue/desplegar.sh staging $VERSION"
+      - name: Prueba de humo en staging
+        env:
+          HOST: ${{ secrets.DESPLIEGUE_HOST }}
+        run: ssh -i ~/.ssh/despliegue "$HOST" "docker run --rm -i --network host -e URL_BASE=http://127.0.0.1:8081 grafana/k6:2.3.0 run --quiet - < ~/despliegue/humo.js"
+      - name: Registrar el candidato a producción
+        env:
+          HOST: ${{ secrets.DESPLIEGUE_HOST }}
+          INTEGRADO: ${{ github.event.workflow_run.created_at }}
+        run: |
+          ssh -i ~/.ssh/despliegue "$HOST" "echo $VERSION > ~/despliegue/candidato"
+          if [ -n "$INTEGRADO" ]; then
+            minutos=$(( ( $(date +%s) - $(date -d "$INTEGRADO" +%s) ) / 60 ))
+            echo "Versión \`$VERSION\` en staging con la prueba de humo aprobada, $minutos min después de integrarse a main (EC-18: ≤ 15 min)." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "Para llevarla a producción, ejecute el flujo «Promover a producción»." >> "$GITHUB_STEP_SUMMARY"
