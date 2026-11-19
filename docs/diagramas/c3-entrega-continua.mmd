@@ -1,0 +1,36 @@
+flowchart TB
+  subgraph pr["Pull request (ci.yml)"]
+    direction LR
+    q["Tipos, ESLint, dependency-cruiser,<br/>pruebas con cobertura, auditoría, OpenAPI"]
+    s["Quality gate<br/>SonarQube efímero"]
+    t1["Imágenes + Trivy<br/>CRÍTICAS/ALTAS corregibles"]
+    q --> s
+    q --> t1
+  end
+
+  m{{"Integración a main"}}
+
+  subgraph entrega["Entrega a staging (entrega.yml, automática)"]
+    direction LR
+    b["Construye imágenes<br/>etiquetadas con el commit"]
+    t2["Trivy sobre las<br/>imágenes a desplegar"]
+    x["Transferencia por SSH<br/>docker load en la VM"]
+    st["Staging: proyecto pj-staging<br/>127.0.0.1, 1 réplica"]
+    h["Prueba de humo k6"]
+    c["Candidato a producción"]
+    b --> t2 --> x --> st --> h --> c
+  end
+
+  subgraph prod["Producción (manual)"]
+    direction LR
+    p["promover.yml<br/>solo versiones que pasaron staging"]
+    hp["Prueba de humo por HTTPS"]
+    r["revertir.yml<br/>versión anterior ya cargada"]
+    p --> hp
+    r -. "si falla" .-> hp
+  end
+
+  pr -- "todas las puertas en verde" --> m
+  pr -. "una puerta en rojo: el cambio no se integra" .-> bloqueo["Cambio bloqueado"]
+  m --> entrega
+  c --> p

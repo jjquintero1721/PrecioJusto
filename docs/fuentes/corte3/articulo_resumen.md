@@ -68,6 +68,14 @@ Antes de escribir código se hizo un análisis de impacto con estimación PERT: 
 
 La evaluación del corte 3 encontró además un defecto de integración: el proceso de tareas periódicas no cargaba el módulo comercial, por lo que su recálculo por decaimiento descartaba los precios oficiales. Se corrigió con una prueba que arma el contexto del proceso de tareas tal como se despliega.
 
+## Ampliación del corte 3: canasta comparada y entrega continua
+
+El anexo 1 de la guía agregó un segundo cambio de alcance con un plazo de dos semanas. El equipo eligió la **canasta comparada**, en la que el consumidor arma una lista de hasta 20 productos y ve en qué establecimiento le sale más económica la compra completa, y la **entrega continua con controles de calidad**. El análisis de impacto y los ADR-0033 a ADR-0036 se registraron antes del primer commit de implementación.
+
+La decisión más relevante fue **calcular la canasta en cada consulta sobre la proyección de lectura y guardarla solo en el dispositivo** (ADR-0033), en lugar de precalcular totales o guardar las canastas en el servidor. Así la canasta tiene la misma actualidad que la comparación (EC-02), no crea un registro de los hábitos de compra de cada persona y su cálculo es una función pura desarrollada con TDD. Los productos sin precio se listan como faltantes y nunca suman como cero (ADR-0034). La evaluación la confirmó con un margen estrecho: p95 de 2,16 s con 200 usuarios y canastas de 20 productos, frente a un umbral de 3 s, y el 100 % de las respuestas correctas. La canasta modificó 7 archivos del núcleo (10,1 %), frente a los 22 del módulo comercial, porque solo lee la proyección; los dos archivos de la interfaz confirman la falta de puntos de extensión en la PWA.
+
+La entrega continua agregó un quality gate de SonarQube y el escaneo de imágenes con Trivy en cada *pull request*, el despliegue automático a un entorno de staging con prueba de humo, y la promoción manual y la reversión en producción (ADR-0035 y ADR-0036). Bloqueó los tres cambios defectuosos inyectados, llevó un cambio válido a staging en 7 min 7 s y revirtió producción en 17 s. Su primer efecto fue encontrar vulnerabilidades reales en las imágenes, que se corrigieron dejando en ellas solo las dependencias de producción.
+
 # Evaluación {#sec:evaluacion}
 
 ## Calidad del producto y de los datos
@@ -85,6 +93,8 @@ Tabla: Resultados de los escenarios prioritarios (mediciones automatizadas) {#ta
 | EC-06 | Invariancia del orden con y sin promociones | Cumple |
 | EC-09 | 0 coordenadas en base de datos y bitácoras | Cumple |
 | EC-05 | 31,9 % de archivos del núcleo, sin rediseño estructural | Parcial |
+| EC-17 | Canasta de 20 productos: p95 2,16 s con 200 usuarios; 100 % de respuestas correctas | Cumple |
+| EC-18 | 3 de 3 cambios defectuosos bloqueados; staging en 7 min 7 s; reversión en 17 s | Cumple |
 
 ## Evaluación de la arquitectura
 
