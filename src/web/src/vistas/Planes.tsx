@@ -14,7 +14,7 @@ export const EN_TODOS = [
   'Reclamar y verificar tu establecimiento',
   'Insignia «Comercio verificado»',
   'Publicar precios oficiales, uno a uno o con un archivo',
-  'Responder y disputar precios reportados',
+  'Pedir la revisión de un precio reportado sobre tu negocio',
   'Solicitar correcciones sin cuenta',
 ];
 
