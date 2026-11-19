@@ -188,6 +188,157 @@
         "security": []
       }
     },
+    "/catalogo": {
+      "get": {
+        "operationId": "getCatalogo",
+        "tags": [
+          "catalogo"
+        ],
+        "summary": "Catálogo activo completo con sinónimos, para buscar sin conexión (EC-10)",
+        "responses": {
+          "200": {
+            "description": "Productos activos con presentaciones y sinónimos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "generadoEn": {
+                      "type": "string"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "nombre": {
+                            "type": "string"
+                          },
+                          "marca": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "categoria": {
+                            "type": "string"
+                          },
+                          "tipoVigencia": {
+                            "type": "string",
+                            "enum": [
+                              "fresco",
+                              "empacado"
+                            ]
+                          },
+                          "estado": {
+                            "type": "string",
+                            "enum": [
+                              "activo",
+                              "pendiente"
+                            ]
+                          },
+                          "presentaciones": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "gtin": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "cantidad": {
+                                  "type": "number"
+                                },
+                                "unidad": {
+                                  "type": "string",
+                                  "enum": [
+                                    "g",
+                                    "kg",
+                                    "lb_co",
+                                    "lb",
+                                    "ml",
+                                    "cc",
+                                    "L",
+                                    "und",
+                                    "docena"
+                                  ]
+                                },
+                                "unidadesPorEmpaque": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                "descripcion": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "gtin",
+                                "cantidad",
+                                "unidad",
+                                "unidadesPorEmpaque",
+                                "descripcion"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "sinonimos": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "nombre",
+                          "marca",
+                          "categoria",
+                          "tipoVigencia",
+                          "estado",
+                          "presentaciones",
+                          "sinonimos"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "generadoEn",
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error (RFC 9457)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
     "/categorias": {
       "get": {
         "operationId": "getCategorias",

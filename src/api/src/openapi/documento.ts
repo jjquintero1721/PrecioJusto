@@ -22,6 +22,7 @@ const Lista = <T extends ZodType>(item: T) => z.object({ items: z.array(item) })
 
 export const RUTAS: Ruta[] = [
   { metodo: 'get', ruta: '/productos', resumen: 'Buscar productos por nombre, sinónimo o GTIN (RF-01)', etiqueta: 'catalogo', consulta: C.ConsultaProductosSchema, respuesta: { codigo: 200, esquema: Lista(C.ProductoSchema), descripcion: 'Productos' } },
+  { metodo: 'get', ruta: '/catalogo', resumen: 'Catálogo activo completo con sinónimos, para buscar sin conexión (EC-10)', etiqueta: 'catalogo', respuesta: { codigo: 200, esquema: C.CatalogoCompletoSchema, descripcion: 'Productos activos con presentaciones y sinónimos' }, errores: [] },
   { metodo: 'get', ruta: '/categorias', resumen: 'Listar categorías', etiqueta: 'catalogo', respuesta: { codigo: 200, descripcion: 'Categorías' } },
   { metodo: 'post', ruta: '/productos/propuestas', resumen: 'Proponer un producto (RF-11); 409 si hay duplicados probables', etiqueta: 'catalogo', cuerpo: C.PropuestaProductoSchema, respuesta: { codigo: 201, esquema: C.ProductoSchema, descripcion: 'Creado pendiente de moderación' }, seguridad: true, errores: [400, 401, 403, 409] },
   { metodo: 'get', ruta: '/establecimientos', resumen: 'Directorio por cercanía (RF-08)', etiqueta: 'establecimientos', consulta: C.ConsultaEstablecimientosSchema, respuesta: { codigo: 200, esquema: Lista(C.EstablecimientoSchema), descripcion: 'Establecimientos' } },

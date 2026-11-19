@@ -46,6 +46,16 @@ export class CatalogoServicio {
     return this.detallar(filas.rows.map((f) => f.id));
   }
 
+  /** Catálogo activo completo con sinónimos, para buscar en el dispositivo sin conexión (EC-10). */
+  async catalogoCompleto(): Promise<Array<Producto & { sinonimos: string[] }>> {
+    const activos = await this.db.execute<{ id: string }>(sql`
+      SELECT id FROM producto WHERE fusionado_en IS NULL AND estado = 'activo' ORDER BY nombre`);
+    const ids = activos.rows.map((f) => f.id);
+    const productos = await this.detallar(ids);
+    const sinonimos = ids.length === 0 ? [] : await this.db.select({ productoId: sinonimo.productoId, texto: sinonimo.texto }).from(sinonimo).where(inArray(sinonimo.productoId, ids));
+    return productos.map((p) => ({ ...p, sinonimos: sinonimos.filter((s) => s.productoId === p.id).map((s) => s.texto) }));
+  }
+
   async categorias(): Promise<Array<{ id: string; nombre: string; tipoVigencia: string }>> {
     return this.db.select().from(categoria).orderBy(categoria.nombre);
   }

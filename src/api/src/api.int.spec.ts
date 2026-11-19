@@ -3,7 +3,7 @@
  * Las respuestas se validan contra los esquemas del contrato (pruebas de contrato, ADR-0005).
  */
 import { randomUUID } from 'node:crypto';
-import { ComparacionSchema, ProductoSchema, ResultadoReporteSchema } from '@pj/contracts';
+import { CatalogoCompletoSchema, ComparacionSchema, ProductoSchema, ResultadoReporteSchema } from '@pj/contracts';
 import { and, eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as t from './infra/esquema';
@@ -40,6 +40,17 @@ async function filaVigente(presentacionId: string, establecimientoId: string) {
 }
 
 describe('Catálogo y establecimientos', () => {
+  it('PI-CAT-03 el catálogo completo para uso sin conexión trae los productos activos con sus sinónimos', async () => {
+    const { producto } = await crearProducto(e.db, 'Bocadillo veleño', [{ cantidad: 250, unidad: 'g' }]);
+    await e.db.insert(t.sinonimo).values({ productoId: producto.id, texto: 'guayabita', textoNormalizado: 'guayabita' });
+    const r = await pedir(e, 'GET', '/catalogo');
+    expect(r.status).toBe(200);
+    const catalogo = CatalogoCompletoSchema.parse(r.cuerpo);
+    const item = catalogo.items.find((p) => p.id === producto.id);
+    expect(item?.sinonimos).toEqual(['guayabita']);
+    expect(item?.presentaciones).toHaveLength(1);
+  });
+
   it('PI-CAT-01 la búsqueda tolera errores de escritura, encuentra sinónimos y cumple el contrato', async () => {
     const { producto } = await crearProducto(e.db, 'Panela redonda', [{ cantidad: 500, unidad: 'g' }]);
     await e.db.insert(t.sinonimo).values({ productoId: producto.id, texto: 'papelón', textoNormalizado: 'papelon' });

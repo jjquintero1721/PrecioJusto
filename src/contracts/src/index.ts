@@ -35,6 +35,12 @@ export const ProductoSchema = z.object({
   presentaciones: z.array(PresentacionSchema),
 });
 
+/** Catálogo completo para la búsqueda sin conexión (EC-10). */
+export const CatalogoCompletoSchema = z.object({
+  generadoEn: z.string(),
+  items: z.array(ProductoSchema.extend({ sinonimos: z.array(z.string()) })),
+});
+
 export const EstablecimientoSchema = z.object({
   id: z.uuid(),
   nombre: z.string(),
@@ -483,6 +489,7 @@ export type PrecioOficial = z.infer<typeof PrecioOficialSchema>;
 export type ResultadoCarga = z.infer<typeof ResultadoCargaSchema>;
 export type NuevaPromocion = z.infer<typeof NuevaPromocionSchema>;
 export type PromocionComercio = z.infer<typeof PromocionSchema>;
+export type CatalogoCompleto = z.infer<typeof CatalogoCompletoSchema>;
 export type ConsultaCanasta = z.infer<typeof ConsultaCanastaSchema>;
 export type CanastaComparada = z.infer<typeof CanastaComparadaSchema>;
 export type CriterioCanastaContrato = z.infer<typeof CriterioCanastaSchema>;

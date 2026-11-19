@@ -15,6 +15,13 @@ export class CatalogoControlador {
     return { items: await this.catalogo.buscar(q, limite) };
   }
 
+  /** Catálogo completo para la búsqueda sin conexión de la PWA (EC-10). */
+  @Get('catalogo')
+  @Header('Cache-Control', 'public, max-age=300')
+  async catalogoCompleto() {
+    return { generadoEn: new Date().toISOString(), items: await this.catalogo.catalogoCompleto() };
+  }
+
   @Get('categorias')
   @Header('Cache-Control', 'public, max-age=300')
   async categorias() {
