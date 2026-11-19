@@ -54,15 +54,18 @@ export function validarCanasta(items: readonly ItemCanasta[]): void {
   }
 }
 
+/** Menor precio por unidad; a igual precio, la presentación de menor identificador (resultado determinista). */
+function esMejorPrecio(candidato: PrecioCanasta, actual: PrecioCanasta | undefined): boolean {
+  if (!actual) return true;
+  return candidato.precioUnidad - actual.precioUnidad < 0 || (candidato.precioUnidad === actual.precioUnidad && candidato.presentacionId < actual.presentacionId);
+}
+
 /** Menor precio por unidad de cada producto en cada establecimiento: establecimiento → producto → precio. */
 function mejoresPrecios(precios: readonly PrecioCanasta[], productos: ReadonlySet<string>): Map<string, Map<string, PrecioCanasta>> {
   const mejores = new Map<string, Map<string, PrecioCanasta>>();
-  for (const p of precios) {
-    if (!productos.has(p.productoId)) continue;
+  for (const p of precios.filter((x) => productos.has(x.productoId))) {
     const delEstablecimiento = mejores.get(p.establecimientoId) ?? new Map<string, PrecioCanasta>();
-    const actual = delEstablecimiento.get(p.productoId);
-    const esMejor = !actual || p.precioUnidad < actual.precioUnidad || (p.precioUnidad === actual.precioUnidad && p.presentacionId < actual.presentacionId);
-    if (esMejor) delEstablecimiento.set(p.productoId, p);
+    if (esMejorPrecio(p, delEstablecimiento.get(p.productoId))) delEstablecimiento.set(p.productoId, p);
     mejores.set(p.establecimientoId, delEstablecimiento);
   }
   return mejores;
@@ -100,11 +103,12 @@ const COMPARADORES: Record<CriterioCanasta, Comparador> = {
 /** Compara la canasta en cada establecimiento y los ordena por el criterio declarado (RN-K02 a RN-K05). */
 export function compararCanasta(items: readonly ItemCanasta[], precios: readonly PrecioCanasta[], criterio: CriterioCanasta): ResultadoCanasta[] {
   validarCanasta(items);
-  const ordenItems = [...items].sort((a, b) => a.productoId.localeCompare(b.productoId));
+  // Orden canónico de los productos: el resultado no depende del orden en que el usuario los agregó.
+  const itemsCanonicos = [...items].sort((a, b) => a.productoId.localeCompare(b.productoId));
   const mejores = mejoresPrecios(precios, new Set(items.map((i) => i.productoId)));
   const comparar = COMPARADORES[criterio];
   return [...mejores.entries()]
-    .map(([establecimientoId, delEstablecimiento]) => resultadoDe(establecimientoId, ordenItems, delEstablecimiento))
+    .map(([establecimientoId, delEstablecimiento]) => resultadoDe(establecimientoId, itemsCanonicos, delEstablecimiento))
     .sort((a, b) => comparar(a, b) || a.establecimientoId.localeCompare(b.establecimientoId));
 }
 
