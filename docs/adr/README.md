@@ -38,3 +38,7 @@ Estados posibles: `Propuesto`, `Aceptado`, `Rechazado`, `Obsoleto`, `Reemplazado
 | [0030](ADR-0030-confirmacion-pagos-eventos.md) | Confirmación de pagos: verificación de eventos e idempotencia | Aceptado |
 | [0031](ADR-0031-checkout-propio-wompi.md) | Checkout propio con la API de Wompi, métodos guardados y renovación automática | Aceptado; modificado parcialmente por ADR-0032 |
 | [0032](ADR-0032-pasarela-demostracion.md) | Pasarela de demostración compatible con Wompi | Aceptado |
+| [0033](ADR-0033-canasta-calculada-en-consulta.md) | Canasta comparada calculada en cada consulta y guardada en el dispositivo | Aceptado |
+| [0034](ADR-0034-reglas-canasta.md) | Reglas de la canasta: faltantes, criterios de orden y promociones | Aceptado |
+| [0035](ADR-0035-entrega-continua-staging.md) | Entrega continua a staging en la misma máquina, promoción manual y reversión por versión | Aceptado |
+| [0036](ADR-0036-controles-calidad-pipeline.md) | Controles de calidad del pipeline: SonarQube y Trivy | Aceptado |
