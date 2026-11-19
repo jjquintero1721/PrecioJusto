@@ -64,7 +64,7 @@ echo "$(date -u +%FT%TZ) $entorno $version" >> "$base/historial.log"
 
 # Conserva las cinco versiones más recientes de cada imagen para poder revertir sin transferir nada.
 for repo in preciojusto-api preciojusto-web; do
-  en_uso="$(cat "$base"/*/version.actual "$base"/*/version.anterior 2> /dev/null | sort -u)"
+  en_uso="$( (cat "$base"/*/version.actual "$base"/*/version.anterior 2> /dev/null || true) | sort -u)"
   docker image ls "$repo" --format '{{.Tag}} {{.CreatedAt}}' | sort -k2 -r | awk 'NR>5 {print $1}' | while read -r tag; do
     if ! grep -qx "$tag" <<< "$en_uso"; then docker image rm "$repo:$tag" > /dev/null 2>&1 || true; fi
   done
