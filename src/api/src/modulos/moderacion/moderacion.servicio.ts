@@ -83,8 +83,12 @@ export class ModeracionServicio {
       SELECT c.id, c.tipo, c.objeto_tipo, c.objeto_id, c.motivo, c.prioridad, c.estado, c.creado_en, c.decision,
              r.valor_cop, r.precio_unidad, r.desviacion, r.anomalo, r.estado AS estado_reporte,
              pv.valor_cop AS valor_publicado, pv.confianza, pv.confirmaciones,
-             date_part('day', now() - u.creado_en)::int AS antiguedad_cuenta_dias
+             date_part('day', now() - u.creado_en)::int AS antiguedad_cuenta_dias,
+             e.nombre AS establecimiento_nombre, e.direccion AS establecimiento_direccion, e.barrio AS establecimiento_barrio,
+             e.lat AS establecimiento_lat, e.lon AS establecimiento_lon, p.nombre AS producto_nombre
       FROM caso_moderacion c
+      LEFT JOIN establecimiento e ON c.objeto_tipo = 'establecimiento' AND e.id = c.objeto_id
+      LEFT JOIN producto p ON c.objeto_tipo = 'producto' AND p.id = c.objeto_id
       LEFT JOIN reporte_precio r ON c.objeto_tipo = 'reporte' AND r.id = c.objeto_id
       LEFT JOIN precio_vigente pv ON pv.presentacion_id = r.presentacion_id AND pv.establecimiento_id = r.establecimiento_id
       LEFT JOIN usuario u ON u.id = r.usuario_id
@@ -120,6 +124,16 @@ export class ModeracionServicio {
         await tx.delete(precioVigente).where(eq(precioVigente.establecimientoId, caso.objetoId));
         for (const p of new Set(pares.rows.map((x) => x.presentacion_id))) await this.proyector.recalcular(tx, p, d.destinoId, ahora);
         await auditar('fusionar', 'establecimiento', caso.objetoId, null, { fusionadoEn: d.destinoId });
+      } else if (d.accion === 'rechazar' && (caso.tipo === 'establecimiento_nuevo' || caso.tipo === 'producto_nuevo')) {
+        // RF-14: una alta rechazada deja de aparecer en el directorio y en la búsqueda; sus precios dejan de publicarse.
+        if (caso.tipo === 'establecimiento_nuevo') {
+          await tx.update(establecimiento).set({ estado: 'rechazado' }).where(eq(establecimiento.id, caso.objetoId));
+          await tx.delete(precioVigente).where(eq(precioVigente.establecimientoId, caso.objetoId));
+        } else {
+          await tx.execute(sql`UPDATE producto SET estado = 'rechazado' WHERE id = ${caso.objetoId}`);
+          await tx.delete(precioVigente).where(eq(precioVigente.productoId, caso.objetoId));
+        }
+        await auditar('rechazar', caso.objetoTipo, caso.objetoId, null, { estado: 'rechazado' });
       } else if (d.accion === 'verificar' || d.accion === 'rechazar') {
         // Puerto de extensión (ADR-0024): el módulo dueño del tipo de caso aplica la decisión (p. ej. ADR-0027).
         const manejador = this.extensiones.para(caso.tipo);

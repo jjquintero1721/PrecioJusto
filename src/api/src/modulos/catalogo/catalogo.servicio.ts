@@ -36,7 +36,7 @@ export class CatalogoServicio {
                CASE WHEN EXISTS (SELECT 1 FROM presentacion pr WHERE pr.producto_id = p.id AND pr.gtin = ${q.trim()}) THEN 1 ELSE 0 END
              ) AS sim
       FROM producto p
-      WHERE p.fusionado_en IS NULL
+      WHERE p.fusionado_en IS NULL AND p.estado <> 'rechazado'
         AND (p.nombre_normalizado % ${texto}
              OR p.nombre_normalizado LIKE '%' || ${texto} || '%'
              OR EXISTS (SELECT 1 FROM sinonimo s WHERE s.producto_id = p.id AND (s.texto_normalizado % ${texto} OR s.texto_normalizado LIKE '%' || ${texto} || '%'))

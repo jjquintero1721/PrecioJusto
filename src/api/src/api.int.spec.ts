@@ -11,6 +11,7 @@ import { ProyectorPrecioVigente } from './modulos/precios';
 import { ConfianzaServicio } from './modulos/confianza';
 import { recalcularDecaimiento } from './worker';
 import {
+  crearCategoria,
   crearCuenta,
   crearEstablecimiento,
   crearProducto,
@@ -284,6 +285,40 @@ describe('Identidad, roles y moderación', () => {
     expect(caso?.prioridad).toBe(1);
     const comparacion = await pedir(e, 'GET', `/comparaciones?producto=${producto.id}`);
     expect(comparacion.cuerpo.items[0].explicacion).toContain('en revisión');
+  });
+
+  it('PI-MOD-04 altas propuestas: el moderador aprueba, rechaza o fusiona una tienda y rechaza un producto (RF-09, RF-11, RF-14)', async () => {
+    const moderador = (await crearCuenta(e, { rol: 'moderador' })).token;
+    const reportante = (await crearCuenta(e, { aceptados: 20 })).token;
+    const proponer = (nombre: string, lat: number, confirmar = false) =>
+      pedir(e, 'POST', `/establecimientos${confirmar ? '?confirmarNuevo=true' : ''}`, { token: reportante, cuerpo: { nombre, tipo: 'tienda', ubicacion: { lat, lon: -75.70 } } });
+    const casoDe = async (objetoId: string) => {
+      const casos = await pedir(e, 'GET', '/moderacion/casos', { token: moderador });
+      return (casos.cuerpo.items as Array<{ id: string; objeto_id: string; establecimiento_nombre: string | null; producto_nombre: string | null }>).find((c) => c.objeto_id === objetoId)!;
+    };
+    const enDirectorio = async (id: string) => ((await pedir(e, 'GET', '/establecimientos?limite=200')).cuerpo.items as Array<{ id: string }>).some((x) => x.id === id);
+
+    const buena = (await proponer('Tienda Nueva Aprobada', 4.6001)).cuerpo;
+    const caso = await casoDe(buena.id);
+    expect(caso.establecimiento_nombre).toBe('Tienda Nueva Aprobada');
+    expect((await pedir(e, 'POST', `/moderacion/casos/${caso.id}/decision`, { token: moderador, cuerpo: { accion: 'descartar' } })).status).toBe(201);
+    expect((await pedir(e, 'GET', `/establecimientos/${buena.id}`)).cuerpo.estado).toBe('activo');
+
+    const mala = (await proponer('Tienda Inventada', 4.6101)).cuerpo;
+    expect((await pedir(e, 'POST', `/moderacion/casos/${(await casoDe(mala.id)).id}/decision`, { token: moderador, cuerpo: { accion: 'rechazar' } })).status).toBe(201);
+    expect(await enDirectorio(mala.id)).toBe(false);
+
+    const duplicada = (await proponer('Tienda Nueva Aprobada 2', 4.6001, true)).cuerpo;
+    const fusion = await pedir(e, 'POST', `/moderacion/casos/${(await casoDe(duplicada.id)).id}/decision`, { token: moderador, cuerpo: { accion: 'fusionar', destinoId: buena.id } });
+    expect(fusion.status).toBe(201);
+    expect(await enDirectorio(duplicada.id)).toBe(false);
+
+    const categoria = await crearCategoria(e.db);
+    const producto = (await pedir(e, 'POST', '/productos/propuestas', { token: reportante, cuerpo: { nombre: 'Producto Inventado Xyz', categoriaId: categoria.id, cantidad: 1, unidad: 'kg' } })).cuerpo;
+    const casoProducto = await casoDe(producto.id);
+    expect(casoProducto.producto_nombre).toBe('Producto Inventado Xyz');
+    await pedir(e, 'POST', `/moderacion/casos/${casoProducto.id}/decision`, { token: moderador, cuerpo: { accion: 'rechazar' } });
+    expect((await pedir(e, 'GET', '/productos?q=inventado xyz')).cuerpo.items).toEqual([]);
   });
 });
 
