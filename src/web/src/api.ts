@@ -13,14 +13,26 @@ export class ErrorApi extends Error {
 /** Error de red: el registro se encola para enviarse al recuperar la conexión (EC-10). */
 export class SinConexion extends Error {}
 
-async function renovar(): Promise<boolean> {
+/**
+ * Renueva el token de acceso con la cookie de renovación. Si el servidor responde que la sesión venció,
+ * se cierra la sesión recordada (los precios en cola se conservan y se envían al volver a ingresar).
+ */
+export async function restaurarSesion(): Promise<'renovada' | 'sin-conexion' | 'vencida'> {
   const r = await fetch('/api/v1/auth/renovar', { method: 'POST', credentials: 'same-origin' }).catch(() => null);
-  if (!r?.ok) return false;
+  if (!r) return 'sin-conexion';
+  if (!r.ok) {
+    if (r.status === 401) sesion.cerrar();
+    return 'vencida';
+  }
   sesion.actualizarToken(((await r.json()) as { acceso: string }).acceso);
-  return true;
+  return 'renovada';
 }
 
+const renovar = async () => (await restaurarSesion()) === 'renovada';
+
 export async function api<T>(ruta: string, opciones: { metodo?: string; cuerpo?: unknown; encabezados?: Record<string, string>; reintento?: boolean } = {}): Promise<T> {
+  // Sesión recordada sin token (la app se cerró): se renueva antes de llamar a la API.
+  if (!sesion.token() && sesion.activa() && opciones.reintento !== false) await renovar();
   const token = sesion.token();
   let r: Response;
   try {
@@ -37,7 +49,7 @@ export async function api<T>(ruta: string, opciones: { metodo?: string; cuerpo?:
   } catch {
     throw new SinConexion('Sin conexión');
   }
-  if (r.status === 401 && token && opciones.reintento !== false && (await renovar())) {
+  if (r.status === 401 && sesion.activa() && opciones.reintento !== false && (await renovar())) {
     return api<T>(ruta, { ...opciones, reintento: false });
   }
   if (!r.ok) throw new ErrorApi(r.status, (await r.json().catch(() => ({ title: r.statusText }))) as ErrorApi['problema']);

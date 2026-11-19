@@ -1,9 +1,11 @@
 import { CirclePlus, Gavel, House, Search, ShoppingBasket, Store, UserRound } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
+import { restaurarSesion } from './api';
 import { sincronizar } from './cola';
+import { refrescarDatosLocales } from './datos-locales';
 import { Logo } from './componentes';
 import { enlace, useRuta, type Vista } from './rutas';
-import { useSesion } from './sesion';
+import { sesion, useSesion } from './sesion';
 import { Canasta } from './vistas/Canasta';
 import { Comparar } from './vistas/Comparar';
 import { Cuenta } from './vistas/Cuenta';
@@ -21,7 +23,14 @@ export function App() {
   // Al recuperar la conexión se envían los registros encolados (EC-10).
   useEffect(() => {
     const enviar = async () => {
+      void refrescarDatosLocales();
       if (!s) return;
+      // Sesión recordada (la app se cerró): se renueva con la cookie antes de enviar la cola.
+      if (!sesion.token()) {
+        const estado = await restaurarSesion();
+        if (estado === 'vencida') setAnuncio('Tu sesión venció. Ingresa de nuevo para enviar los precios pendientes.');
+        if (estado !== 'renovada') return;
+      }
       const r = await sincronizar().catch(() => null);
       if (r && r.enviados > 0) setAnuncio(`Se enviaron ${r.enviados} precio(s) que estaban pendientes.`);
     };

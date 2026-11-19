@@ -2194,3 +2194,41 @@ dialog.dialogo-mapa .mapa {
   padding: 0 0.9rem;
   font-size: var(--t-s);
 }
+
+/* Precios registrados sin conexión (EC-10): estado visible de cada uno. */
+.cola-pendientes {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+.cola-pendientes h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--t-l);
+  margin: 0;
+}
+.cola-pendientes h3 {
+  font-size: var(--t-m);
+  margin: 0.4rem 0 0;
+}
+.cola-pendientes ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+.cola-pendientes li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+.cola-pendientes li svg {
+  flex: none;
+  margin-top: 0.15rem;
+  color: var(--ambar);
+}
+.cola-pendientes li.rechazado svg {
+  color: var(--alerta);
+}
