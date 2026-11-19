@@ -2269,3 +2269,24 @@ dialog.dialogo-mapa .mapa {
   border: 1px solid var(--borde-fuerte);
   border-radius: var(--r-s);
 }
+
+/* Aviso para instalar la app (PWA). */
+.aviso-instalar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--r-m);
+  background: var(--guadua-suave);
+  border: 1px solid var(--guadua-oscura);
+  color: var(--tinta);
+}
+.aviso-instalar > svg {
+  flex: none;
+  color: var(--cordillera);
+}
+.aviso-instalar p {
+  margin: 0;
+  flex: 1;
+}

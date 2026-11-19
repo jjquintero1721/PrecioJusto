@@ -6,6 +6,7 @@ import { refrescarDatosLocales } from './datos-locales';
 import { Logo } from './componentes';
 import { enlace, useRuta, type Vista } from './rutas';
 import { sesion, useSesion } from './sesion';
+import { AvisoInstalar } from './vistas/AvisoInstalar';
 import { Canasta } from './vistas/Canasta';
 import { Comparar } from './vistas/Comparar';
 import { Cuenta } from './vistas/Cuenta';
@@ -74,6 +75,7 @@ export function App() {
         <div role="status" aria-live="polite" className={anuncio ? 'aviso exito anuncio-global' : 'oculto-visual'}>
           {anuncio}
         </div>
+        {ruta.vista !== 'inicio' && <AvisoInstalar />}
         {ruta.vista === 'inicio' && <Inicio />}
         {ruta.vista === 'comparar' && <Comparar key={ruta.visita} consultaInicial={ruta.parametros.get('q') ?? ''} />}
         {ruta.vista === 'canasta' && <Canasta />}
