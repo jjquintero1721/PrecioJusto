@@ -54,7 +54,7 @@ Estimación de tres puntos (optimista, más probable, pesimista) con el valor es
 | PWA: vista de la canasta, almacenamiento local, ruta y navegación | Nuevo (`Canasta.tsx`) y modificado (`rutas.ts`, `App.tsx`, `api.ts`) | 3 | 5 | 9 | 5,3 | | La canasta vive en `localStorage` |
 | Prueba de sistema y accesibilidad de la canasta | Nuevo | 1 | 2 | 4 | 2,2 | | Playwright + axe-core |
 | Prueba de carga de EC-17 | Nuevo | 1 | 2 | 4 | 2,2 | | k6 |
-| **Subtotal A1** | | | | | **23,7** | | |
+| **Subtotal A1** | | | | | **23,7** | **0,8** | Construcción asistida por IA (`docs/AI_USAGE.md`), incluida la prueba de carga |
 | Imágenes versionadas por commit y `compose.yaml` parametrizado | Modificado | 1 | 1,5 | 3 | 1,7 | | `VERSION` y réplicas configurables |
 | Escaneo de imágenes con Trivy | Nuevo | 0,5 | 1 | 2 | 1,1 | | |
 | *Quality gate* con SonarQube efímero en el pipeline | Nuevo | 1,5 | 3 | 6 | 3,3 | | Contenedor de servicio |
@@ -63,10 +63,11 @@ Estimación de tres puntos (optimista, más probable, pesimista) con el valor es
 | Promoción manual y reversión | Nuevo | 1,5 | 2,5 | 5 | 2,8 | | `promover.yml`, `revertir.yml` y procedimiento |
 | Secretos y preparación de la máquina | Nuevo | 0,5 | 1 | 2 | 1,1 | | Llave de despliegue dedicada |
 | Medición de EC-18 | Nuevo | 1 | 2 | 3 | 2,0 | | Tres defectos inyectados, tiempos |
-| **Subtotal B2** | | | | | **18,0** | | |
-| Análisis de impacto, ADR y escenarios (este registro) | Nuevo | 2 | 3 | 4 | 3,0 | | |
-| Actualización de entregables del corte 3 | Modificado | 3 | 5 | 8 | 5,2 | | AS2-E5/E6, MC-E5/E6, resumen |
-| **Total del mínimo exigible** | | | | | **49,9** | | |
+| **Subtotal B2** | | | | | **18,0** | **1,2** | Construcción asistida por IA, incluidas la configuración de Azure y la medición de EC-18 |
+| Análisis de impacto, ADR y escenarios (este registro) | Nuevo | 2 | 3 | 4 | 3,0 | 0,3 | Asistido por IA |
+| Actualización de entregables del corte 3 | Modificado | 3 | 5 | 8 | 5,2 | 0,6 | AS2-E5/E6, MC-E5/E6, resumen; asistido por IA |
+| Revisión, validación y decisiones del equipo | — | | | | — | 9,0 | No estimado aparte: lectura y revisión del código y de los documentos, verificación en Azure, decisiones y preparación de la sustentación |
+| **Total del mínimo exigible** | | | | | **49,9** | **11,9** | Desviación −76 % |
 | Extensión opcional de A1: mejor combinación de dos establecimientos (RN-K06) | Nuevo | 1 | 2 | 4 | 2,2 | | Solo si el mínimo está completo |
 
 ## 4. Impacto previsto sobre el núcleo (segunda medición de EC-05)
@@ -88,4 +89,6 @@ Se mide con la misma definición del AS2-E6: archivos de la línea base del núc
 - **EC-05 (segunda medición):** 7 de los 69 archivos de la línea base del núcleo modificados (**10,1 %**, umbral 20 %), frente a 6 previstos. El no previsto es `src/api/src/openapi/documento.ts`, el registro de rutas del contrato OpenAPI. Archivos nuevos: 7 (módulo `canasta`, `canasta.ts` del dominio y la vista de la PWA). Sin rediseño estructural: la canasta es un módulo opcional y una regla de dependency-cruiser impide que el núcleo dependa de él.
 - **EC-17:** p95 2,16 s con 200 usuarios y canastas de 20 productos (≤ 3 s), 0 % de errores, 23 611 de 23 611 respuestas correctas (`docs/evidencias/carga/pc05-ec17-ampliacion.txt`). Cumple, con poco margen.
 - **EC-18:** 3 de 3 cambios defectuosos bloqueados; un cambio válido llegó a staging en 7 min 7 s; la reversión de producción tardó 17 s (`docs/evidencias/entrega/`). Cumple.
-- **Esfuerzo real:** el equipo no registró horas por componente; la columna «Esfuerzo real» la completa el equipo con su propio registro.
+- **Esfuerzo real:** 11,9 horas-persona frente a 49,9 estimadas (desviación −76 %, umbral de MP-20: ±30 %). La construcción, las pruebas y la documentación se hicieron con un asistente de IA (declarado en `docs/AI_USAGE.md`) y tomaron 2,9 h; el equipo dedicó unas 9 h a revisar, validar y decidir. El tiempo de construcción se tomó de las marcas de tiempo de los commits y de las ejecuciones de GitHub Actions del 2026-11-19; el del equipo es una estimación de los integrantes al cierre.
+- **Causa de la desviación:** la estimación PERT se hizo, como la del módulo comercial, para trabajo sin asistencia. Con asistencia, el costo se desplaza: la construcción casi desaparece (5,8 % de lo estimado) y la revisión humana pasa a ser el 76 % del esfuerzo real, una tarea que la estimación no separó.
+- **Estimación calibrada para el próximo cambio** (hecha al cierre, no antes de construir): estimar por separado la construcción asistida, alrededor del 6 % del PERT sin asistencia, y la revisión y validación del equipo, alrededor del 18 % del PERT, con un margen de ±50 % mientras haya un solo dato de calibración. Para un cambio como este daría unas 12 h (entre 6 y 18 h). Corresponde a la mejora MEJ-PR-04 (MC-E6).

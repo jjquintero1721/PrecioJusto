@@ -120,7 +120,7 @@ Tabla: Resultado de las métricas del producto {#tab:mp}
 | MP-17 | Modularidad | 0 violaciones | 0 | Cumple | dependency-cruiser en CI |
 | MP-18 | Analizabilidad | Calificación A en fiabilidad, seguridad y mantenibilidad; duplicación 0,0 % (quality gate del pipeline, 2026-11-19) | A; < 3 % | Cumple | SonarQube (quality gate en CI, @sec:ampliacion) |
 | MP-19 | Modificabilidad | 31,9 % de archivos del núcleo | ≤ 20 % | No cumple | AS2-E6 |
-| MP-20 | Modificabilidad | Sin registro de horas | ≤ 30 % | No medible | AS2-E6 |
+| MP-20 | Modificabilidad | Módulo comercial: sin registro de horas. Ampliación: 11,9 h reales frente a 49,9 estimadas (−76 %), por trabajo asistido por IA | ≤ 30 % | No medible (módulo comercial); no cumple (ampliación) | AS2-E6 |
 | MP-21 | Tolerancia a fallos | 100 % | 100 % | Cumple | PS-04 |
 | MP-22 | Recuperabilidad | 100 %, 0 duplicados | 100 % | Cumple | PS-03, PI-REP-02 |
 | MP-23 | Instalabilidad | 1 comando, cerca de 1 min con imágenes base descargadas | ≤ 10 min | Cumple | AS2-E5 |
@@ -225,7 +225,7 @@ Tabla: Incidencias del corte 3 y su tratamiento {#tab:incidencias}
 
 ## Juicio de la evaluación
 
-De las 27 métricas del producto, 25 cumplen (MP-18 se volvió a medir con el quality gate de la ampliación), MP-19 no cumple y MP-20 no es medible. MP-14 cumple, pero el escenario EC-12 queda parcial porque la degradación relativa del p95 supera el 10 %. De las 14 métricas de datos, las 14 cumplen. Todas las métricas de prioridad alta de credibilidad, actualidad, neutralidad, privacidad, pagos y desempeño cumplen, y los resultados que no cumplen tienen tratamiento en el plan de mejora (MC-E6). Por el criterio de la @sec:especificar, **el producto se considera aceptable** para su propósito académico, con dos observaciones: la modificabilidad de la interfaz (INC-07) y la falta de registro del esfuerzo (INC-11).
+De las 27 métricas del producto, 25 cumplen (MP-18 se volvió a medir con el quality gate de la ampliación), MP-19 no cumple y MP-20 no es medible para el módulo comercial; en la ampliación sí se midió y no cumple (−76 %), porque la estimación supuso trabajo sin asistencia (AS2-E6). MP-14 cumple, pero el escenario EC-12 queda parcial porque la degradación relativa del p95 supera el 10 %. De las 14 métricas de datos, las 14 cumplen. Todas las métricas de prioridad alta de credibilidad, actualidad, neutralidad, privacidad, pagos y desempeño cumplen, y los resultados que no cumplen tienen tratamiento en el plan de mejora (MC-E6). Por el criterio de la @sec:especificar, **el producto se considera aceptable** para su propósito académico, con dos observaciones: la modificabilidad de la interfaz (INC-07) y la falta de registro del esfuerzo (INC-11).
 
 ## Limitaciones
 
