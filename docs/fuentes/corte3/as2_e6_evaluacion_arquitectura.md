@@ -195,7 +195,7 @@ Los siete archivos modificados son los puntos de registro: la exportación del d
 
 Tabla: Esfuerzo estimado y real de la ampliación (horas-persona) {#tab:horas-ampliacion}
 
-| Bloque | Estimado (PERT) | Real (registrado por el equipo) | Desviación |
+| Bloque | Estimado (PERT) | Real | Desviación |
 |---|:---:|:---:|:---:|
 | A1. Canasta comparada | 23,7 | 0,8 | −96,6 % |
 | B2. Entrega continua | 18,0 | 1,2 | −93,3 % |
