@@ -1,6 +1,6 @@
 /**
  * Pruebas de sistema de extremo a extremo sobre el despliegue local:
- * PUX-01 (EC-01, medición automatizada), PS-03 (EC-10), PS-04 (EC-08), PS-06 (EC-06), PA-ACC-01 (EC-13), PS-07 (RF-C09), PS-08 (RF-C01 a RF-C03, EC-02), PS-10 (canasta comparada, anexo 1 A1), PS-11 (EC-10 abriendo la app sin señal) y PS-12 (altas, moderación y reportes).
+ * PUX-01 (EC-01, medición automatizada), PS-03 (EC-10), PS-04 (EC-08), PS-06 (EC-06), PA-ACC-01 (EC-13), PS-07 (RF-C09), PS-08 (RF-C01 a RF-C03, EC-02), PS-10 (canasta comparada, anexo 1 A1), PS-11 (EC-10 abriendo la app sin señal), PS-12 (altas, moderación y reportes) y PS-13 (directorio, historial y datos de la cuenta).
  */
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -364,4 +364,42 @@ test('PS-12 RF-09, RF-11, RF-13 y RF-14: un reportante agrega una tienda y un pr
   await reporte.getByRole('radio', { name: /está repetida/ }).check();
   await reporte.getByRole('button', { name: 'Enviar reporte' }).click();
   await expect(page.getByText('Gracias: un moderador lo revisará.')).toBeVisible();
+});
+
+test('PS-13 RF-08, RF-18 y RF-19: directorio de tiendas con ficha, historial de un precio y corrección de los datos de la cuenta', async ({ page }) => {
+  const auditar = async () => {
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().iterations === Infinity));
+    const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(r.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious').map((v) => v.id)).toEqual([]);
+  };
+  // RF-08: lista accesible y mapa, con filtros y ficha de cada tienda.
+  await page.goto('/#/tiendas');
+  await expect(page.getByRole('list', { name: 'Lista de tiendas' }).getByRole('listitem').first()).toBeVisible();
+  await page.getByLabel('Barrio').selectOption('Centro');
+  await expect(page.getByText(/tienda\(s\), en orden alfabético/)).toBeVisible();
+  await auditar();
+  await page.getByRole('list', { name: 'Lista de tiendas' }).getByRole('button').first().click();
+  await expect(page.getByRole('dialog').getByText('Barrio')).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: 'Cerrar' }).click();
+
+  // RF-18: historial de un precio desde la comparación.
+  await page.goto('/#/comparar');
+  await page.getByLabel('¿Qué producto buscas?').fill('arroz');
+  await primerProducto(page).click();
+  await page.locator(RESULTADOS).getByRole('button', { name: /Historial del precio/ }).first().click();
+  const historial = page.getByRole('dialog', { name: /Historial en/ });
+  await expect(historial.getByRole('table')).toBeVisible();
+  await expect(historial.getByText('no se muestra quién los reportó', { exact: false })).toBeVisible();
+  await auditar();
+  await historial.getByRole('button', { name: 'Cerrar' }).click();
+
+  // RF-19: corregir el seudónimo desde la cuenta.
+  await nuevaCuentaEIngresar(page);
+  await page.getByRole('button', { name: 'Ver mis datos personales' }).click();
+  const nuevo = `corregido_${randomUUID().slice(0, 6)}`;
+  await page.getByLabel('Seudónimo').fill(nuevo);
+  await page.getByRole('button', { name: 'Guardar cambios' }).click();
+  await expect(page.getByText('Tus datos quedaron actualizados.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: `Hola, ${nuevo}` })).toBeVisible();
+  await auditar();
 });
