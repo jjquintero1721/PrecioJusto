@@ -15,12 +15,13 @@ historial:
 
 # Introducción
 
-Este documento evalúa la arquitectura de PrecioJusto después de incorporar el módulo comercial y el modelo de ingresos. Corresponde al entregable 6 de Arquitectura de Software II y tiene cuatro partes:
+Este documento evalúa la arquitectura de PrecioJusto después de incorporar el módulo comercial y el modelo de ingresos. Corresponde al entregable 6 de Arquitectura de Software II y tiene cinco partes:
 
 1. Una **evaluación basada en escenarios inspirada en ATAM** (@sec:atam): árbol de utilidad, análisis de los escenarios prioritarios, puntos de sensibilidad, *trade-offs*, riesgos y no riesgos.
 2. El análisis de **cómo respondió la arquitectura al cambio** (EC-05), con lo estimado frente a lo real (@sec:ec05).
-3. Las **decisiones que el equipo cambiaría** y por qué (@sec:cambiariamos).
-4. El **documento de arquitectura final** (@sec:final) y el **registro completo de ADR** (@sec:registro).
+3. La **ampliación del corte 3** (canasta comparada y entrega continua): segunda medición de EC-05, esfuerzo y nuevos riesgos, puntos de sensibilidad y *trade-offs* (@sec:ampliacion).
+4. Las **decisiones que el equipo cambiaría** y por qué (@sec:cambiariamos).
+5. El **documento de arquitectura final** (@sec:final) y el **registro completo de ADR** (@sec:registro).
 
 # Método de evaluación {#sec:metodo}
 
@@ -177,6 +178,46 @@ Tabla: Esfuerzo estimado y real por bloque (horas-persona) {#tab:horas}
 
 **Conclusión sobre EC-05: parcialmente cumplido.** La arquitectura absorbió el cambio sin rediseño, que era el objetivo de fondo, pero la métrica de archivos mostró un punto débil real (la PWA) que el análisis de impacto subestimó.
 
+# La ampliación: segunda respuesta al cambio {#sec:ampliacion}
+
+El anexo 1 de la guía introdujo un segundo cambio de alcance, con un plazo de dos semanas, para medir de nuevo la capacidad de evolución (EC-05). El equipo eligió la canasta comparada (A1) y la entrega continua con controles de calidad (B2). El análisis de impacto, la estimación y los ADR-0033 a ADR-0036 quedaron en el repositorio antes del primer commit de implementación (`docs/ampliacion/analisis_impacto.md`).
+
+## Segunda medición de EC-05
+
+Tabla: Archivos del núcleo modificados por la ampliación, previstos frente a reales {#tab:ec05-ampliacion}
+
+| Cambio | Previstos | Reales | % de 69 | Archivos nuevos |
+|---|:---:|:---:|:---:|:---:|
+| Módulo comercial y planes (corte 3) | 15 | 22 | 31,9 % | — |
+| Canasta comparada (ampliación) | 6 | 7 | 10,1 % | 7 |
+
+Los siete archivos modificados son los puntos de registro: la exportación del dominio y de los contratos, la lectura de la proyección (para leer varios productos en una consulta), el registro de módulos de la API, el registro de rutas del contrato OpenAPI (el único no previsto), y la ruta y la navegación de la PWA. La diferencia con el módulo comercial muestra dos cosas. La primera, que la canasta solo **lee** la proyección, mientras que el módulo comercial cambiaba el cálculo de la confianza. La segunda, que la debilidad detectada en el corte 3 sigue presente: la PWA no tiene puntos de extensión y cada vista nueva modifica `rutas.ts` y `App.tsx` (MEJ-PD-02). La opción B2 no modificó código del núcleo: solo `compose.yaml`, el Dockerfile y los flujos de GitHub Actions.
+
+Tabla: Esfuerzo estimado y real de la ampliación (horas-persona) {#tab:horas-ampliacion}
+
+| Bloque | Estimado (PERT) | Real (registrado por el equipo) | Desviación |
+|---|:---:|:---:|:---:|
+| A1. Canasta comparada | 23,7 | [por registrar] | [por calcular] |
+| B2. Entrega continua | 18,0 | [por registrar] | [por calcular] |
+| Análisis y documentación | 8,2 | [por registrar] | [por calcular] |
+
+Como en el módulo comercial, el equipo no registró horas por componente, de modo que el contraste del esfuerzo queda para el registro de cada integrante (MEJ-PR-03).
+
+## Sensibilidad, *trade-offs* y riesgos introducidos por la ampliación
+
+Tabla: Puntos de sensibilidad, *trade-offs* y riesgos de la ampliación {#tab:ampliacion-riesgos}
+
+| Tipo | Descripción | Escenarios | Tratamiento |
+|---|---|---|---|
+| Sensibilidad | El tiempo de la canasta crece con el número de productos por el número de establecimientos: con 20 productos y 30 establecimientos el p95 fue 2,16 s, cerca del umbral de 3 s | EC-17, EC-04 | Si el catálogo o la ciudad crecen, precalcular por producto y establecimiento (no por canasta), como prevé ADR-0033 |
+| *Trade-off* | Calcular la canasta en cada consulta da la misma actualidad que la comparación (EC-02) a cambio de más trabajo por consulta | EC-02, EC-17 | Caché de 30 s con la canasta ordenada como clave |
+| *Trade-off* | Guardar la canasta solo en el dispositivo evita el perfilamiento, pero la lista no se sincroniza entre dispositivos | EC-09 | Aceptado: privacidad por diseño (ADR-0033) |
+| *Trade-off* | Staging en la misma máquina que producción: costo adicional nulo a cambio de compartir CPU y memoria | EC-18, EC-04 | Staging con una réplica, sin exposición pública y solo con la prueba de humo |
+| *Trade-off* | SonarQube efímero: el código no sale del proyecto, pero el quality gate evalúa todo el código en cada análisis y no recuerda revisiones manuales | EC-18 | Aceptado; si aparecen *security hotspots*, revisarlos en el código |
+| Riesgo | Una reversión no deshace migraciones de la base de datos | EC-18 | Migraciones solo aditivas (ADR-0035) |
+| Riesgo | Dos vulnerabilidades del binario oficial de Caddy no tienen versión corregida | EC-18 | Excepción con justificación y vencimiento el 2026-12-31 (`.trivyignore.yaml`) |
+| No riesgo | El primer despliegue de staging falló por un error del script, no de la arquitectura: el pipeline detuvo la entrega antes de la prueba de humo, como debía | EC-18 | Corregido en el script de despliegue |
+
 # Decisiones que cambiaríamos {#sec:cambiariamos}
 
 Tabla: Decisiones que el equipo cambiaría {#tab:cambiariamos}
@@ -242,10 +283,12 @@ Tabla: Estado final de los escenarios de calidad {#tab:escenarios}
 | EC-14 | Cumple | PI-PAG-01 |
 | EC-15 | Cumple | PI-PAG-02 |
 | EC-16 | Cumple | PI-PAG-03 |
+| EC-17 | Cumple | PC-05: p95 2,16 s con 200 usuarios y canastas de 20 productos; 100 % de respuestas correctas |
+| EC-18 | Cumple | 3 de 3 cambios defectuosos bloqueados; staging en 7 min 7 s; reversión en 17 s |
 
 # Registro completo de decisiones arquitectónicas {#sec:registro}
 
-El registro contiene las 32 decisiones del proyecto en formato MADR, en orden. Las que fueron reemplazadas conservan su texto y la referencia a la decisión que las reemplaza.
+El registro contiene las 36 decisiones del proyecto en formato MADR, en orden. Las que fueron reemplazadas conservan su texto y la referencia a la decisión que las reemplaza.
 
 <!-- incluir: ../../adr nivel=1 -->
 

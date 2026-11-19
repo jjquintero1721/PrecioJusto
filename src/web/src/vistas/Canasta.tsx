@@ -221,7 +221,7 @@ export function Canasta() {
                                 <tr key={l.productoId}>
                                   <th scope="row">
                                     {nombre(l.productoId)}
-                                    <span className="ayuda"> {l.presentacion.descripcion}</span> <EstadoPrecio estado={l.estado} />
+                                    <span className="ayuda"> {l.presentacion.descripcion.replace(`${nombre(l.productoId)} `, "")}</span> <EstadoPrecio estado={l.estado} />
                                   </th>
                                   <td>
                                     {cantidadTexto(l.cantidad)} {p?.unidadBase ?? ''} × {pesos.format(l.precioUnidad)}

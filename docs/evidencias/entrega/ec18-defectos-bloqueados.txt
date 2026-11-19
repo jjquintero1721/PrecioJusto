@@ -1,0 +1,43 @@
+=== Defecto: prueba-rota (run 44578834165)
+commit 4b8c306 · resultado failure · 2026-11-19T17:35:33Z → 2026-11-19T17:36:40Z
+  Tipos, lint, arquitectura y pruebas: failure
+  Quality gate (SonarQube): skipped
+  Construcción y escaneo de imágenes: skipped
+--- Pasos fallidos:
+Tipos, lint, arquitectura y pruebas	Pruebas unitarias e integración con cobertura (Testcontainers + PostGIS)	2026-11-19T17:36:37.4296533Z ^[[41m^[[1m FAIL ^[[22m^[[49m src/canasta.spec.ts^[[2m > ^[[22mRN-K02 y RN-K03 To
+Tipos, lint, arquitectura y pruebas	Pruebas unitarias e integración con cobertura (Testcontainers + PostGIS)	2026-11-19T17:36:37.4298503Z ^[[31m^[[1mAssertionError^[[22m: expected 33201 to be 33200 // Object.is equality
+Tipos, lint, arquitectura y pruebas	Pruebas unitarias e integración con cobertura (Testcontainers + PostGIS)	2026-11-19T17:36:37.4458346Z ##[error]AssertionError: expected 33201 to be 33200 // Object.is equality
+Tipos, lint, arquitectura y pruebas	Pruebas unitarias e integración con cobertura (Testcontainers + PostGIS)	2026-11-19T17:36:37.4675395Z Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+Tipos, lint, arquitectura y pruebas	Pruebas unitarias e integración con cobertura (Testcontainers + PostGIS)	2026-11-19T17:36:37.4679327Z   │ src/domain
+
+=== Defecto: imagen-vulnerable (run 44578849280)
+commit 9f05475 · resultado failure · 2026-11-19T17:35:38Z → 2026-11-19T17:40:06Z
+  Tipos, lint, arquitectura y pruebas: success
+  Construcción y escaneo de imágenes: failure
+  Quality gate (SonarQube): success
+--- Pasos fallidos:
+Construcción y escaneo de imágenes	Escaneo de vulnerabilidades (Trivy)	2026-11-19T17:39:23.8372028Z ^[[36;1m    --ignorefile /ignorar.yaml --scanners vuln --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 --no-pr
+Construcción y escaneo de imágenes	Escaneo de vulnerabilidades (Trivy)	2026-11-19T17:39:39.1073709Z Total: 0 (HIGH: 0, CRITICAL: 0)
+Construcción y escaneo de imágenes	Escaneo de vulnerabilidades (Trivy)	2026-11-19T17:39:51.7577429Z Total: 6 (HIGH: 6, CRITICAL: 0)
+Construcción y escaneo de imágenes	Escaneo de vulnerabilidades (Trivy)	2026-11-19T17:39:51.7584748Z │ libcrypto3 │ CVE-2023-5363  │ HIGH     │ fixed  │ 3.1.3-r0          │ 3.1.4-r0      │ openssl: Incorre
+Construcción y escaneo de imágenes	Escaneo de vulnerabilidades (Trivy)	2026-11-19T17:39:51.7602357Z │            │                │          │        │                   │               │ https://avd.aqua
+Construcción y escaneo de imágenes	Escaneo de vulnerabilidades (Trivy)	2026-11-19T17:39:51.7605292Z │            │ CVE-2024-6119  │          │        │                   │ 3.1.7-r0      │ openssl: Possibl
+Construcción y escaneo de imágenes	Escaneo de vulnerabilidades (Trivy)	2026-11-19T17:39:51.7606675Z │            │                │          │        │                   │               │ https://avd.aqua
+Construcción y escaneo de imágenes	Escaneo de vulnerabilidades (Trivy)	2026-11-19T17:39:51.7609479Z │ libssl3    │ CVE-2023-5363  │          │        │                   │ 3.1.4-r0      │ openssl: Incorre
+Construcción y escaneo de imágenes	Escaneo de vulnerabilidades (Trivy)	2026-11-19T17:39:51.7611376Z │            │                │          │        │                   │               │ https://avd.aqua
+Construcción y escaneo de imágenes	Escaneo de vulnerabilidades (Trivy)	2026-11-19T17:39:51.7614428Z │            │ CVE-2024-6119  │          │        │                   │ 3.1.7-r0      │ openssl: Possibl
+Construcción y escaneo de imágenes	Escaneo de vulnerabilidades (Trivy)	2026-11-19T17:39:51.7615797Z │            │                │          │        │                   │               │ https://avd.aqua
+Construcción y escaneo de imágenes	Escaneo de vulnerabilidades (Trivy)	2026-11-19T17:39:51.7618924Z │ musl       │ CVE-2025-26519 │          │        │ 1.2.4-r1          │ 1.2.4-r3      │ musl libc 0.9.13
+Construcción y escaneo de imágenes	Escaneo de vulnerabilidades (Trivy)	2026-11-19T17:39:51.7620313Z │            │                │          │        │                   │               │ out-of-bounds wr
+Construcción y escaneo de imágenes	Escaneo de vulnerabilidades (Trivy)	2026-11-19T17:39:51.7621853Z │            │                │          │        │                   │               │ https://avd.aqua
+
+=== Defecto: quality-gate (run 44578863665)
+commit eb18d53 · resultado failure · 2026-11-19T17:35:43Z → 2026-11-19T17:40:45Z
+  Tipos, lint, arquitectura y pruebas: success
+  Construcción y escaneo de imágenes: success
+  Quality gate (SonarQube): failure
+--- Pasos fallidos:
+Quality gate (SonarQube)	Análisis y quality gate	2026-11-19T17:40:38.6776768Z 17:40:38.676 ERROR QUALITY GATE STATUS: FAILED - View details on http://localhost:9000/dashboard?id=preciojusto
+Quality gate (SonarQube)	Análisis y quality gate	2026-11-19T17:40:38.7026776Z 17:40:38.701 INFO  EXECUTION FAILURE
+Quality gate (SonarQube)	Análisis y quality gate	2026-11-19T17:40:40.0412379Z {"projectStatus":{"status":"ERROR","conditions":[{"status":"ERROR","metricKey":"reliability_rating","comparator":"GT","errorThreshold":"1","a
+

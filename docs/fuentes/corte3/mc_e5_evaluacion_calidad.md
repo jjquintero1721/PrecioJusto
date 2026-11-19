@@ -15,7 +15,7 @@ historial:
 
 # Introducción
 
-Este informe evalúa la calidad de PrecioJusto con el núcleo y el módulo comercial integrados. Corresponde al entregable 5 de Modelos de Calidad. Sigue las cinco actividades del proceso de evaluación de ISO/IEC 25040 —establecer los requisitos, especificar, diseñar, ejecutar y concluir la evaluación— y aplica el modelo de producto de ISO/IEC 25010 (métricas MP-01 a MP-27 del plan de calidad MC-E1) y el modelo de datos de ISO/IEC 25012 (métricas RCD-01 a RCD-14 de MC-E2).
+Este informe evalúa la calidad de PrecioJusto con el núcleo y el módulo comercial integrados, y la ampliación del corte 3 (canasta comparada y entrega continua, @sec:ampliacion). Corresponde al entregable 5 de Modelos de Calidad. Sigue las cinco actividades del proceso de evaluación de ISO/IEC 25040 —establecer los requisitos, especificar, diseñar, ejecutar y concluir la evaluación— y aplica el modelo de producto de ISO/IEC 25010 (métricas MP-01 a MP-27 del plan de calidad MC-E1) y el modelo de datos de ISO/IEC 25012 (métricas RCD-01 a RCD-14 de MC-E2).
 
 # Establecer los requisitos de la evaluación {#sec:requisitos}
 
@@ -118,7 +118,7 @@ Tabla: Resultado de las métricas del producto {#tab:mp}
 | MP-15 | Seguridad (análisis estático) | 0 vulnerabilidades en dependencias de producción; 0 errores de ESLint | 0 | Cumple | `pnpm audit`, ESLint |
 | MP-16 | Capacidad de prueba | Dominio 99,6 %; API 83,4 % | ≥ 90 % / ≥ 70 % | Cumple | Cobertura v8 |
 | MP-17 | Modularidad | 0 violaciones | 0 | Cumple | dependency-cruiser en CI |
-| MP-18 | Analizabilidad | Calificación A y duplicación < 3 % en el corte 2; no se repitió | A; < 3 % | Parcial | SonarQube (corte 2) |
+| MP-18 | Analizabilidad | Calificación A en fiabilidad, seguridad y mantenibilidad; duplicación 0,0 % (quality gate del pipeline, 2026-11-19) | A; < 3 % | Cumple | SonarQube (quality gate en CI, @sec:ampliacion) |
 | MP-19 | Modificabilidad | 31,9 % de archivos del núcleo | ≤ 20 % | No cumple | AS2-E6 |
 | MP-20 | Modificabilidad | Sin registro de horas | ≤ 30 % | No medible | AS2-E6 |
 | MP-21 | Tolerancia a fallos | 100 % | 100 % | Cumple | PS-04 |
@@ -152,6 +152,54 @@ Tabla: Resultado de las métricas de calidad de datos {#tab:rcd}
 | RCD-13 | Confidencialidad | 0 columnas de coordenadas en tablas de personas; 0 coordenadas en bitácoras | 0 | Cumple | PA-DAT-01, PA-PRV-01 |
 | RCD-14 | Comprensibilidad | 0,90 | ≥ 0,80 | Cumple | MC-E4 |
 
+# Evaluación de la ampliación del corte 3 {#sec:ampliacion}
+
+El anexo 1 de la guía agregó dos opciones al alcance del corte 3: la canasta comparada (A1) y la entrega continua con controles de calidad (B2). Sus escenarios del anexo, EC-07 y EC-12, se registran en el proyecto como **EC-17** y **EC-18**, porque los identificadores EC-07 a EC-16 ya estaban en uso (MC-E2). Ambos se refinaron antes de construir (`docs/ampliacion/analisis_impacto.md`).
+
+## Reglas de la canasta desarrolladas con TDD
+
+Tabla: Reglas de negocio de la canasta comparada (ADR-0034) {#tab:reglas-canasta}
+
+| Regla | Descripción | Pruebas |
+|---|---|---|
+| RN-K01 | Entre 1 y 20 productos distintos; cantidades mayores que 0 y como máximo 100 | PU-CAN-01, PI-CAN-02 |
+| RN-K02 | Cada línea vale la cantidad por el menor precio por unidad entre las presentaciones con precio vigente o con advertencia; el total es la suma de las líneas | PU-CAN-02, PU-CAN-03, PI-CAN-01 |
+| RN-K03 | Los productos sin precio se listan como faltantes y no suman al total | PU-CAN-04, PU-CAN-09 (propiedad, 200 canastas aleatorias), PI-CAN-01 |
+| RN-K04 | Orden por criterio declarado: más productos disponibles o menor total, con desempate total y estable | PU-CAN-06 a PU-CAN-08, PU-CAN-10, PI-CAN-03 |
+| RN-K05 | Un establecimiento sin ningún producto de la canasta no aparece | PU-CAN-05 |
+
+El ciclo quedó en el historial: `070a418` (prueba en rojo), `46ac773` (verde) y `0d2c4dc` (refactorización), con la salida de las pruebas en `docs/evidencias/tdd/15-canasta-*.txt`. Las diez pruebas unitarias se escribieron antes del código y fallaron porque el módulo no existía.
+
+## Resultados frente a los escenarios de la ampliación
+
+Tabla: Resultados de EC-17 y EC-18 (2026-11-19) {#tab:ampliacion-resultados}
+
+| Escenario | Medida de la respuesta | Resultado | Estado | Instrumento |
+|---|---|---|:---:|---|
+| EC-17 | p95 ≤ 3 s con 200 usuarios y canastas de 20 productos; error < 1 % | p95 2,16 s; 0 % de errores en 23 645 peticiones | Cumple | PC-05 (k6) |
+| EC-17 | En el 100 % de las respuestas, los faltantes no suman como cero | 23 611 de 23 611 respuestas correctas | Cumple | PC-05, PU-CAN-09 |
+| EC-18 | El pipeline bloquea el 100 % de los cambios defectuosos | 3 de 3: prueba rota (pruebas), imagen vulnerable (Trivy), bug (quality gate) | Cumple | PR #12 a #14 |
+| EC-18 | Un cambio válido llega a staging en ≤ 15 min sin pasos manuales | 7 min 7 s desde la integración hasta la prueba de humo aprobada | Cumple | `entrega.yml` |
+| EC-18 | La reversión deja producción en la versión anterior (meta del equipo ≤ 5 min) | 17 s de despliegue; 47 s con la prueba de humo | Cumple | `revertir.yml` |
+
+EC-17 cumple con poco margen: el p95 de 2,16 s está a 0,84 s del umbral. La medición se hizo en el equipo local con dos réplicas, igual que las demás pruebas de carga.
+
+## Trazabilidad de la ampliación
+
+Tabla: Trazabilidad de la ampliación (requisito, escenario, decisión y prueba) {#tab:traza-ampliacion}
+
+| Requisito del anexo | Escenario | ADR | Pruebas y evidencia |
+|---|---|---|---|
+| A1: canasta de hasta 20 productos, con o sin cuenta | EC-17 | ADR-0033 | PU-CAN-01, PI-CAN-02, PS-10 |
+| A1: total por establecimiento con precios normalizados por unidad | EC-17 | ADR-0034 | PU-CAN-02, PU-CAN-03, PI-CAN-01 |
+| A1: faltantes señalados sin sumarse como cero | EC-17 | ADR-0034 | PU-CAN-04, PU-CAN-09, PC-05 |
+| A1: orden por criterios declarados | EC-06, EC-17 | ADR-0013, ADR-0034 | PU-CAN-06 a PU-CAN-08, PS-10 |
+| A1: reglas desarrolladas con TDD | — | — | `docs/evidencias/tdd/15-canasta-*` |
+| B2: pipeline como código con pruebas, quality gate y escaneo de imágenes | EC-18 | ADR-0036 | `ci.yml`, PR #12 a #14 |
+| B2: despliegue automático a staging con prueba de humo | EC-18 | ADR-0035 | `entrega.yml`, `tests/humo/humo.js` |
+| B2: promoción manual y reversión documentada | EC-18 | ADR-0035 | `promover.yml`, `revertir.yml`, `docs/evidencias/entrega/` |
+| B2: secretos fuera del repositorio | EC-18 | ADR-0035 | Secretos de GitHub Actions y `.env` en la máquina |
+
 # Concluir la evaluación {#sec:concluir}
 
 ## Registro de incidencias
@@ -172,16 +220,18 @@ Tabla: Incidencias del corte 3 y su tratamiento {#tab:incidencias}
 | INC-13 | Revisión del guion de demostración (RF-01) | La búsqueda no encuentra algunos errores de ortografía en palabras cortas («aseite» no devuelve «aceite»); sí tolera tildes, plurales, sinónimos y errores en palabras largas («panella») | Media | Pendiente: ajustar el umbral de similitud por longitud de la palabra o agregar una distancia de edición; se documenta la limitación | Abierta |
 | INC-14 | PC-01 (EC-04) | La primera corrida de 10 min dio p95 1,55 s y p99 2,75 s, frente a 36,5 ms en la repetición. No se reprodujo: el recálculo del *worker* ocurrió en ambas corridas y una corrida sin ANALYZE dio 36 ms | Media | Se informan las tres corridas; EC-04 cumple en todas; se recomienda monitorear recursos durante las pruebas y repetirlas en un entorno separado | Abierta |
 | INC-15 | Revisión de latencias anómalas (base de datos) | El *worker* no cargaba el módulo comercial: cada 15 minutos su recálculo por decaimiento reemplazaba los precios oficiales por los de la comunidad | Alta | Ciclo TDD 14: el *worker* carga el módulo comercial; PI-COM-09 arma su contexto tal como se despliega | Cerrada |
+| INC-16 | Trivy (EC-18) | El primer escaneo de las imágenes encontró vulnerabilidades ALTAS y CRÍTICAS: en la API, por npm, corepack y las herramientas de desarrollo copiadas a la imagen; en la web, por una versión antigua de Caddy y paquetes de Alpine sin parches | Alta | Imagen de la API solo con dependencias de producción (764 MB → 338 MB), Caddy 2.11.9 y `apk upgrade`; dos hallazgos del binario oficial de Caddy sin versión corregida quedan como excepción con vencimiento (`.trivyignore.yaml`) | Cerrada (2 excepciones vigentes) |
+| INC-17 | Primera entrega a staging (EC-18) | El script de despliegue falló al registrar las versiones porque aún no existía la versión anterior; staging quedó arriba sin prueba de humo y no se registró como candidata | Media | Corrección del script (PR #15); la entrega siguiente pasó completa | Cerrada |
 
 ## Juicio de la evaluación
 
-De las 27 métricas del producto, 24 cumplen, MP-18 es parcial (SonarQube no se repitió), MP-19 no cumple y MP-20 no es medible. MP-14 cumple, pero el escenario EC-12 queda parcial porque la degradación relativa del p95 supera el 10 %. De las 14 métricas de datos, las 14 cumplen. Todas las métricas de prioridad alta de credibilidad, actualidad, neutralidad, privacidad, pagos y desempeño cumplen, y los resultados que no cumplen tienen tratamiento en el plan de mejora (MC-E6). Por el criterio de la @sec:especificar, **el producto se considera aceptable** para su propósito académico, con dos observaciones: la modificabilidad de la interfaz (INC-07) y la falta de registro del esfuerzo (INC-11).
+De las 27 métricas del producto, 25 cumplen (MP-18 se volvió a medir con el quality gate de la ampliación), MP-19 no cumple y MP-20 no es medible. MP-14 cumple, pero el escenario EC-12 queda parcial porque la degradación relativa del p95 supera el 10 %. De las 14 métricas de datos, las 14 cumplen. Todas las métricas de prioridad alta de credibilidad, actualidad, neutralidad, privacidad, pagos y desempeño cumplen, y los resultados que no cumplen tienen tratamiento en el plan de mejora (MC-E6). Por el criterio de la @sec:especificar, **el producto se considera aceptable** para su propósito académico, con dos observaciones: la modificabilidad de la interfaz (INC-07) y la falta de registro del esfuerzo (INC-11).
 
 ## Limitaciones
 
 1. El generador de carga corre en la misma máquina que el sistema, lo que hace los tiempos optimistas frente a una red real.
 2. La prueba con usuarios del corte 2 tuvo 10 participantes; ampliar la muestra queda en el plan de mejora.
-3. SonarQube no se volvió a ejecutar en el corte 3; el análisis estático del corte 3 se apoya en ESLint, dependency-cruiser y `pnpm audit`.
+3. SonarQube se ejecuta desde la ampliación como quality gate en cada *pull request* (ADR-0036); antes de eso, el análisis estático del corte 3 se apoyaba en ESLint, dependency-cruiser y `pnpm audit`.
 
 # Anexo: reglas del módulo comercial implementado {#sec:anexo}
 

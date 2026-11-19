@@ -82,3 +82,10 @@ Se mide con la misma definición del AS2-E6: archivos de la línea base del núc
 | Staging consume memoria de producción en la máquina de 4 GB | Media | Medio | Una réplica de API en staging, sin exposición pública; memoria de intercambio de 2 GB |
 | Una reversión no deshace una migración de base de datos | Baja | Alto | Migraciones solo aditivas (ADR-0035) |
 | Exponer la llave SSH de despliegue | Baja | Alto | Llave dedicada solo para despliegue, guardada en los secretos de GitHub |
+
+## 6. Resultado al cierre (2026-11-19)
+
+- **EC-05 (segunda medición):** 7 de los 69 archivos de la línea base del núcleo modificados (**10,1 %**, umbral 20 %), frente a 6 previstos. El no previsto es `src/api/src/openapi/documento.ts`, el registro de rutas del contrato OpenAPI. Archivos nuevos: 7 (módulo `canasta`, `canasta.ts` del dominio y la vista de la PWA). Sin rediseño estructural: la canasta es un módulo opcional y una regla de dependency-cruiser impide que el núcleo dependa de él.
+- **EC-17:** p95 2,16 s con 200 usuarios y canastas de 20 productos (≤ 3 s), 0 % de errores, 23 611 de 23 611 respuestas correctas (`docs/evidencias/carga/pc05-ec17-ampliacion.txt`). Cumple, con poco margen.
+- **EC-18:** 3 de 3 cambios defectuosos bloqueados; un cambio válido llegó a staging en 7 min 7 s; la reversión de producción tardó 17 s (`docs/evidencias/entrega/`). Cumple.
+- **Esfuerzo real:** el equipo no registró horas por componente; la columna «Esfuerzo real» la completa el equipo con su propio registro.
