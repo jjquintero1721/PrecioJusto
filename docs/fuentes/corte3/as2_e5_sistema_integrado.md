@@ -143,7 +143,7 @@ La cola muestra los casos del más urgente al menos urgente, con el contexto par
 
 # Demostración funcional {#sec:demostracion}
 
-La demostración sigue el guion SUST-02. Su núcleo es el flujo completo del módulo comercial, que la prueba de sistema **PS-08** ejecuta de extremo a extremo en el navegador: una cuenta nueva se registra como comercio, reclama un establecimiento, un moderador lo verifica, el comercio publica un precio y una promoción, y la comparación los muestra en su lugar, con auditoría de accesibilidad en cada pantalla.
+El núcleo de la demostración es el flujo completo del módulo comercial, que la prueba de sistema **PS-08** ejecuta de extremo a extremo en el navegador: una cuenta nueva se registra como comercio, reclama un establecimiento, un moderador lo verifica, el comercio publica un precio y una promoción, y la comparación los muestra en su lugar, con auditoría de accesibilidad en cada pantalla.
 
 Tabla: Pruebas automatizadas del sistema integrado {#tab:pruebas}
 
