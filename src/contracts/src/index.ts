@@ -156,6 +156,52 @@ export const ConsultaComparacionSchema = z
   .refine((q) => q.producto || q.presentacion, { message: 'Indique producto o presentacion' })
   .refine((q) => (q.lat === undefined) === (q.lon === undefined), { message: 'lat y lon van juntos' });
 
+/** Canasta comparada (ADR-0033, ADR-0034): la lista viaja en la consulta y el servidor no la guarda. */
+export const CriterioCanastaSchema = z.enum(['disponibles', 'total']);
+
+export const ConsultaCanastaSchema = z
+  .object({
+    items: z
+      .array(z.object({ producto: z.uuid(), cantidad: z.number().positive().max(100) }))
+      .min(1)
+      .max(20)
+      .refine((xs) => new Set(xs.map((x) => x.producto)).size === xs.length, { message: 'Cada producto aparece una sola vez' }),
+    orden: CriterioCanastaSchema.default('disponibles'),
+    lat: Latitud.optional(),
+    lon: Longitud.optional(),
+    radio: z.number().int().min(100).max(10_000).default(2000),
+    incluirAdvertencia: z.boolean().default(true),
+  })
+  .refine((q) => (q.lat === undefined) === (q.lon === undefined), { message: 'lat y lon van juntos' });
+
+export const LineaCanastaSchema = z.object({
+  productoId: z.uuid(),
+  presentacion: PresentacionSchema,
+  cantidad: z.number(),
+  precioUnidad: z.number(),
+  subtotalCop: z.number().int(),
+  estado: EstadoPrecioSchema,
+  origen: OrigenSchema,
+});
+
+export const CanastaComparadaSchema = z.object({
+  criterio: z.object({ codigo: CriterioCanastaSchema, descripcion: z.string() }),
+  productos: z.array(z.object({ id: z.uuid(), nombre: z.string(), unidadBase: z.enum(['kg', 'L', 'und']), cantidad: z.number() })),
+  resultados: z.array(
+    z.object({
+      establecimiento: EstablecimientoSchema,
+      totalCop: z.number().int(),
+      disponibles: z.number().int(),
+      /** RN-K03: productos sin precio vigente en el establecimiento; nunca suman al total. */
+      faltantes: z.array(z.uuid()),
+      lineas: z.array(LineaCanastaSchema),
+      distanciaM: z.number().nullable(),
+    }),
+  ),
+  /** ADR-0034: las promociones no cambian el total; se muestran aparte. */
+  promociones: z.array(PromocionComparadaSchema),
+});
+
 export const ConsultaProductosSchema = z.object({
   q: z.string().trim().min(2).max(80),
   limite: z.coerce.number().int().min(1).max(50).default(20),
@@ -437,3 +483,6 @@ export type PrecioOficial = z.infer<typeof PrecioOficialSchema>;
 export type ResultadoCarga = z.infer<typeof ResultadoCargaSchema>;
 export type NuevaPromocion = z.infer<typeof NuevaPromocionSchema>;
 export type PromocionComercio = z.infer<typeof PromocionSchema>;
+export type ConsultaCanasta = z.infer<typeof ConsultaCanastaSchema>;
+export type CanastaComparada = z.infer<typeof CanastaComparadaSchema>;
+export type CriterioCanastaContrato = z.infer<typeof CriterioCanastaSchema>;

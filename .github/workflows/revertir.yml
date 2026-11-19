@@ -1,0 +1,40 @@
+# Reversión de producción a la versión anterior registrada (ADR-0035). No construye ni transfiere imágenes.
+name: Revertir producción
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: despliegue-produccion
+  cancel-in-progress: false
+
+jobs:
+  revertir:
+    name: Reversión de producción
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: produccion
+    steps:
+      - name: Preparar acceso SSH
+        env:
+          LLAVE: ${{ secrets.DESPLIEGUE_LLAVE }}
+          CONOCIDOS: ${{ secrets.DESPLIEGUE_CONOCIDOS }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$LLAVE" > ~/.ssh/despliegue && chmod 600 ~/.ssh/despliegue
+          printf '%s\n' "$CONOCIDOS" > ~/.ssh/known_hosts
+      - name: Volver a la versión anterior
+        env:
+          HOST: ${{ secrets.DESPLIEGUE_HOST }}
+        run: |
+          inicio=$(date +%s)
+          ssh -i ~/.ssh/despliegue "$HOST" 'bash ~/despliegue/revertir.sh produccion'
+          echo "Reversión completada en $(( $(date +%s) - inicio )) s" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Prueba de humo en producción
+        env:
+          HOST: ${{ secrets.DESPLIEGUE_HOST }}
+          URL: ${{ vars.URL_PRODUCCION || 'https://preciojusto-armenia.northcentralus.cloudapp.azure.com' }}
+        run: ssh -i ~/.ssh/despliegue "$HOST" "docker run --rm -i --network host -e URL_BASE=$URL -e DURACION=20s grafana/k6:2.3.0 run --quiet - < ~/despliegue/humo.js"

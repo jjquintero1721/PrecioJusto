@@ -1,0 +1,392 @@
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+     execution: local
+        script: /carga/ec17-canasta.js
+        output: -
+     scenarios: (100.00%) 1 scenario, 200 max VUs, 6m0s max duration (incl. graceful stop):
+              * quincena: Up to 200 looping VUs for 5m50s over 3 stages (gracefulRampDown: 10s, gracefulStop: 30s)
+quincena   [   0% ] 004/200 VUs  0m00.6s/5m50.0s
+quincena   [   0% ] 010/200 VUs  0m01.6s/5m50.0s
+quincena   [   1% ] 017/200 VUs  0m02.6s/5m50.0s
+quincena   [   1% ] 024/200 VUs  0m03.6s/5m50.0s
+quincena   [   1% ] 030/200 VUs  0m04.6s/5m50.0s
+quincena   [   2% ] 037/200 VUs  0m05.6s/5m50.0s
+quincena   [   2% ] 044/200 VUs  0m06.6s/5m50.0s
+quincena   [   2% ] 050/200 VUs  0m07.6s/5m50.0s
+quincena   [   2% ] 057/200 VUs  0m08.6s/5m50.0s
+quincena   [   3% ] 064/200 VUs  0m09.6s/5m50.0s
+quincena   [   3% ] 070/200 VUs  0m10.6s/5m50.0s
+quincena   [   3% ] 077/200 VUs  0m11.6s/5m50.0s
+quincena   [   4% ] 084/200 VUs  0m12.6s/5m50.0s
+quincena   [   4% ] 090/200 VUs  0m13.6s/5m50.0s
+quincena   [   4% ] 097/200 VUs  0m14.6s/5m50.0s
+quincena   [   4% ] 104/200 VUs  0m15.6s/5m50.0s
+quincena   [   5% ] 110/200 VUs  0m16.6s/5m50.0s
+quincena   [   5% ] 117/200 VUs  0m17.6s/5m50.0s
+quincena   [   5% ] 124/200 VUs  0m18.6s/5m50.0s
+quincena   [   6% ] 130/200 VUs  0m19.6s/5m50.0s
+quincena   [   6% ] 137/200 VUs  0m20.6s/5m50.0s
+quincena   [   6% ] 144/200 VUs  0m21.6s/5m50.0s
+quincena   [   6% ] 150/200 VUs  0m22.6s/5m50.0s
+quincena   [   7% ] 157/200 VUs  0m23.6s/5m50.0s
+quincena   [   7% ] 164/200 VUs  0m24.6s/5m50.0s
+quincena   [   7% ] 170/200 VUs  0m25.6s/5m50.0s
+quincena   [   8% ] 177/200 VUs  0m26.6s/5m50.0s
+quincena   [   8% ] 184/200 VUs  0m27.6s/5m50.0s
+quincena   [   8% ] 190/200 VUs  0m28.6s/5m50.0s
+quincena   [   8% ] 197/200 VUs  0m29.6s/5m50.0s
+quincena   [   9% ] 200/200 VUs  0m30.6s/5m50.0s
+quincena   [   9% ] 200/200 VUs  0m31.6s/5m50.0s
+quincena   [   9% ] 200/200 VUs  0m32.6s/5m50.0s
+quincena   [  10% ] 200/200 VUs  0m33.6s/5m50.0s
+quincena   [  10% ] 200/200 VUs  0m34.6s/5m50.0s
+quincena   [  10% ] 200/200 VUs  0m35.6s/5m50.0s
+quincena   [  10% ] 200/200 VUs  0m36.6s/5m50.0s
+quincena   [  11% ] 200/200 VUs  0m37.6s/5m50.0s
+quincena   [  11% ] 200/200 VUs  0m38.6s/5m50.0s
+quincena   [  11% ] 200/200 VUs  0m39.6s/5m50.0s
+quincena   [  12% ] 200/200 VUs  0m40.6s/5m50.0s
+quincena   [  12% ] 200/200 VUs  0m41.6s/5m50.0s
+quincena   [  12% ] 200/200 VUs  0m42.6s/5m50.0s
+quincena   [  12% ] 200/200 VUs  0m43.6s/5m50.0s
+quincena   [  13% ] 200/200 VUs  0m44.6s/5m50.0s
+quincena   [  13% ] 200/200 VUs  0m45.6s/5m50.0s
+quincena   [  13% ] 200/200 VUs  0m46.6s/5m50.0s
+quincena   [  14% ] 200/200 VUs  0m47.6s/5m50.0s
+quincena   [  14% ] 200/200 VUs  0m48.6s/5m50.0s
+quincena   [  14% ] 200/200 VUs  0m49.6s/5m50.0s
+quincena   [  14% ] 200/200 VUs  0m50.6s/5m50.0s
+quincena   [  15% ] 200/200 VUs  0m51.6s/5m50.0s
+quincena   [  15% ] 200/200 VUs  0m52.6s/5m50.0s
+quincena   [  15% ] 200/200 VUs  0m53.6s/5m50.0s
+quincena   [  16% ] 200/200 VUs  0m54.6s/5m50.0s
+quincena   [  16% ] 200/200 VUs  0m55.6s/5m50.0s
+quincena   [  16% ] 200/200 VUs  0m56.6s/5m50.0s
+quincena   [  16% ] 200/200 VUs  0m57.6s/5m50.0s
+quincena   [  17% ] 200/200 VUs  0m58.6s/5m50.0s
+quincena   [  17% ] 200/200 VUs  0m59.6s/5m50.0s
+quincena   [  17% ] 200/200 VUs  1m00.6s/5m50.0s
+quincena   [  18% ] 200/200 VUs  1m01.6s/5m50.0s
+quincena   [  18% ] 200/200 VUs  1m02.6s/5m50.0s
+quincena   [  18% ] 200/200 VUs  1m03.6s/5m50.0s
+quincena   [  18% ] 200/200 VUs  1m04.6s/5m50.0s
+quincena   [  19% ] 200/200 VUs  1m05.6s/5m50.0s
+quincena   [  19% ] 200/200 VUs  1m06.6s/5m50.0s
+quincena   [  19% ] 200/200 VUs  1m07.6s/5m50.0s
+quincena   [  20% ] 200/200 VUs  1m08.6s/5m50.0s
+quincena   [  20% ] 200/200 VUs  1m09.6s/5m50.0s
+quincena   [  20% ] 200/200 VUs  1m10.6s/5m50.0s
+quincena   [  20% ] 200/200 VUs  1m11.6s/5m50.0s
+quincena   [  21% ] 200/200 VUs  1m12.6s/5m50.0s
+quincena   [  21% ] 200/200 VUs  1m13.6s/5m50.0s
+quincena   [  21% ] 200/200 VUs  1m14.6s/5m50.0s
+quincena   [  22% ] 200/200 VUs  1m15.6s/5m50.0s
+quincena   [  22% ] 200/200 VUs  1m16.6s/5m50.0s
+quincena   [  22% ] 200/200 VUs  1m17.6s/5m50.0s
+quincena   [  22% ] 200/200 VUs  1m18.6s/5m50.0s
+quincena   [  23% ] 200/200 VUs  1m19.6s/5m50.0s
+quincena   [  23% ] 200/200 VUs  1m20.6s/5m50.0s
+quincena   [  23% ] 200/200 VUs  1m21.6s/5m50.0s
+quincena   [  24% ] 200/200 VUs  1m22.6s/5m50.0s
+quincena   [  24% ] 200/200 VUs  1m23.6s/5m50.0s
+quincena   [  24% ] 200/200 VUs  1m24.6s/5m50.0s
+quincena   [  24% ] 200/200 VUs  1m25.6s/5m50.0s
+quincena   [  25% ] 200/200 VUs  1m26.6s/5m50.0s
+quincena   [  25% ] 200/200 VUs  1m27.6s/5m50.0s
+quincena   [  25% ] 200/200 VUs  1m28.6s/5m50.0s
+quincena   [  26% ] 200/200 VUs  1m29.6s/5m50.0s
+quincena   [  26% ] 200/200 VUs  1m30.6s/5m50.0s
+quincena   [  26% ] 200/200 VUs  1m31.6s/5m50.0s
+quincena   [  26% ] 200/200 VUs  1m32.6s/5m50.0s
+quincena   [  27% ] 200/200 VUs  1m33.6s/5m50.0s
+quincena   [  27% ] 200/200 VUs  1m34.6s/5m50.0s
+quincena   [  27% ] 200/200 VUs  1m35.6s/5m50.0s
+quincena   [  28% ] 200/200 VUs  1m36.6s/5m50.0s
+quincena   [  28% ] 200/200 VUs  1m37.6s/5m50.0s
+quincena   [  28% ] 200/200 VUs  1m38.6s/5m50.0s
+quincena   [  28% ] 200/200 VUs  1m39.6s/5m50.0s
+quincena   [  29% ] 200/200 VUs  1m40.6s/5m50.0s
+quincena   [  29% ] 200/200 VUs  1m41.6s/5m50.0s
+quincena   [  29% ] 200/200 VUs  1m42.6s/5m50.0s
+quincena   [  30% ] 200/200 VUs  1m43.6s/5m50.0s
+quincena   [  30% ] 200/200 VUs  1m44.6s/5m50.0s
+quincena   [  30% ] 200/200 VUs  1m45.6s/5m50.0s
+quincena   [  30% ] 200/200 VUs  1m46.6s/5m50.0s
+quincena   [  31% ] 200/200 VUs  1m47.6s/5m50.0s
+quincena   [  31% ] 200/200 VUs  1m48.6s/5m50.0s
+quincena   [  31% ] 200/200 VUs  1m49.6s/5m50.0s
+quincena   [  32% ] 200/200 VUs  1m50.6s/5m50.0s
+quincena   [  32% ] 200/200 VUs  1m51.6s/5m50.0s
+quincena   [  32% ] 200/200 VUs  1m52.6s/5m50.0s
+quincena   [  32% ] 200/200 VUs  1m53.6s/5m50.0s
+quincena   [  33% ] 200/200 VUs  1m54.6s/5m50.0s
+quincena   [  33% ] 200/200 VUs  1m55.6s/5m50.0s
+quincena   [  33% ] 200/200 VUs  1m56.6s/5m50.0s
+quincena   [  34% ] 200/200 VUs  1m57.6s/5m50.0s
+quincena   [  34% ] 200/200 VUs  1m58.6s/5m50.0s
+quincena   [  34% ] 200/200 VUs  1m59.6s/5m50.0s
+quincena   [  34% ] 200/200 VUs  2m00.6s/5m50.0s
+quincena   [  35% ] 200/200 VUs  2m01.6s/5m50.0s
+quincena   [  35% ] 200/200 VUs  2m02.6s/5m50.0s
+quincena   [  35% ] 200/200 VUs  2m03.6s/5m50.0s
+quincena   [  36% ] 200/200 VUs  2m04.6s/5m50.0s
+quincena   [  36% ] 200/200 VUs  2m05.6s/5m50.0s
+quincena   [  36% ] 200/200 VUs  2m06.6s/5m50.0s
+quincena   [  36% ] 200/200 VUs  2m07.6s/5m50.0s
+quincena   [  37% ] 200/200 VUs  2m08.6s/5m50.0s
+quincena   [  37% ] 200/200 VUs  2m09.6s/5m50.0s
+quincena   [  37% ] 200/200 VUs  2m10.6s/5m50.0s
+quincena   [  38% ] 200/200 VUs  2m11.6s/5m50.0s
+quincena   [  38% ] 200/200 VUs  2m12.6s/5m50.0s
+quincena   [  38% ] 200/200 VUs  2m13.6s/5m50.0s
+quincena   [  38% ] 200/200 VUs  2m14.6s/5m50.0s
+quincena   [  39% ] 200/200 VUs  2m15.6s/5m50.0s
+quincena   [  39% ] 200/200 VUs  2m16.6s/5m50.0s
+quincena   [  39% ] 200/200 VUs  2m17.6s/5m50.0s
+quincena   [  40% ] 200/200 VUs  2m18.6s/5m50.0s
+quincena   [  40% ] 200/200 VUs  2m19.6s/5m50.0s
+quincena   [  40% ] 200/200 VUs  2m20.6s/5m50.0s
+quincena   [  40% ] 200/200 VUs  2m21.6s/5m50.0s
+quincena   [  41% ] 200/200 VUs  2m22.6s/5m50.0s
+quincena   [  41% ] 200/200 VUs  2m23.6s/5m50.0s
+quincena   [  41% ] 200/200 VUs  2m24.6s/5m50.0s
+quincena   [  42% ] 200/200 VUs  2m25.6s/5m50.0s
+quincena   [  42% ] 200/200 VUs  2m26.6s/5m50.0s
+quincena   [  42% ] 200/200 VUs  2m27.6s/5m50.0s
+quincena   [  42% ] 200/200 VUs  2m28.6s/5m50.0s
+quincena   [  43% ] 200/200 VUs  2m29.6s/5m50.0s
+quincena   [  43% ] 200/200 VUs  2m30.6s/5m50.0s
+quincena   [  43% ] 200/200 VUs  2m31.6s/5m50.0s
+quincena   [  44% ] 200/200 VUs  2m32.6s/5m50.0s
+quincena   [  44% ] 200/200 VUs  2m33.6s/5m50.0s
+quincena   [  44% ] 200/200 VUs  2m34.6s/5m50.0s
+quincena   [  44% ] 200/200 VUs  2m35.6s/5m50.0s
+quincena   [  45% ] 200/200 VUs  2m36.6s/5m50.0s
+quincena   [  45% ] 200/200 VUs  2m37.6s/5m50.0s
+quincena   [  45% ] 200/200 VUs  2m38.6s/5m50.0s
+quincena   [  46% ] 200/200 VUs  2m39.6s/5m50.0s
+quincena   [  46% ] 200/200 VUs  2m40.6s/5m50.0s
+quincena   [  46% ] 200/200 VUs  2m41.6s/5m50.0s
+quincena   [  46% ] 200/200 VUs  2m42.6s/5m50.0s
+quincena   [  47% ] 200/200 VUs  2m43.6s/5m50.0s
+quincena   [  47% ] 200/200 VUs  2m44.6s/5m50.0s
+quincena   [  47% ] 200/200 VUs  2m45.6s/5m50.0s
+quincena   [  48% ] 200/200 VUs  2m46.6s/5m50.0s
+quincena   [  48% ] 200/200 VUs  2m47.6s/5m50.0s
+quincena   [  48% ] 200/200 VUs  2m48.6s/5m50.0s
+quincena   [  48% ] 200/200 VUs  2m49.6s/5m50.0s
+quincena   [  49% ] 200/200 VUs  2m50.6s/5m50.0s
+quincena   [  49% ] 200/200 VUs  2m51.6s/5m50.0s
+quincena   [  49% ] 200/200 VUs  2m52.6s/5m50.0s
+quincena   [  50% ] 200/200 VUs  2m53.6s/5m50.0s
+quincena   [  50% ] 200/200 VUs  2m54.6s/5m50.0s
+quincena   [  50% ] 200/200 VUs  2m55.6s/5m50.0s
+quincena   [  50% ] 200/200 VUs  2m56.6s/5m50.0s
+quincena   [  51% ] 200/200 VUs  2m57.6s/5m50.0s
+quincena   [  51% ] 200/200 VUs  2m58.6s/5m50.0s
+quincena   [  51% ] 200/200 VUs  2m59.6s/5m50.0s
+quincena   [  52% ] 200/200 VUs  3m00.6s/5m50.0s
+quincena   [  52% ] 200/200 VUs  3m01.6s/5m50.0s
+quincena   [  52% ] 200/200 VUs  3m02.6s/5m50.0s
+quincena   [  52% ] 200/200 VUs  3m03.6s/5m50.0s
+quincena   [  53% ] 200/200 VUs  3m04.6s/5m50.0s
+quincena   [  53% ] 200/200 VUs  3m05.6s/5m50.0s
+quincena   [  53% ] 200/200 VUs  3m06.6s/5m50.0s
+quincena   [  54% ] 200/200 VUs  3m07.6s/5m50.0s
+quincena   [  54% ] 200/200 VUs  3m08.6s/5m50.0s
+quincena   [  54% ] 200/200 VUs  3m09.6s/5m50.0s
+quincena   [  54% ] 200/200 VUs  3m10.6s/5m50.0s
+quincena   [  55% ] 200/200 VUs  3m11.6s/5m50.0s
+quincena   [  55% ] 200/200 VUs  3m12.6s/5m50.0s
+quincena   [  55% ] 200/200 VUs  3m13.6s/5m50.0s
+quincena   [  56% ] 200/200 VUs  3m14.6s/5m50.0s
+quincena   [  56% ] 200/200 VUs  3m15.6s/5m50.0s
+quincena   [  56% ] 200/200 VUs  3m16.6s/5m50.0s
+quincena   [  56% ] 200/200 VUs  3m17.6s/5m50.0s
+quincena   [  57% ] 200/200 VUs  3m18.6s/5m50.0s
+quincena   [  57% ] 200/200 VUs  3m19.6s/5m50.0s
+quincena   [  57% ] 200/200 VUs  3m20.6s/5m50.0s
+quincena   [  58% ] 200/200 VUs  3m21.6s/5m50.0s
+quincena   [  58% ] 200/200 VUs  3m22.6s/5m50.0s
+quincena   [  58% ] 200/200 VUs  3m23.6s/5m50.0s
+quincena   [  58% ] 200/200 VUs  3m24.6s/5m50.0s
+quincena   [  59% ] 200/200 VUs  3m25.6s/5m50.0s
+quincena   [  59% ] 200/200 VUs  3m26.6s/5m50.0s
+quincena   [  59% ] 200/200 VUs  3m27.6s/5m50.0s
+quincena   [  60% ] 200/200 VUs  3m28.6s/5m50.0s
+quincena   [  60% ] 200/200 VUs  3m29.6s/5m50.0s
+quincena   [  60% ] 200/200 VUs  3m30.6s/5m50.0s
+quincena   [  60% ] 200/200 VUs  3m31.6s/5m50.0s
+quincena   [  61% ] 200/200 VUs  3m32.6s/5m50.0s
+quincena   [  61% ] 200/200 VUs  3m33.6s/5m50.0s
+quincena   [  61% ] 200/200 VUs  3m34.6s/5m50.0s
+quincena   [  62% ] 200/200 VUs  3m35.6s/5m50.0s
+quincena   [  62% ] 200/200 VUs  3m36.6s/5m50.0s
+quincena   [  62% ] 200/200 VUs  3m37.6s/5m50.0s
+quincena   [  62% ] 200/200 VUs  3m38.6s/5m50.0s
+quincena   [  63% ] 200/200 VUs  3m39.6s/5m50.0s
+quincena   [  63% ] 200/200 VUs  3m40.6s/5m50.0s
+quincena   [  63% ] 200/200 VUs  3m41.6s/5m50.0s
+quincena   [  64% ] 200/200 VUs  3m42.6s/5m50.0s
+quincena   [  64% ] 200/200 VUs  3m43.6s/5m50.0s
+quincena   [  64% ] 200/200 VUs  3m44.6s/5m50.0s
+quincena   [  64% ] 200/200 VUs  3m45.6s/5m50.0s
+quincena   [  65% ] 200/200 VUs  3m46.6s/5m50.0s
+quincena   [  65% ] 200/200 VUs  3m47.6s/5m50.0s
+quincena   [  65% ] 200/200 VUs  3m48.6s/5m50.0s
+quincena   [  66% ] 200/200 VUs  3m49.6s/5m50.0s
+quincena   [  66% ] 200/200 VUs  3m50.6s/5m50.0s
+quincena   [  66% ] 200/200 VUs  3m51.6s/5m50.0s
+quincena   [  66% ] 200/200 VUs  3m52.6s/5m50.0s
+quincena   [  67% ] 200/200 VUs  3m53.6s/5m50.0s
+quincena   [  67% ] 200/200 VUs  3m54.6s/5m50.0s
+quincena   [  67% ] 200/200 VUs  3m55.6s/5m50.0s
+quincena   [  68% ] 200/200 VUs  3m56.6s/5m50.0s
+quincena   [  68% ] 200/200 VUs  3m57.6s/5m50.0s
+quincena   [  68% ] 200/200 VUs  3m58.6s/5m50.0s
+quincena   [  68% ] 200/200 VUs  3m59.6s/5m50.0s
+quincena   [  69% ] 200/200 VUs  4m00.6s/5m50.0s
+quincena   [  69% ] 200/200 VUs  4m01.6s/5m50.0s
+quincena   [  69% ] 200/200 VUs  4m02.6s/5m50.0s
+quincena   [  70% ] 200/200 VUs  4m03.6s/5m50.0s
+quincena   [  70% ] 200/200 VUs  4m04.6s/5m50.0s
+quincena   [  70% ] 200/200 VUs  4m05.6s/5m50.0s
+quincena   [  70% ] 200/200 VUs  4m06.6s/5m50.0s
+quincena   [  71% ] 200/200 VUs  4m07.6s/5m50.0s
+quincena   [  71% ] 200/200 VUs  4m08.6s/5m50.0s
+quincena   [  71% ] 200/200 VUs  4m09.6s/5m50.0s
+quincena   [  72% ] 200/200 VUs  4m10.6s/5m50.0s
+quincena   [  72% ] 200/200 VUs  4m11.6s/5m50.0s
+quincena   [  72% ] 200/200 VUs  4m12.6s/5m50.0s
+quincena   [  72% ] 200/200 VUs  4m13.6s/5m50.0s
+quincena   [  73% ] 200/200 VUs  4m14.6s/5m50.0s
+quincena   [  73% ] 200/200 VUs  4m15.6s/5m50.0s
+quincena   [  73% ] 200/200 VUs  4m16.6s/5m50.0s
+quincena   [  74% ] 200/200 VUs  4m17.6s/5m50.0s
+quincena   [  74% ] 200/200 VUs  4m18.6s/5m50.0s
+quincena   [  74% ] 200/200 VUs  4m19.6s/5m50.0s
+quincena   [  74% ] 200/200 VUs  4m20.6s/5m50.0s
+quincena   [  75% ] 200/200 VUs  4m21.6s/5m50.0s
+quincena   [  75% ] 200/200 VUs  4m22.6s/5m50.0s
+quincena   [  75% ] 200/200 VUs  4m23.6s/5m50.0s
+quincena   [  76% ] 200/200 VUs  4m24.6s/5m50.0s
+quincena   [  76% ] 200/200 VUs  4m25.6s/5m50.0s
+quincena   [  76% ] 200/200 VUs  4m26.6s/5m50.0s
+quincena   [  76% ] 200/200 VUs  4m27.6s/5m50.0s
+quincena   [  77% ] 200/200 VUs  4m28.6s/5m50.0s
+quincena   [  77% ] 200/200 VUs  4m29.6s/5m50.0s
+quincena   [  77% ] 200/200 VUs  4m30.6s/5m50.0s
+quincena   [  78% ] 200/200 VUs  4m31.6s/5m50.0s
+quincena   [  78% ] 200/200 VUs  4m32.6s/5m50.0s
+quincena   [  78% ] 200/200 VUs  4m33.6s/5m50.0s
+quincena   [  78% ] 200/200 VUs  4m34.6s/5m50.0s
+quincena   [  79% ] 200/200 VUs  4m35.6s/5m50.0s
+quincena   [  79% ] 200/200 VUs  4m36.6s/5m50.0s
+quincena   [  79% ] 200/200 VUs  4m37.6s/5m50.0s
+quincena   [  80% ] 200/200 VUs  4m38.6s/5m50.0s
+quincena   [  80% ] 200/200 VUs  4m39.6s/5m50.0s
+quincena   [  80% ] 200/200 VUs  4m40.6s/5m50.0s
+quincena   [  80% ] 200/200 VUs  4m41.6s/5m50.0s
+quincena   [  81% ] 200/200 VUs  4m42.6s/5m50.0s
+quincena   [  81% ] 200/200 VUs  4m43.6s/5m50.0s
+quincena   [  81% ] 200/200 VUs  4m44.6s/5m50.0s
+quincena   [  82% ] 200/200 VUs  4m45.6s/5m50.0s
+quincena   [  82% ] 200/200 VUs  4m46.6s/5m50.0s
+quincena   [  82% ] 200/200 VUs  4m47.6s/5m50.0s
+quincena   [  82% ] 200/200 VUs  4m48.6s/5m50.0s
+quincena   [  83% ] 200/200 VUs  4m49.6s/5m50.0s
+quincena   [  83% ] 200/200 VUs  4m50.6s/5m50.0s
+quincena   [  83% ] 200/200 VUs  4m51.6s/5m50.0s
+quincena   [  84% ] 200/200 VUs  4m52.6s/5m50.0s
+quincena   [  84% ] 200/200 VUs  4m53.6s/5m50.0s
+quincena   [  84% ] 200/200 VUs  4m54.6s/5m50.0s
+quincena   [  84% ] 200/200 VUs  4m55.6s/5m50.0s
+quincena   [  85% ] 200/200 VUs  4m56.6s/5m50.0s
+quincena   [  85% ] 200/200 VUs  4m57.6s/5m50.0s
+quincena   [  85% ] 200/200 VUs  4m58.6s/5m50.0s
+quincena   [  86% ] 200/200 VUs  4m59.6s/5m50.0s
+quincena   [  86% ] 200/200 VUs  5m00.6s/5m50.0s
+quincena   [  86% ] 200/200 VUs  5m01.6s/5m50.0s
+quincena   [  86% ] 200/200 VUs  5m02.6s/5m50.0s
+quincena   [  87% ] 200/200 VUs  5m03.6s/5m50.0s
+quincena   [  87% ] 200/200 VUs  5m04.6s/5m50.0s
+quincena   [  87% ] 200/200 VUs  5m05.6s/5m50.0s
+quincena   [  88% ] 200/200 VUs  5m06.6s/5m50.0s
+quincena   [  88% ] 200/200 VUs  5m07.6s/5m50.0s
+quincena   [  88% ] 200/200 VUs  5m08.6s/5m50.0s
+quincena   [  88% ] 200/200 VUs  5m09.6s/5m50.0s
+quincena   [  89% ] 200/200 VUs  5m10.6s/5m50.0s
+quincena   [  89% ] 200/200 VUs  5m11.6s/5m50.0s
+quincena   [  89% ] 200/200 VUs  5m12.6s/5m50.0s
+quincena   [  90% ] 200/200 VUs  5m13.6s/5m50.0s
+quincena   [  90% ] 200/200 VUs  5m14.6s/5m50.0s
+quincena   [  90% ] 200/200 VUs  5m15.6s/5m50.0s
+quincena   [  90% ] 200/200 VUs  5m16.6s/5m50.0s
+quincena   [  91% ] 200/200 VUs  5m17.6s/5m50.0s
+quincena   [  91% ] 200/200 VUs  5m18.6s/5m50.0s
+quincena   [  91% ] 200/200 VUs  5m19.6s/5m50.0s
+quincena   [  92% ] 200/200 VUs  5m20.6s/5m50.0s
+quincena   [  92% ] 200/200 VUs  5m21.6s/5m50.0s
+quincena   [  92% ] 200/200 VUs  5m22.6s/5m50.0s
+quincena   [  92% ] 200/200 VUs  5m23.6s/5m50.0s
+quincena   [  93% ] 200/200 VUs  5m24.6s/5m50.0s
+quincena   [  93% ] 200/200 VUs  5m25.6s/5m50.0s
+quincena   [  93% ] 200/200 VUs  5m26.6s/5m50.0s
+quincena   [  94% ] 200/200 VUs  5m27.6s/5m50.0s
+quincena   [  94% ] 200/200 VUs  5m28.6s/5m50.0s
+quincena   [  94% ] 200/200 VUs  5m29.6s/5m50.0s
+quincena   [  94% ] 200/200 VUs  5m30.6s/5m50.0s
+quincena   [  95% ] 192/200 VUs  5m31.6s/5m50.0s
+quincena   [  95% ] 186/200 VUs  5m32.6s/5m50.0s
+quincena   [  95% ] 177/200 VUs  5m33.6s/5m50.0s
+quincena   [  96% ] 168/200 VUs  5m34.6s/5m50.0s
+quincena   [  96% ] 156/200 VUs  5m35.6s/5m50.0s
+quincena   [  96% ] 146/200 VUs  5m36.6s/5m50.0s
+quincena   [  96% ] 135/200 VUs  5m37.6s/5m50.0s
+quincena   [  97% ] 125/200 VUs  5m38.6s/5m50.0s
+quincena   [  97% ] 117/200 VUs  5m39.6s/5m50.0s
+quincena   [  97% ] 106/200 VUs  5m40.6s/5m50.0s
+quincena   [  98% ] 098/200 VUs  5m41.6s/5m50.0s
+quincena   [  98% ] 087/200 VUs  5m42.6s/5m50.0s
+quincena   [  98% ] 075/200 VUs  5m43.6s/5m50.0s
+quincena   [  98% ] 065/200 VUs  5m44.6s/5m50.0s
+quincena   [  99% ] 054/200 VUs  5m45.6s/5m50.0s
+quincena   [  99% ] 046/200 VUs  5m46.6s/5m50.0s
+quincena   [  99% ] 035/200 VUs  5m47.6s/5m50.0s
+quincena   [ 100% ] 027/200 VUs  5m48.6s/5m50.0s
+quincena   [ 100% ] 015/200 VUs  5m49.6s/5m50.0s
+quincena ↓ [ 100% ] 013/200 VUs  5m50s
+quincena ↓ [ 100% ] 013/200 VUs  5m50s
+  █ THRESHOLDS 
+    canasta_correcta
+    ✓ 'rate==1' rate=100.00%
+    http_req_duration{consulta:canasta}
+    ✓ 'p(95)<3000' p(95)=2.16s
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+  █ TOTAL RESULTS 
+    checks_total.......: 23611   67.060616/s
+    checks_succeeded...: 100.00% 23611 out of 23611
+    checks_failed......: 0.00%   0 out of 23611
+    ✓ estado 200
+    CUSTOM
+    canasta_correcta...............: 100.00% 23611 out of 23611
+    HTTP
+    http_req_duration..............: avg=749.18ms min=6.61ms  med=572.03ms p(90)=1.61s p(95)=2.15s p(99)=3.31s max=5.09s
+      { consulta:canasta }.........: avg=750.24ms min=17.19ms med=573.11ms p(90)=1.61s p(95)=2.16s p(99)=3.31s max=5.09s
+      { expected_response:true }...: avg=749.18ms min=6.61ms  med=572.03ms p(90)=1.61s p(95)=2.15s p(99)=3.31s max=5.09s
+    http_req_failed................: 0.00%   0 out of 23645
+    http_reqs......................: 23645   67.157184/s
+    EXECUTION
+    iteration_duration.............: avg=2.76s    min=1.03s   med=2.69s    p(90)=3.87s p(95)=4.38s p(99)=5.52s max=7.38s
+    iterations.....................: 23611   67.060616/s
+    vus............................: 1       min=1              max=200
+    vus_max........................: 200     min=200            max=200
+    NETWORK
+    data_received..................: 917 MB  2.6 MB/s
+    data_sent......................: 36 MB   102 kB/s
+time="2026-11-19T13:24:11Z" level=error msg="failed to handle the end-of-test summary" error="Could not save some summary information:\n\t- could not open '/carga/resultados/pc05-ec17.json': open /carga/resultados/pc05-ec17.json: permission denied"
+quincena ✓ [ 100% ] 000/200 VUs  5m50s

@@ -38,9 +38,10 @@ services:
       retries: 20
     restart: unless-stopped
 
+  # VERSION etiqueta las imágenes con el commit en staging y producción (ADR-0035); en local vale «local».
   semillas:
     build: { context: ., dockerfile: infra/Dockerfile, target: api }
-    image: preciojusto-api
+    image: preciojusto-api:${VERSION:-local}
     command: ["node", "dist/semillas/sembrar.js"]
     environment: *entorno
     depends_on:
@@ -48,16 +49,16 @@ services:
     restart: "no"
 
   api:
-    image: preciojusto-api
+    image: preciojusto-api:${VERSION:-local}
     environment: *entorno
     depends_on:
       semillas: { condition: service_completed_successfully }
     deploy:
-      replicas: 2
+      replicas: ${REPLICAS_API:-2}
     restart: unless-stopped
 
   worker:
-    image: preciojusto-api
+    image: preciojusto-api:${VERSION:-local}
     command: ["node", "dist/worker.js"]
     environment: *entorno
     healthcheck: { disable: true }
@@ -67,6 +68,7 @@ services:
 
   web:
     build: { context: ., dockerfile: infra/Dockerfile, target: web }
+    image: preciojusto-web:${VERSION:-local}
     environment:
       SITIO: ${SITIO:-:80}
     ports:
