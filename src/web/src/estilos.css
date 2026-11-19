@@ -2290,3 +2290,13 @@ dialog.dialogo-mapa .mapa {
   margin: 0;
   flex: 1;
 }
+
+/* Corrección de datos personales (RF-19). */
+.editar-datos {
+  border-top: 1px solid var(--borde);
+  padding-top: 1rem;
+}
+.editar-datos h3 {
+  margin: 0;
+  font-size: var(--t-l);
+}
