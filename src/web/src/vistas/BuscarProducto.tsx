@@ -1,7 +1,8 @@
 import type { Producto } from '@pj/contracts';
 import { Search } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
-import { api } from '../api';
+import { api, SinConexion } from '../api';
+import { buscarProductosLocales } from '../datos-locales';
 import { Esqueleto } from '../componentes';
 
 /** Búsqueda de productos tolerante a errores de escritura (RF-01). */
@@ -9,7 +10,7 @@ export function BuscarProducto({ alElegir, inicial = '' }: { alElegir: (p: Produ
   const id = useId();
   const [texto, setTexto] = useState(inicial);
   const [resultados, setResultados] = useState<Producto[]>([]);
-  const [estado, setEstado] = useState<'inactivo' | 'buscando' | 'error'>('inactivo');
+  const [estado, setEstado] = useState<'inactivo' | 'buscando' | 'error' | 'local'>('inactivo');
 
   useEffect(() => {
     if (texto.trim().length < 2) {
@@ -22,8 +23,11 @@ export function BuscarProducto({ alElegir, inicial = '' }: { alElegir: (p: Produ
         const r = await api<{ items: Producto[] }>(`/productos?q=${encodeURIComponent(texto.trim())}&limite=8`);
         setResultados(r.items);
         setEstado('inactivo');
-      } catch {
-        setEstado('error');
+      } catch (e) {
+        // Sin señal: se busca en el catálogo guardado en el dispositivo (EC-10).
+        const locales = e instanceof SinConexion ? buscarProductosLocales(texto) : [];
+        setResultados(locales);
+        setEstado(e instanceof SinConexion ? 'local' : 'error');
       }
     };
     const t = setTimeout(() => void buscar(), 250);
@@ -35,6 +39,10 @@ export function BuscarProducto({ alElegir, inicial = '' }: { alElegir: (p: Produ
       ? 'Buscando…'
       : estado === 'error'
         ? 'No se pudo buscar. Revisa tu conexión e inténtalo de nuevo.'
+        : estado === 'local'
+          ? resultados.length > 0
+            ? `Sin señal: ${resultados.length} producto(s) del catálogo guardado en tu teléfono`
+            : 'Sin señal y sin coincidencias en el catálogo guardado. Prueba con otra palabra.'
         : texto.trim().length >= 2
           ? resultados.length === 0
             ? 'Ningún producto coincide. Prueba con otra palabra, por ejemplo la marca.'

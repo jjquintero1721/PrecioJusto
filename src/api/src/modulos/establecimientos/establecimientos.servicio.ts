@@ -36,7 +36,7 @@ export class EstablecimientosServicio {
       SELECT id, nombre, tipo, direccion, barrio, lat, lon, estado,
              ${conPunto ? sql`ST_Distance(ubicacion, ${punto})` : sql`NULL`} AS distancia_m
       FROM establecimiento
-      WHERE fusionado_en IS NULL ${conPunto ? sql`AND ST_DWithin(ubicacion, ${punto}, ${q.radio})` : sql``}
+      WHERE fusionado_en IS NULL AND estado <> 'rechazado' ${conPunto ? sql`AND ST_DWithin(ubicacion, ${punto}, ${q.radio})` : sql``}
       ORDER BY ${conPunto ? sql`distancia_m` : sql`nombre`}
       LIMIT ${q.limite}`);
     return filas.rows.map((f) => ({ ...aContrato(f), distanciaM: f.distancia_m === null ? null : Math.round(Number(f.distancia_m)) }));

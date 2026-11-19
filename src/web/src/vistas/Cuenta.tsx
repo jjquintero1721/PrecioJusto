@@ -4,6 +4,7 @@ import { api, ErrorApi } from '../api';
 import { pendientes } from '../cola';
 import { Aviso, Confirmar } from '../componentes';
 import { sesion, useSesion, type DatosSesion } from '../sesion';
+import { EditarDatos } from './EditarDatos';
 import { PlanComercio } from './PlanComercio';
 
 const VERSION_POLITICA = '1.0';
@@ -304,6 +305,14 @@ function MiCuenta({ s }: { s: DatosSesion }) {
             <dt>Ubicación guardada</dt>
             <dd>{datos.ubicacionAlmacenada}</dd>
           </dl>
+        )}
+        {datos && (
+          <EditarDatos
+            seudonimo={datos.seudonimo}
+            correo={datos.correo}
+            comunicaciones={datos.autorizaciones.some((a) => a.finalidad === 'comunicaciones' && !a.revocadoEn)}
+            alCambiar={() => void api<DatosPersonales>('/me/datos').then(setDatos).catch(() => undefined)}
+          />
         )}
       </div>
       {s.usuario.rol === 'comercio' && verPlan && (

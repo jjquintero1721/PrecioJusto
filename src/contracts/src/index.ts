@@ -35,6 +35,12 @@ export const ProductoSchema = z.object({
   presentaciones: z.array(PresentacionSchema),
 });
 
+/** Catálogo completo para la búsqueda sin conexión (EC-10). */
+export const CatalogoCompletoSchema = z.object({
+  generadoEn: z.string(),
+  items: z.array(ProductoSchema.extend({ sinonimos: z.array(z.string()) })),
+});
+
 export const EstablecimientoSchema = z.object({
   id: z.uuid(),
   nombre: z.string(),
@@ -252,6 +258,17 @@ export const RegistroSchema = z.object({
   /** Una cuenta de comercio puede reclamar establecimientos (módulo comercial). */
   tipoCuenta: z.enum(['reportante', 'comercio']).default('reportante'),
 });
+
+/** RF-19, derecho de rectificación (Ley 1581): cambiar el seudónimo o el correo. */
+export const RectificacionSchema = z
+  .object({
+    seudonimo: RegistroSchema.shape.seudonimo.optional(),
+    correo: z.email().optional(),
+  })
+  .refine((d) => d.seudonimo !== undefined || d.correo !== undefined, { message: 'Indique el seudónimo o el correo' });
+
+/** RF-19, revocatoria: la autorización de comunicaciones se puede otorgar o revocar en cualquier momento. */
+export const AutorizacionComunicacionesSchema = z.object({ otorgar: z.boolean() });
 
 export const SesionSchema = z.object({ correo: z.email(), contrasena: z.string().min(1) });
 
@@ -483,6 +500,8 @@ export type PrecioOficial = z.infer<typeof PrecioOficialSchema>;
 export type ResultadoCarga = z.infer<typeof ResultadoCargaSchema>;
 export type NuevaPromocion = z.infer<typeof NuevaPromocionSchema>;
 export type PromocionComercio = z.infer<typeof PromocionSchema>;
+export type CatalogoCompleto = z.infer<typeof CatalogoCompletoSchema>;
+export type Rectificacion = z.infer<typeof RectificacionSchema>;
 export type ConsultaCanasta = z.infer<typeof ConsultaCanastaSchema>;
 export type CanastaComparada = z.infer<typeof CanastaComparadaSchema>;
 export type CriterioCanastaContrato = z.infer<typeof CriterioCanastaSchema>;

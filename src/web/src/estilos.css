@@ -2194,3 +2194,163 @@ dialog.dialogo-mapa .mapa {
   padding: 0 0.9rem;
   font-size: var(--t-s);
 }
+
+/* Precios registrados sin conexión (EC-10): estado visible de cada uno. */
+.cola-pendientes {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+.cola-pendientes h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--t-l);
+  margin: 0;
+}
+.cola-pendientes h3 {
+  font-size: var(--t-m);
+  margin: 0.4rem 0 0;
+}
+.cola-pendientes ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+.cola-pendientes li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+.cola-pendientes li svg {
+  flex: none;
+  margin-top: 0.15rem;
+  color: var(--ambar);
+}
+.cola-pendientes li.rechazado svg {
+  color: var(--alerta);
+}
+
+/* Formularios en ventanas (agregar tienda, proponer producto). */
+.formulario {
+  display: grid;
+  gap: 0.9rem;
+}
+.campo-doble {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+.alta-faltante {
+  justify-self: start;
+}
+.opciones-denuncia {
+  display: grid;
+  gap: 0.5rem;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.opciones-denuncia legend {
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+.opciones-denuncia label {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+.campo textarea {
+  width: 100%;
+  font: inherit;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: var(--r-s);
+}
+
+/* Aviso para instalar la app (PWA). */
+.aviso-instalar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--r-m);
+  background: var(--guadua-suave);
+  border: 1px solid var(--guadua-oscura);
+  color: var(--tinta);
+}
+.aviso-instalar > svg {
+  flex: none;
+  color: var(--cordillera);
+}
+.aviso-instalar p {
+  margin: 0;
+  flex: 1;
+}
+
+/* Corrección de datos personales (RF-19). */
+.editar-datos {
+  border-top: 1px solid var(--borde);
+  padding-top: 1rem;
+}
+.editar-datos h3 {
+  margin: 0;
+  font-size: var(--t-l);
+}
+
+/* Historial de precios (RF-18). */
+.grafica-historial {
+  width: 100%;
+  height: auto;
+  margin: 0.5rem 0;
+}
+.grafica-historial polyline {
+  stroke: var(--hoja);
+  stroke-width: 2;
+}
+.grafica-historial circle {
+  fill: var(--cordillera);
+}
+.grafica-historial circle.anomalo {
+  fill: var(--alerta);
+}
+
+/* Directorio de tiendas (RF-08): lista accesible y mapa equivalente. */
+.filtros-tiendas {
+  display: grid;
+  gap: 0.75rem;
+  align-items: end;
+  margin-bottom: 1rem;
+}
+@media (min-width: 900px) {
+  .filtros-tiendas {
+    grid-template-columns: 2fr 1fr 1fr auto;
+  }
+}
+.tiendas-rejilla {
+  display: grid;
+  gap: 1.25rem;
+  align-items: start;
+}
+@media (min-width: 1100px) {
+  .tiendas-rejilla {
+    grid-template-columns: minmax(320px, 1fr) 1.2fr;
+  }
+  .tiendas-mapa {
+    position: sticky;
+    top: 5rem;
+  }
+}
+.lista-tiendas {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+.lista-tiendas .elegible {
+  width: 100%;
+}

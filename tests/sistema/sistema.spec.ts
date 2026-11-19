@@ -1,6 +1,6 @@
 /**
  * Pruebas de sistema de extremo a extremo sobre el despliegue local:
- * PUX-01 (EC-01, medición automatizada), PS-03 (EC-10), PS-04 (EC-08), PS-06 (EC-06), PA-ACC-01 (EC-13), PS-07 (RF-C09), PS-08 (RF-C01 a RF-C03, EC-02) y PS-10 (canasta comparada, anexo 1 A1).
+ * PUX-01 (EC-01, medición automatizada), PS-03 (EC-10), PS-04 (EC-08), PS-06 (EC-06), PA-ACC-01 (EC-13), PS-07 (RF-C09), PS-08 (RF-C01 a RF-C03, EC-02), PS-10 (canasta comparada, anexo 1 A1), PS-11 (EC-10 abriendo la app sin señal), PS-12 (altas, moderación y reportes) y PS-13 (directorio, historial y datos de la cuenta).
  */
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -257,4 +257,149 @@ test('PS-10 A1: canasta comparada con faltantes señalados, criterio declarado y
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   writeFileSync(path.join(SALIDA, 'ps10-canasta-axe.json'), `${JSON.stringify(r.violations.map((v) => ({ id: v.id, impacto: v.impact, nodos: v.nodes.length })), null, 2)}\n`);
   expect(r.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious').map((v) => v.id)).toEqual([]);
+});
+
+test('PS-11 EC-10: la app se abre sin señal, conserva la sesión, busca y sugiere tiendas desde el dispositivo, y sincroniza al volver la señal', async ({ context }) => {
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({ latitude: 4.5339, longitude: -75.6811 });
+  // Con señal: ingresar y dejar que la app guarde el catálogo y las tiendas en el dispositivo.
+  const primera = await context.newPage();
+  await nuevaCuentaEIngresar(primera);
+  await primera.goto('/#/registrar');
+  await expect.poll(() => primera.evaluate(() => !!localStorage.getItem('pj.catalogo') && !!localStorage.getItem('pj.establecimientos'))).toBe(true);
+  await expect.poll(() => primera.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  await primera.close();
+
+  // Sin señal: se abre la app de nuevo (otra pestaña, sin el token de la anterior).
+  await context.setOffline(true);
+  const page = await context.newPage();
+  await page.goto('/#/registrar');
+  await expect(page.getByRole('heading', { name: 'Registrar un precio' })).toBeVisible();
+  await expect(page.getByText('Necesitas una cuenta con seudónimo')).toHaveCount(0);
+  await page.getByLabel('¿Qué producto buscas?').fill('panela');
+  await expect(page.locator('.buscador .ayuda')).toContainText('Sin señal');
+  await primerProducto(page).click();
+  const pres = page.locator('fieldset button.elegible');
+  if ((await pres.count()) > 1) await pres.first().click();
+  const sugerir = page.getByRole('button', { name: 'Sugerir los más cercanos' });
+  if (await sugerir.isVisible()) {
+    await sugerir.click();
+    await page.getByRole('button', { name: ESTABLECIMIENTO_CERCANO }).first().click();
+  }
+  await page.getByLabel('Precio en la etiqueta (pesos)').fill('4900');
+  await page.getByRole('button', { name: 'Registrar precio' }).click();
+  await expect(page.locator('.confirmacion')).toContainText('Sin conexión');
+  await expect(page.locator('.cola-pendientes')).toContainText('Sin señal');
+
+  // Vuelve la señal: la sesión se renueva con la cookie y la cola se envía sin duplicados.
+  await context.setOffline(false);
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect(page.getByText(/Se enviaron 1 precio/)).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('.cola-pendientes')).toHaveCount(0);
+  const token = await page.evaluate(() => (JSON.parse(sessionStorage.getItem('pj.sesion') ?? '{}') as { token: string }).token);
+  const aportes = await page.request.get('/api/v1/me/aportes', { headers: { authorization: `Bearer ${token}` } });
+  expect(((await aportes.json()) as { reportes: number }).reportes).toBe(1);
+});
+
+test('PS-12 RF-09, RF-11, RF-13 y RF-14: un reportante agrega una tienda y un producto, registra su precio y el moderador los revisa', async ({ page, context, browser }) => {
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({ latitude: 4.5912, longitude: -75.6602 });
+  const sufijo = randomUUID().slice(0, 6);
+  await nuevaCuentaEIngresar(page);
+  await page.goto('/#/registrar');
+
+  // RF-11: el producto no existe; se propone y se usa de inmediato.
+  await page.getByRole('button', { name: '¿No está el producto? Propónlo' }).click();
+  const dialogoProducto = page.getByRole('dialog', { name: 'Proponer un producto' });
+  await dialogoProducto.getByLabel('Nombre del producto').fill(`Arepa de chócolo ${sufijo}`);
+  await dialogoProducto.getByLabel('Categoría').selectOption({ index: 1 });
+  await dialogoProducto.getByLabel('Contenido').fill('5');
+  await dialogoProducto.getByLabel('Unidad', { exact: true }).selectOption('und');
+  await dialogoProducto.getByRole('button', { name: 'Proponer producto' }).click();
+  const productoNuevo = `Arepa de chócolo ${sufijo}`;
+  await expect(page.locator('.elegido').first()).toContainText(productoNuevo);
+
+  // RF-09: la tienda no está; se agrega con la ubicación del dispositivo.
+  await page.getByRole('button', { name: '¿No encuentras la tienda? Agrégala' }).click();
+  const dialogoTienda = page.getByRole('dialog', { name: 'Agregar una tienda' });
+  await dialogoTienda.getByLabel('Nombre de la tienda').fill(`Tienda La Esquina ${sufijo}`);
+  await dialogoTienda.getByRole('button', { name: 'Usar mi ubicación (estoy en la tienda)' }).click();
+  await dialogoTienda.getByRole('button', { name: 'Agregar tienda' }).click();
+  await expect(page.locator('.elegido').nth(1)).toContainText(`Tienda La Esquina ${sufijo}`);
+
+  await page.getByLabel('Precio en la etiqueta (pesos)').fill('3500');
+  await page.getByRole('button', { name: 'Registrar precio' }).click();
+  await expect(page.locator('.confirmacion')).toBeVisible();
+
+  // RF-14: el moderador ve las dos altas con su nombre y decide.
+  const sesion = await page.request.post('/api/v1/auth/sesion', { data: { correo: 'moderador@preciojusto.test', contrasena: CONTRASENA_DEMO } });
+  const token = ((await sesion.json()) as { acceso: string }).acceso;
+  const mod = await (await browser.newContext({ baseURL: page.url().split('/#')[0] })).newPage();
+  await mod.goto('/#/cuenta');
+  await mod.getByLabel('Correo electrónico').fill('moderador@preciojusto.test');
+  await mod.getByLabel('Contraseña', { exact: true }).fill(CONTRASENA_DEMO);
+  await mod.getByRole('button', { name: 'Ingresar', exact: true }).click();
+  await mod.goto('/#/moderacion');
+  await expect(mod.getByText(/por revisar, del más urgente/)).toBeVisible();
+  const casoTienda = mod.locator('li.caso').filter({ hasText: `Tienda La Esquina ${sufijo}` });
+  const casoProducto = mod.locator('li.caso').filter({ hasText: productoNuevo });
+  // La cola está paginada: se recorre hasta encontrar los casos.
+  for (let i = 0; i < 20 && (await casoTienda.count()) === 0; i++) await mod.getByRole('button', { name: 'Página siguiente' }).click();
+  await casoTienda.getByRole('button', { name: 'Aprobar tienda' }).click();
+  await expect(mod.getByText('Caso cerrado sin cambios.')).toBeVisible();
+  await mod.goto('/#/moderacion');
+  await expect(mod.getByText(/por revisar, del más urgente/)).toBeVisible();
+  for (let i = 0; i < 20 && (await casoProducto.count()) === 0; i++) await mod.getByRole('button', { name: 'Página siguiente' }).click();
+  await casoProducto.getByRole('button', { name: 'Rechazar' }).click();
+  await expect(mod.getByText('Rechazado.')).toBeVisible();
+  const busqueda = await page.request.get(`/api/v1/productos?q=${encodeURIComponent(productoNuevo)}`, { headers: { authorization: `Bearer ${token}` } });
+  expect(((await busqueda.json()) as { items: Array<{ nombre: string }> }).items.map((p) => p.nombre)).not.toContain(productoNuevo);
+
+  // RF-13: cualquiera puede reportar una tienda desde la comparación.
+  await page.goto('/#/comparar');
+  await page.getByLabel('¿Qué producto buscas?').fill('arroz');
+  await primerProducto(page).click();
+  await page.locator('ol[aria-label="Resultados de la comparación"] li').first().getByRole('button', { name: /Reportar error/ }).click();
+  const reporte = page.getByRole('dialog', { name: 'Reportar un error' });
+  await reporte.getByRole('radio', { name: /está repetida/ }).check();
+  await reporte.getByRole('button', { name: 'Enviar reporte' }).click();
+  await expect(page.getByText('Gracias: un moderador lo revisará.')).toBeVisible();
+});
+
+test('PS-13 RF-08, RF-18 y RF-19: directorio de tiendas con ficha, historial de un precio y corrección de los datos de la cuenta', async ({ page }) => {
+  const auditar = async () => {
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().iterations === Infinity));
+    const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(r.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious').map((v) => v.id)).toEqual([]);
+  };
+  // RF-08: lista accesible y mapa, con filtros y ficha de cada tienda.
+  await page.goto('/#/tiendas');
+  await expect(page.getByRole('list', { name: 'Lista de tiendas' }).getByRole('listitem').first()).toBeVisible();
+  await page.getByLabel('Barrio').selectOption('Centro');
+  await expect(page.getByText(/tienda\(s\), en orden alfabético/)).toBeVisible();
+  await auditar();
+  await page.getByRole('list', { name: 'Lista de tiendas' }).getByRole('button').first().click();
+  await expect(page.getByRole('dialog').getByText('Barrio')).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: 'Cerrar' }).click();
+
+  // RF-18: historial de un precio desde la comparación.
+  await page.goto('/#/comparar');
+  await page.getByLabel('¿Qué producto buscas?').fill('arroz');
+  await primerProducto(page).click();
+  await page.locator(RESULTADOS).getByRole('button', { name: /Historial del precio/ }).first().click();
+  const historial = page.getByRole('dialog', { name: /Historial en/ });
+  await expect(historial.getByRole('table')).toBeVisible();
+  await expect(historial.getByText('no se muestra quién los reportó', { exact: false })).toBeVisible();
+  await auditar();
+  await historial.getByRole('button', { name: 'Cerrar' }).click();
+
+  // RF-19: corregir el seudónimo desde la cuenta.
+  await nuevaCuentaEIngresar(page);
+  await page.getByRole('button', { name: 'Ver mis datos personales' }).click();
+  const nuevo = `corregido_${randomUUID().slice(0, 6)}`;
+  await page.getByLabel('Seudónimo').fill(nuevo);
+  await page.getByRole('button', { name: 'Guardar cambios' }).click();
+  await expect(page.getByText('Tus datos quedaron actualizados.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: `Hola, ${nuevo}` })).toBeVisible();
+  await auditar();
 });

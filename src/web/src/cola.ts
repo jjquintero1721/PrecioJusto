@@ -6,11 +6,48 @@ import type { NuevoReporteEntrada, ResultadoReporte } from '@pj/contracts';
 import { openDB, type IDBPDatabase } from 'idb';
 import { api, ErrorApi, SinConexion } from './api';
 
-interface Pendiente {
+export interface Pendiente {
   clave: string;
   cuerpo: NuevoReporteEntrada;
   descripcion: string;
   encoladoEn: string;
+}
+
+/** Registro que el servidor rechazó al sincronizar (por ejemplo, por una regla de negocio), con su motivo. */
+export interface Rechazado {
+  descripcion: string;
+  motivo: string;
+  rechazadoEn: string;
+}
+
+const CLAVE_RECHAZADOS = 'pj.cola.rechazados';
+/** Evento que avisa a la interfaz que la cola cambió. */
+export const EVENTO_COLA = 'pj-cola';
+const avisar = () => dispatchEvent(new Event(EVENTO_COLA));
+
+export function rechazados(): Rechazado[] {
+  try {
+    return JSON.parse(localStorage.getItem(CLAVE_RECHAZADOS) ?? '[]') as Rechazado[];
+  } catch {
+    return [];
+  }
+}
+
+function registrarRechazo(r: Rechazado): void {
+  try {
+    localStorage.setItem(CLAVE_RECHAZADOS, JSON.stringify([r, ...rechazados()].slice(0, 20)));
+  } catch {
+    /* sin almacenamiento */
+  }
+}
+
+export function olvidarRechazados(): void {
+  try {
+    localStorage.removeItem(CLAVE_RECHAZADOS);
+  } catch {
+    /* sin almacenamiento */
+  }
+  avisar();
 }
 
 let bd: Promise<IDBPDatabase> | null = null;
@@ -24,6 +61,7 @@ export async function enviarOEncolar(cuerpo: NuevoReporteEntrada, descripcion: s
   } catch (e) {
     if (!(e instanceof SinConexion)) throw e;
     await (await abrir()).put('pendientes', { clave, cuerpo, descripcion, encoladoEn: new Date().toISOString() } satisfies Pendiente);
+    avisar();
     return { enviado: false };
   }
 }
@@ -36,7 +74,7 @@ export async function pendientes(): Promise<Pendiente[]> {
 export async function sincronizar(): Promise<{ enviados: number; rechazados: number; restantes: number }> {
   const db = await abrir();
   let enviados = 0;
-  let rechazados = 0;
+  let rechazadosAhora = 0;
   for (const p of (await db.getAll('pendientes')) as Pendiente[]) {
     try {
       await api('/reportes', { metodo: 'POST', cuerpo: p.cuerpo, encabezados: { 'idempotency-key': p.clave } });
@@ -46,9 +84,11 @@ export async function sincronizar(): Promise<{ enviados: number; rechazados: num
       if (e instanceof SinConexion) break;
       if (e instanceof ErrorApi && e.status !== 401 && e.status < 500) {
         await db.delete('pendientes', p.clave);
-        rechazados++;
+        registrarRechazo({ descripcion: p.descripcion, motivo: e.message, rechazadoEn: new Date().toISOString() });
+        rechazadosAhora++;
       }
     }
   }
-  return { enviados, rechazados, restantes: await db.count('pendientes') };
+  avisar();
+  return { enviados, rechazados: rechazadosAhora, restantes: await db.count('pendientes') };
 }

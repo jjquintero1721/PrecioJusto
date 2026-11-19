@@ -1,9 +1,12 @@
-import { CirclePlus, Gavel, House, Search, ShoppingBasket, Store, UserRound } from 'lucide-react';
+import { CirclePlus, Gavel, House, MapPinned, Search, ShoppingBasket, Store, UserRound } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
+import { restaurarSesion } from './api';
 import { sincronizar } from './cola';
+import { refrescarDatosLocales } from './datos-locales';
 import { Logo } from './componentes';
 import { enlace, useRuta, type Vista } from './rutas';
-import { useSesion } from './sesion';
+import { sesion, useSesion } from './sesion';
+import { AvisoInstalar } from './vistas/AvisoInstalar';
 import { Canasta } from './vistas/Canasta';
 import { Comparar } from './vistas/Comparar';
 import { Cuenta } from './vistas/Cuenta';
@@ -12,6 +15,7 @@ import { MiComercio } from './vistas/MiComercio';
 import { Moderacion } from './vistas/Moderacion';
 import { Pago } from './vistas/Pago';
 import { Registrar } from './vistas/Registrar';
+import { Tiendas } from './vistas/Tiendas';
 
 export function App() {
   const s = useSesion();
@@ -21,7 +25,14 @@ export function App() {
   // Al recuperar la conexión se envían los registros encolados (EC-10).
   useEffect(() => {
     const enviar = async () => {
+      void refrescarDatosLocales();
       if (!s) return;
+      // Sesión recordada (la app se cerró): se renueva con la cookie antes de enviar la cola.
+      if (!sesion.token()) {
+        const estado = await restaurarSesion();
+        if (estado === 'vencida') setAnuncio('Tu sesión venció. Ingresa de nuevo para enviar los precios pendientes.');
+        if (estado !== 'renovada') return;
+      }
       const r = await sincronizar().catch(() => null);
       if (r && r.enviados > 0) setAnuncio(`Se enviaron ${r.enviados} precio(s) que estaban pendientes.`);
     };
@@ -34,6 +45,7 @@ export function App() {
   const secciones: Array<[Vista, string, ReactNode]> = [
     ['comparar', 'Comparar', <Search key="i" aria-hidden="true" />],
     ['canasta', 'Canasta', <ShoppingBasket key="i" aria-hidden="true" />],
+    ['tiendas', 'Tiendas', <MapPinned key="i" aria-hidden="true" />],
     ...(s?.usuario.rol === 'comercio'
       ? ([['comercio', 'Mi comercio', <Store key="i" aria-hidden="true" />]] as Array<[Vista, string, ReactNode]>)
       : ([['registrar', 'Registrar', <CirclePlus key="i" aria-hidden="true" />]] as Array<[Vista, string, ReactNode]>)),
@@ -65,9 +77,11 @@ export function App() {
         <div role="status" aria-live="polite" className={anuncio ? 'aviso exito anuncio-global' : 'oculto-visual'}>
           {anuncio}
         </div>
+        {ruta.vista !== 'inicio' && <AvisoInstalar />}
         {ruta.vista === 'inicio' && <Inicio />}
         {ruta.vista === 'comparar' && <Comparar key={ruta.visita} consultaInicial={ruta.parametros.get('q') ?? ''} />}
         {ruta.vista === 'canasta' && <Canasta />}
+        {ruta.vista === 'tiendas' && <Tiendas />}
         {ruta.vista === 'registrar' && <Registrar key={ruta.visita} />}
         {ruta.vista === 'cuenta' && <Cuenta />}
         {ruta.vista === 'moderacion' && s?.usuario.rol === 'moderador' && <Moderacion />}

@@ -36,7 +36,7 @@ export class CatalogoServicio {
                CASE WHEN EXISTS (SELECT 1 FROM presentacion pr WHERE pr.producto_id = p.id AND pr.gtin = ${q.trim()}) THEN 1 ELSE 0 END
              ) AS sim
       FROM producto p
-      WHERE p.fusionado_en IS NULL
+      WHERE p.fusionado_en IS NULL AND p.estado <> 'rechazado'
         AND (p.nombre_normalizado % ${texto}
              OR p.nombre_normalizado LIKE '%' || ${texto} || '%'
              OR EXISTS (SELECT 1 FROM sinonimo s WHERE s.producto_id = p.id AND (s.texto_normalizado % ${texto} OR s.texto_normalizado LIKE '%' || ${texto} || '%'))
@@ -44,6 +44,16 @@ export class CatalogoServicio {
       ORDER BY sim DESC, p.nombre
       LIMIT ${limite}`);
     return this.detallar(filas.rows.map((f) => f.id));
+  }
+
+  /** Catálogo activo completo con sinónimos, para buscar en el dispositivo sin conexión (EC-10). */
+  async catalogoCompleto(): Promise<Array<Producto & { sinonimos: string[] }>> {
+    const activos = await this.db.execute<{ id: string }>(sql`
+      SELECT id FROM producto WHERE fusionado_en IS NULL AND estado = 'activo' ORDER BY nombre`);
+    const ids = activos.rows.map((f) => f.id);
+    const productos = await this.detallar(ids);
+    const sinonimos = ids.length === 0 ? [] : await this.db.select({ productoId: sinonimo.productoId, texto: sinonimo.texto }).from(sinonimo).where(inArray(sinonimo.productoId, ids));
+    return productos.map((p) => ({ ...p, sinonimos: sinonimos.filter((s) => s.productoId === p.id).map((s) => s.texto) }));
   }
 
   async categorias(): Promise<Array<{ id: string; nombre: string; tipoVigencia: string }>> {

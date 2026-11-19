@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, Headers, HttpCode, HttpStatus, Ip, Module, Post, Req, Res, UseGuards } from '@nestjs/common';
-import { RegistroSchema, SesionSchema } from '@pj/contracts';
+import { AutorizacionComunicacionesSchema, RectificacionSchema, RegistroSchema, SesionSchema } from '@pj/contracts';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { GuardaAutenticacion, Usuario, type UsuarioActual } from '../../comun/auth';
@@ -60,6 +60,22 @@ export class IdentidadControlador {
   @UseGuards(GuardaAutenticacion)
   async datos(@Usuario() u: UsuarioActual) {
     return this.servicio.datos(u.id);
+  }
+
+  /** RF-19: rectificación del seudónimo o del correo. */
+  @Post('me/datos/rectificacion')
+  @UseGuards(GuardaAutenticacion)
+  @HttpCode(HttpStatus.OK)
+  async rectificar(@Body() cuerpo: unknown, @Usuario() u: UsuarioActual) {
+    return this.servicio.rectificar(u.id, validar(RectificacionSchema, cuerpo));
+  }
+
+  /** RF-19: otorgar o revocar la autorización de comunicaciones. */
+  @Post('me/autorizaciones/comunicaciones')
+  @UseGuards(GuardaAutenticacion)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async comunicaciones(@Body() cuerpo: unknown, @Usuario() u: UsuarioActual) {
+    await this.servicio.autorizarComunicaciones(u.id, validar(AutorizacionComunicacionesSchema, cuerpo).otorgar);
   }
 
   @Delete('me/datos')

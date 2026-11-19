@@ -3,6 +3,7 @@ import {
   BadgeCheck,
   Clock,
   Flag,
+  History,
   Info,
   List,
   LocateFixed,
@@ -27,6 +28,8 @@ import { enlace } from '../rutas';
 import { useSesion } from '../sesion';
 import { BARRIOS, obtenerUbicacion } from '../ubicacion';
 import { BuscarProducto } from './BuscarProducto';
+import { Denunciar } from './Denunciar';
+import { Historial } from './Historial';
 import { Mapa, type Marcador } from './Mapa';
 
 type Criterio = 'precio_unidad' | 'distancia' | 'precio_desplazamiento';
@@ -69,6 +72,8 @@ export function Comparar({ consultaInicial = '' }: { consultaInicial?: string })
   const [mensaje, setMensaje] = useState<Mensaje | null>(null);
   const [verMapa, setVerMapa] = useState(() => matchMedia(MAPA_FIJO).matches);
   const [correccion, setCorreccion] = useState<PrecioComparado | null>(null);
+  const [denuncia, setDenuncia] = useState<PrecioComparado | null>(null);
+  const [historial, setHistorial] = useState<PrecioComparado | null>(null);
   const [recarga, setRecarga] = useState(0);
   const [descuentos, setDescuentos] = useState(false);
 
@@ -143,13 +148,10 @@ export function Comparar({ consultaInicial = '' }: { consultaInicial?: string })
     }
   };
 
-  const denunciar = async (p: PrecioComparado) => {
-    try {
-      await api('/denuncias', { metodo: 'POST', cuerpo: { tipoObjeto: 'reporte', objetoId: p.reporteId, motivo: 'valor_erroneo' } });
-      setMensaje({ tipo: 'exito', texto: 'Gracias: un moderador revisará este precio.' });
-    } catch (e) {
-      setMensaje({ tipo: 'error', texto: e instanceof ErrorApi ? e.message : 'No se pudo enviar el reporte.' });
-    }
+  // RF-13: el reporte puede ser del precio, de la tienda o del producto, con su motivo.
+  const denunciar = (p: PrecioComparado) => {
+    setDenuncia(p);
+    return Promise.resolve();
   };
 
   const aviso = mensaje && <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso>;
@@ -319,6 +321,7 @@ export function Comparar({ consultaInicial = '' }: { consultaInicial?: string })
                         votar={votar}
                         denunciar={denunciar}
                         corregir={setCorreccion}
+                        verHistorial={setHistorial}
                       />
                     ))}
                   </ol>
@@ -344,6 +347,23 @@ export function Comparar({ consultaInicial = '' }: { consultaInicial?: string })
         <Mapa centro={punto ?? BARRIOS[0]!} marcadores={marcadores} />
         <p className="ayuda">Se muestran los precios de la página {paginado.pagina} de la lista.</p>
       </Dialogo>
+      <Denunciar
+        key={denuncia?.reporteId ?? 'ninguna'}
+        abierto={denuncia !== null}
+        cerrar={() => setDenuncia(null)}
+        alEnviar={(texto) => (setDenuncia(null), setMensaje({ tipo: 'exito', texto }))}
+        objetos={{
+          reporteId: denuncia?.origen === 'oficial' ? undefined : denuncia?.reporteId,
+          establecimiento: denuncia ? { id: denuncia.establecimiento.id, nombre: denuncia.establecimiento.nombre } : undefined,
+          producto: { id: producto.id, nombre: producto.nombre },
+        }}
+      />
+      <Historial
+        abierto={historial !== null}
+        cerrar={() => setHistorial(null)}
+        presentacion={historial ? historial.presentacion : null}
+        establecimiento={historial ? historial.establecimiento : null}
+      />
       <SolicitudCorreccion precio={correccion} cerrar={() => setCorreccion(null)} alEnviar={(t) => setMensaje({ tipo: 'exito', texto: t })} />
     </section>
   );
@@ -357,6 +377,7 @@ function Resultado({
   votar,
   denunciar,
   corregir,
+  verHistorial,
 }: {
   p: PrecioComparado;
   puesto: number;
@@ -365,6 +386,7 @@ function Resultado({
   votar: (p: PrecioComparado, t: 'confirma' | 'refuta') => Promise<void>;
   denunciar: (p: PrecioComparado) => Promise<void>;
   corregir: (p: PrecioComparado) => void;
+  verHistorial: (p: PrecioComparado) => void;
 }) {
   const e = p.establecimiento;
   // La explicación de la API llega como frases separadas; se muestran como datos sueltos.
@@ -439,6 +461,10 @@ function Resultado({
             </button>
           </>
         )}
+        <button type="button" className="boton boton-fantasma" onClick={() => verHistorial(p)} aria-label={`Historial del precio en ${e.nombre}`}>
+          <History aria-hidden="true" />
+          Historial
+        </button>
         {!oficial && (
           <>
             <button type="button" className="boton boton-fantasma" onClick={() => void denunciar(p)} aria-label={`Reportar error en el precio de ${e.nombre}`}>

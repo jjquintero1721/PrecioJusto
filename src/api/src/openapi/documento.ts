@@ -22,6 +22,7 @@ const Lista = <T extends ZodType>(item: T) => z.object({ items: z.array(item) })
 
 export const RUTAS: Ruta[] = [
   { metodo: 'get', ruta: '/productos', resumen: 'Buscar productos por nombre, sinónimo o GTIN (RF-01)', etiqueta: 'catalogo', consulta: C.ConsultaProductosSchema, respuesta: { codigo: 200, esquema: Lista(C.ProductoSchema), descripcion: 'Productos' } },
+  { metodo: 'get', ruta: '/catalogo', resumen: 'Catálogo activo completo con sinónimos, para buscar sin conexión (EC-10)', etiqueta: 'catalogo', respuesta: { codigo: 200, esquema: C.CatalogoCompletoSchema, descripcion: 'Productos activos con presentaciones y sinónimos' }, errores: [] },
   { metodo: 'get', ruta: '/categorias', resumen: 'Listar categorías', etiqueta: 'catalogo', respuesta: { codigo: 200, descripcion: 'Categorías' } },
   { metodo: 'post', ruta: '/productos/propuestas', resumen: 'Proponer un producto (RF-11); 409 si hay duplicados probables', etiqueta: 'catalogo', cuerpo: C.PropuestaProductoSchema, respuesta: { codigo: 201, esquema: C.ProductoSchema, descripcion: 'Creado pendiente de moderación' }, seguridad: true, errores: [400, 401, 403, 409] },
   { metodo: 'get', ruta: '/establecimientos', resumen: 'Directorio por cercanía (RF-08)', etiqueta: 'establecimientos', consulta: C.ConsultaEstablecimientosSchema, respuesta: { codigo: 200, esquema: Lista(C.EstablecimientoSchema), descripcion: 'Establecimientos' } },
@@ -65,6 +66,8 @@ export const RUTAS: Ruta[] = [
   { metodo: 'post', ruta: '/auth/renovar', resumen: 'Renovar el token de acceso', etiqueta: 'identidad', respuesta: { codigo: 200, descripcion: 'Nuevo token' }, errores: [401] },
   { metodo: 'get', ruta: '/me/aportes', resumen: 'Impacto privado de los aportes (RF-15)', etiqueta: 'identidad', respuesta: { codigo: 200, descripcion: 'Resumen' }, seguridad: true },
   { metodo: 'get', ruta: '/me/datos', resumen: 'Consulta de datos personales (Ley 1581)', etiqueta: 'identidad', respuesta: { codigo: 200, descripcion: 'Datos del titular' }, seguridad: true },
+  { metodo: 'post', ruta: '/me/datos/rectificacion', resumen: 'Rectificar el seudónimo o el correo (RF-19, Ley 1581)', etiqueta: 'identidad', cuerpo: C.RectificacionSchema, respuesta: { codigo: 200, esquema: z.object({ seudonimo: z.string(), correo: z.string() }), descripcion: 'Datos actualizados' }, seguridad: true, errores: [400, 401, 409] },
+  { metodo: 'post', ruta: '/me/autorizaciones/comunicaciones', resumen: 'Otorgar o revocar la autorización de comunicaciones (RF-19)', etiqueta: 'identidad', cuerpo: C.AutorizacionComunicacionesSchema, respuesta: { codigo: 204, descripcion: 'Autorización actualizada' }, seguridad: true, errores: [400, 401] },
   { metodo: 'delete', ruta: '/me/datos', resumen: 'Supresión de la cuenta (Ley 1581)', etiqueta: 'identidad', respuesta: { codigo: 204, descripcion: 'Suprimida' }, seguridad: true },
   { metodo: 'get', ruta: '/salud', resumen: 'Estado del servicio y de la base de datos', etiqueta: 'operacion', respuesta: { codigo: 200, descripcion: 'En servicio' } },
 ];

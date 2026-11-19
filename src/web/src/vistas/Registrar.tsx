@@ -4,12 +4,16 @@ import { CircleCheck, LocateFixed, Search, Store, WifiOff } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { api, ErrorApi } from '../api';
 import { enviarOEncolar } from '../cola';
+import { establecimientosLocales } from '../datos-locales';
 import { Aviso, EncabezadoVista } from '../componentes';
 import { pesos } from '../componentes';
 import { enlace } from '../rutas';
 import { useSesion } from '../sesion';
 import { obtenerUbicacion, type Posicion } from '../ubicacion';
 import { BuscarProducto } from './BuscarProducto';
+import { ColaPendientes } from './ColaPendientes';
+import { NuevaTienda } from './NuevaTienda';
+import { NuevoProducto } from './NuevoProducto';
 
 type EstablecimientoConDistancia = Establecimiento & { distanciaM: number | null };
 type Confirmacion = { estado: 'publicado' | 'recibido' | 'sin_conexion'; texto: string; detalle: string };
@@ -46,12 +50,15 @@ export function Registrar() {
   const [enviando, setEnviando] = useState(false);
   const [aviso, setAviso] = useState<{ tipo: 'advertencia' | 'error'; texto: string } | null>(null);
   const [confirmacion, setConfirmacion] = useState<Confirmacion | null>(null);
+  const [altaTienda, setAltaTienda] = useState(false);
+  const [altaProducto, setAltaProducto] = useState(false);
 
   useEffect(() => {
     const q = posicion ? `?lat=${posicion.lat.toFixed(4)}&lon=${posicion.lon.toFixed(4)}&radio=1500&limite=10` : '?limite=200';
     api<{ items: EstablecimientoConDistancia[] }>(`/establecimientos${q}`)
       .then((r) => setEstablecimientos(r.items))
-      .catch(() => undefined);
+      // Sin señal: establecimientos guardados, con la distancia calculada en el dispositivo (EC-10).
+      .catch(() => setEstablecimientos(establecimientosLocales(posicion ?? undefined)));
   }, [posicion]);
 
   if (!s || s.usuario.rol !== 'reportante') {
@@ -157,6 +164,7 @@ export function Registrar() {
             </a>
           </div>
         </div>
+        <ColaPendientes />
       </section>
     );
   }
@@ -170,6 +178,7 @@ export function Registrar() {
       <EncabezadoVista titulo="Registrar un precio" id="titulo-registrar">
         Escribe el precio tal como aparece en la etiqueta. Nosotros calculamos el valor por kilo o litro.
       </EncabezadoVista>
+      <ColaPendientes />
       <ol className="progreso" aria-label="Progreso del registro">
         {['Producto', 'Tienda', 'Precio'].map((t, i) => (
           <li key={t} className={estadoPaso(i + 1)} aria-current={paso === i + 1 ? 'step' : undefined}>
@@ -191,7 +200,12 @@ export function Registrar() {
           <h2>Producto</h2>
         </div>
         {!producto ? (
-          <BuscarProducto alElegir={elegirProducto} />
+          <>
+            <BuscarProducto alElegir={elegirProducto} />
+            <button type="button" className="boton boton-fantasma alta-faltante" onClick={() => setAltaProducto(true)}>
+              ¿No está el producto? Propónlo
+            </button>
+          </>
         ) : (
           <>
             <div className="elegido">
@@ -269,9 +283,29 @@ export function Registrar() {
                 </button>
               ))}
             </div>
+            <button type="button" className="boton boton-fantasma alta-faltante" onClick={() => setAltaTienda(true)}>
+              ¿No encuentras la tienda? Agrégala
+            </button>
           </>
         )}
       </div>
+      <NuevaTienda
+        abierto={altaTienda}
+        cerrar={() => setAltaTienda(false)}
+        alCrear={(e) => {
+          setAltaTienda(false);
+          setEstablecimientos((xs) => [e, ...xs.filter((x) => x.id !== e.id)]);
+          elegirEstablecimiento(e);
+        }}
+      />
+      <NuevoProducto
+        abierto={altaProducto}
+        cerrar={() => setAltaProducto(false)}
+        alCrear={(p) => {
+          setAltaProducto(false);
+          elegirProducto(p);
+        }}
+      />
 
       <div className="panel paso">
         <div className="paso-titulo">
