@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, ErrorApi } from '../api';
-import { Aviso, EncabezadoVista, Paginacion, pesos, usePaginacion } from '../componentes';
+import { Aviso, Dialogo, EncabezadoVista, Paginacion, pesos, usePaginacion } from '../componentes';
 
 interface Caso {
   id: string;
+  objeto_id: string;
   tipo: string;
   objeto_tipo: string;
   motivo: string;
@@ -14,6 +15,12 @@ interface Caso {
   desviacion: number | null;
   confirmaciones: number | null;
   antiguedad_cuenta_dias: number | null;
+  establecimiento_nombre: string | null;
+  establecimiento_direccion: string | null;
+  establecimiento_barrio: string | null;
+  establecimiento_lat: number | null;
+  establecimiento_lon: number | null;
+  producto_nombre: string | null;
 }
 
 const ACCIONES: Array<[string, string]> = [
@@ -27,16 +34,33 @@ const ACCIONES_RECLAMO: Array<[string, string]> = [
   ['verificar', 'Verificar comercio'],
   ['rechazar', 'Rechazar reclamo'],
 ];
+/** RF-09, RF-11 y RF-14: una alta propuesta se aprueba, se rechaza o (si es una tienda repetida) se fusiona. */
+const ACCIONES_ALTA_TIENDA: Array<[string, string]> = [
+  ['descartar', 'Aprobar tienda'],
+  ['rechazar', 'Rechazar'],
+];
+const ACCIONES_ALTA_PRODUCTO: Array<[string, string]> = [
+  ['descartar', 'Aprobar producto'],
+  ['rechazar', 'Rechazar'],
+];
 const CASOS_POR_PAGINA = 5;
-const TIPOS_CASO: Record<string, string> = { anomalia: 'precio anómalo', denuncia: 'denuncia', correccion_comercio: 'corrección pedida por el comercio', reclamo_comercio: 'reclamo de un establecimiento' };
+const TIPOS_CASO: Record<string, string> = { anomalia: 'precio anómalo', denuncia: 'denuncia', correccion_comercio: 'corrección pedida por el comercio', reclamo_comercio: 'reclamo de un establecimiento', establecimiento_nuevo: 'tienda nueva propuesta', producto_nuevo: 'producto nuevo propuesto' };
 const RESUELTO: Record<string, string> = {
   ocultar: 'Precio ocultado.',
   restaurar: 'Valor aceptado.',
   suspender_cuenta: 'Cuenta suspendida.',
   descartar: 'Caso cerrado sin cambios.',
   verificar: 'Comercio verificado: ya puede publicar precios y promociones.',
-  rechazar: 'Reclamo rechazado.',
+  rechazar: 'Rechazado.',
+  fusionar: 'Tiendas fusionadas: los precios pasaron a la tienda existente.',
 };
+
+function accionesDe(c: Caso): Array<[string, string]> {
+  if (c.tipo === 'reclamo_comercio') return ACCIONES_RECLAMO;
+  if (c.tipo === 'establecimiento_nuevo') return ACCIONES_ALTA_TIENDA;
+  if (c.tipo === 'producto_nuevo') return ACCIONES_ALTA_PRODUCTO;
+  return ACCIONES.filter(([a]) => c.objeto_tipo === 'reporte' || a === 'descartar');
+}
 
 /** RF-14: cola priorizada con el contexto necesario para decidir rápido (entrevista M-01). */
 export function Moderacion() {
@@ -50,9 +74,23 @@ export function Moderacion() {
   }, []);
   useEffect(cargar, [cargar]);
 
-  const decidir = async (c: Caso, accion: string) => {
+  const [fusionando, setFusionando] = useState<Caso | null>(null);
+  const [cercanas, setCercanas] = useState<Array<{ id: string; nombre: string; distanciaM: number | null }>>([]);
+
+  const abrirFusion = async (c: Caso) => {
+    setFusionando(c);
+    setCercanas([]);
+    if (c.establecimiento_lat === null || c.establecimiento_lon === null) return;
+    const r = await api<{ items: Array<{ id: string; nombre: string; distanciaM: number | null }> }>(
+      `/establecimientos?lat=${c.establecimiento_lat}&lon=${c.establecimiento_lon}&radio=500&limite=10`,
+    ).catch(() => ({ items: [] }));
+    setCercanas(r.items.filter((x) => x.id !== c.objeto_id));
+  };
+
+  const decidir = async (c: Caso, accion: string, destinoId?: string) => {
     try {
-      await api(`/moderacion/casos/${c.id}/decision`, { metodo: 'POST', cuerpo: { accion } });
+      await api(`/moderacion/casos/${c.id}/decision`, { metodo: 'POST', cuerpo: { accion, destinoId } });
+      setFusionando(null);
       setMensaje({ tipo: 'exito', texto: RESUELTO[accion] ?? 'Caso resuelto.' });
       cargar();
     } catch (e) {
@@ -91,6 +129,14 @@ export function Moderacion() {
               <span className="dato">{new Date(c.creado_en).toLocaleString('es-CO')}</span>
             </div>
             <p>{c.motivo}</p>
+            {c.establecimiento_nombre && (
+              <div className="contexto">
+                {dato('Tienda', c.establecimiento_nombre)}
+                {dato('Dirección', c.establecimiento_direccion ?? 'Sin indicar')}
+                {dato('Barrio', c.establecimiento_barrio ?? 'Sin indicar')}
+              </div>
+            )}
+            {c.producto_nombre && <div className="contexto">{dato('Producto', c.producto_nombre)}</div>}
             {c.valor_cop !== null && (
               <div className="contexto">
                 {dato('Valor reportado', pesos.format(c.valor_cop))}
@@ -101,15 +147,41 @@ export function Moderacion() {
               </div>
             )}
             <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-              {(c.tipo === 'reclamo_comercio' ? ACCIONES_RECLAMO : ACCIONES.filter(([a]) => c.objeto_tipo === 'reporte' || a === 'descartar')).map(([a, texto]) => (
+              {accionesDe(c).map(([a, texto]) => (
                 <button key={a} type="button" className={`boton ${a === 'descartar' || a === 'rechazar' ? 'boton-fantasma' : 'boton-secundario'}`} onClick={() => void decidir(c, a)}>
                   {texto}
                 </button>
               ))}
+              {c.objeto_tipo === 'establecimiento' && (
+                <button type="button" className="boton boton-secundario" onClick={() => void abrirFusion(c)}>
+                  Es una tienda repetida…
+                </button>
+              )}
             </div>
           </li>
         ))}
       </ol>
+      <Dialogo abierto={fusionando !== null} titulo="Fusionar con una tienda existente" cerrar={() => setFusionando(null)}>
+        <p className="ayuda">
+          Los precios de «{fusionando?.establecimiento_nombre}» pasarán a la tienda que elijas, y la repetida dejará de aparecer. La decisión queda auditada.
+        </p>
+        {cercanas.length === 0 ? (
+          <p>No hay otras tiendas a menos de 500 m.</p>
+        ) : (
+          <div className="lista-establecimientos">
+            {cercanas.map((x) => (
+              <button key={x.id} type="button" className="elegible" onClick={() => fusionando && void decidir(fusionando, 'fusionar', x.id)}>
+                <span>{x.nombre}</span>
+                {x.distanciaM !== null && (
+                  <span className="distancia">
+                    <span className="oculto-visual">, </span>a {x.distanciaM} m
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+        )}
+      </Dialogo>
       <Paginacion
         pagina={paginado.pagina}
         paginas={paginado.paginas}

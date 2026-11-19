@@ -1,6 +1,6 @@
 /**
  * Pruebas de sistema de extremo a extremo sobre el despliegue local:
- * PUX-01 (EC-01, medición automatizada), PS-03 (EC-10), PS-04 (EC-08), PS-06 (EC-06), PA-ACC-01 (EC-13), PS-07 (RF-C09), PS-08 (RF-C01 a RF-C03, EC-02), PS-10 (canasta comparada, anexo 1 A1) y PS-11 (EC-10 abriendo la app sin señal).
+ * PUX-01 (EC-01, medición automatizada), PS-03 (EC-10), PS-04 (EC-08), PS-06 (EC-06), PA-ACC-01 (EC-13), PS-07 (RF-C09), PS-08 (RF-C01 a RF-C03, EC-02), PS-10 (canasta comparada, anexo 1 A1), PS-11 (EC-10 abriendo la app sin señal) y PS-12 (altas, moderación y reportes).
  */
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -299,4 +299,69 @@ test('PS-11 EC-10: la app se abre sin señal, conserva la sesión, busca y sugie
   const token = await page.evaluate(() => (JSON.parse(sessionStorage.getItem('pj.sesion') ?? '{}') as { token: string }).token);
   const aportes = await page.request.get('/api/v1/me/aportes', { headers: { authorization: `Bearer ${token}` } });
   expect(((await aportes.json()) as { reportes: number }).reportes).toBe(1);
+});
+
+test('PS-12 RF-09, RF-11, RF-13 y RF-14: un reportante agrega una tienda y un producto, registra su precio y el moderador los revisa', async ({ page, context, browser }) => {
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({ latitude: 4.5912, longitude: -75.6602 });
+  const sufijo = randomUUID().slice(0, 6);
+  await nuevaCuentaEIngresar(page);
+  await page.goto('/#/registrar');
+
+  // RF-11: el producto no existe; se propone y se usa de inmediato.
+  await page.getByRole('button', { name: '¿No está el producto? Propónlo' }).click();
+  const dialogoProducto = page.getByRole('dialog', { name: 'Proponer un producto' });
+  await dialogoProducto.getByLabel('Nombre del producto').fill(`Arepa de chócolo ${sufijo}`);
+  await dialogoProducto.getByLabel('Categoría').selectOption({ index: 1 });
+  await dialogoProducto.getByLabel('Contenido').fill('5');
+  await dialogoProducto.getByLabel('Unidad', { exact: true }).selectOption('und');
+  await dialogoProducto.getByRole('button', { name: 'Proponer producto' }).click();
+  const productoNuevo = `Arepa de chócolo ${sufijo}`;
+  await expect(page.locator('.elegido').first()).toContainText(productoNuevo);
+
+  // RF-09: la tienda no está; se agrega con la ubicación del dispositivo.
+  await page.getByRole('button', { name: '¿No encuentras la tienda? Agrégala' }).click();
+  const dialogoTienda = page.getByRole('dialog', { name: 'Agregar una tienda' });
+  await dialogoTienda.getByLabel('Nombre de la tienda').fill(`Tienda La Esquina ${sufijo}`);
+  await dialogoTienda.getByRole('button', { name: 'Usar mi ubicación (estoy en la tienda)' }).click();
+  await dialogoTienda.getByRole('button', { name: 'Agregar tienda' }).click();
+  await expect(page.locator('.elegido').nth(1)).toContainText(`Tienda La Esquina ${sufijo}`);
+
+  await page.getByLabel('Precio en la etiqueta (pesos)').fill('3500');
+  await page.getByRole('button', { name: 'Registrar precio' }).click();
+  await expect(page.locator('.confirmacion')).toBeVisible();
+
+  // RF-14: el moderador ve las dos altas con su nombre y decide.
+  const sesion = await page.request.post('/api/v1/auth/sesion', { data: { correo: 'moderador@preciojusto.test', contrasena: CONTRASENA_DEMO } });
+  const token = ((await sesion.json()) as { acceso: string }).acceso;
+  const mod = await (await browser.newContext({ baseURL: page.url().split('/#')[0] })).newPage();
+  await mod.goto('/#/cuenta');
+  await mod.getByLabel('Correo electrónico').fill('moderador@preciojusto.test');
+  await mod.getByLabel('Contraseña', { exact: true }).fill(CONTRASENA_DEMO);
+  await mod.getByRole('button', { name: 'Ingresar', exact: true }).click();
+  await mod.goto('/#/moderacion');
+  await expect(mod.getByText(/por revisar, del más urgente/)).toBeVisible();
+  const casoTienda = mod.locator('li.caso').filter({ hasText: `Tienda La Esquina ${sufijo}` });
+  const casoProducto = mod.locator('li.caso').filter({ hasText: productoNuevo });
+  // La cola está paginada: se recorre hasta encontrar los casos.
+  for (let i = 0; i < 20 && (await casoTienda.count()) === 0; i++) await mod.getByRole('button', { name: 'Página siguiente' }).click();
+  await casoTienda.getByRole('button', { name: 'Aprobar tienda' }).click();
+  await expect(mod.getByText('Caso cerrado sin cambios.')).toBeVisible();
+  await mod.goto('/#/moderacion');
+  await expect(mod.getByText(/por revisar, del más urgente/)).toBeVisible();
+  for (let i = 0; i < 20 && (await casoProducto.count()) === 0; i++) await mod.getByRole('button', { name: 'Página siguiente' }).click();
+  await casoProducto.getByRole('button', { name: 'Rechazar' }).click();
+  await expect(mod.getByText('Rechazado.')).toBeVisible();
+  const busqueda = await page.request.get(`/api/v1/productos?q=${encodeURIComponent(productoNuevo)}`, { headers: { authorization: `Bearer ${token}` } });
+  expect(((await busqueda.json()) as { items: Array<{ nombre: string }> }).items.map((p) => p.nombre)).not.toContain(productoNuevo);
+
+  // RF-13: cualquiera puede reportar una tienda desde la comparación.
+  await page.goto('/#/comparar');
+  await page.getByLabel('¿Qué producto buscas?').fill('arroz');
+  await primerProducto(page).click();
+  await page.locator('ol[aria-label="Resultados de la comparación"] li').first().getByRole('button', { name: /Reportar error/ }).click();
+  const reporte = page.getByRole('dialog', { name: 'Reportar un error' });
+  await reporte.getByRole('radio', { name: /está repetida/ }).check();
+  await reporte.getByRole('button', { name: 'Enviar reporte' }).click();
+  await expect(page.getByText('Gracias: un moderador lo revisará.')).toBeVisible();
 });

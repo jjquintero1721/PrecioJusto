@@ -2232,3 +2232,40 @@ dialog.dialogo-mapa .mapa {
 .cola-pendientes li.rechazado svg {
   color: var(--alerta);
 }
+
+/* Formularios en ventanas (agregar tienda, proponer producto). */
+.formulario {
+  display: grid;
+  gap: 0.9rem;
+}
+.campo-doble {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+.alta-faltante {
+  justify-self: start;
+}
+.opciones-denuncia {
+  display: grid;
+  gap: 0.5rem;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.opciones-denuncia legend {
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+.opciones-denuncia label {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+.campo textarea {
+  width: 100%;
+  font: inherit;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: var(--r-s);
+}

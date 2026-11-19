@@ -12,6 +12,8 @@ import { useSesion } from '../sesion';
 import { obtenerUbicacion, type Posicion } from '../ubicacion';
 import { BuscarProducto } from './BuscarProducto';
 import { ColaPendientes } from './ColaPendientes';
+import { NuevaTienda } from './NuevaTienda';
+import { NuevoProducto } from './NuevoProducto';
 
 type EstablecimientoConDistancia = Establecimiento & { distanciaM: number | null };
 type Confirmacion = { estado: 'publicado' | 'recibido' | 'sin_conexion'; texto: string; detalle: string };
@@ -48,6 +50,8 @@ export function Registrar() {
   const [enviando, setEnviando] = useState(false);
   const [aviso, setAviso] = useState<{ tipo: 'advertencia' | 'error'; texto: string } | null>(null);
   const [confirmacion, setConfirmacion] = useState<Confirmacion | null>(null);
+  const [altaTienda, setAltaTienda] = useState(false);
+  const [altaProducto, setAltaProducto] = useState(false);
 
   useEffect(() => {
     const q = posicion ? `?lat=${posicion.lat.toFixed(4)}&lon=${posicion.lon.toFixed(4)}&radio=1500&limite=10` : '?limite=200';
@@ -196,7 +200,12 @@ export function Registrar() {
           <h2>Producto</h2>
         </div>
         {!producto ? (
-          <BuscarProducto alElegir={elegirProducto} />
+          <>
+            <BuscarProducto alElegir={elegirProducto} />
+            <button type="button" className="boton boton-fantasma alta-faltante" onClick={() => setAltaProducto(true)}>
+              ¿No está el producto? Propónlo
+            </button>
+          </>
         ) : (
           <>
             <div className="elegido">
@@ -274,9 +283,29 @@ export function Registrar() {
                 </button>
               ))}
             </div>
+            <button type="button" className="boton boton-fantasma alta-faltante" onClick={() => setAltaTienda(true)}>
+              ¿No encuentras la tienda? Agrégala
+            </button>
           </>
         )}
       </div>
+      <NuevaTienda
+        abierto={altaTienda}
+        cerrar={() => setAltaTienda(false)}
+        alCrear={(e) => {
+          setAltaTienda(false);
+          setEstablecimientos((xs) => [e, ...xs.filter((x) => x.id !== e.id)]);
+          elegirEstablecimiento(e);
+        }}
+      />
+      <NuevoProducto
+        abierto={altaProducto}
+        cerrar={() => setAltaProducto(false)}
+        alCrear={(p) => {
+          setAltaProducto(false);
+          elegirProducto(p);
+        }}
+      />
 
       <div className="panel paso">
         <div className="paso-titulo">

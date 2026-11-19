@@ -27,6 +27,7 @@ import { enlace } from '../rutas';
 import { useSesion } from '../sesion';
 import { BARRIOS, obtenerUbicacion } from '../ubicacion';
 import { BuscarProducto } from './BuscarProducto';
+import { Denunciar } from './Denunciar';
 import { Mapa, type Marcador } from './Mapa';
 
 type Criterio = 'precio_unidad' | 'distancia' | 'precio_desplazamiento';
@@ -69,6 +70,7 @@ export function Comparar({ consultaInicial = '' }: { consultaInicial?: string })
   const [mensaje, setMensaje] = useState<Mensaje | null>(null);
   const [verMapa, setVerMapa] = useState(() => matchMedia(MAPA_FIJO).matches);
   const [correccion, setCorreccion] = useState<PrecioComparado | null>(null);
+  const [denuncia, setDenuncia] = useState<PrecioComparado | null>(null);
   const [recarga, setRecarga] = useState(0);
   const [descuentos, setDescuentos] = useState(false);
 
@@ -143,13 +145,10 @@ export function Comparar({ consultaInicial = '' }: { consultaInicial?: string })
     }
   };
 
-  const denunciar = async (p: PrecioComparado) => {
-    try {
-      await api('/denuncias', { metodo: 'POST', cuerpo: { tipoObjeto: 'reporte', objetoId: p.reporteId, motivo: 'valor_erroneo' } });
-      setMensaje({ tipo: 'exito', texto: 'Gracias: un moderador revisará este precio.' });
-    } catch (e) {
-      setMensaje({ tipo: 'error', texto: e instanceof ErrorApi ? e.message : 'No se pudo enviar el reporte.' });
-    }
+  // RF-13: el reporte puede ser del precio, de la tienda o del producto, con su motivo.
+  const denunciar = (p: PrecioComparado) => {
+    setDenuncia(p);
+    return Promise.resolve();
   };
 
   const aviso = mensaje && <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso>;
@@ -344,6 +343,17 @@ export function Comparar({ consultaInicial = '' }: { consultaInicial?: string })
         <Mapa centro={punto ?? BARRIOS[0]!} marcadores={marcadores} />
         <p className="ayuda">Se muestran los precios de la página {paginado.pagina} de la lista.</p>
       </Dialogo>
+      <Denunciar
+        key={denuncia?.reporteId ?? 'ninguna'}
+        abierto={denuncia !== null}
+        cerrar={() => setDenuncia(null)}
+        alEnviar={(texto) => (setDenuncia(null), setMensaje({ tipo: 'exito', texto }))}
+        objetos={{
+          reporteId: denuncia?.origen === 'oficial' ? undefined : denuncia?.reporteId,
+          establecimiento: denuncia ? { id: denuncia.establecimiento.id, nombre: denuncia.establecimiento.nombre } : undefined,
+          producto: { id: producto.id, nombre: producto.nombre },
+        }}
+      />
       <SolicitudCorreccion precio={correccion} cerrar={() => setCorreccion(null)} alEnviar={(t) => setMensaje({ tipo: 'exito', texto: t })} />
     </section>
   );
