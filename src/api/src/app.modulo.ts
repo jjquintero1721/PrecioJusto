@@ -5,6 +5,7 @@ import { sql } from 'drizzle-orm';
 import { CONFIG, cargarConfig } from './comun/config';
 import { DB, type Db } from './infra/db';
 import { InfraModulo } from './infra/infra.modulo';
+import { CanastaModulo } from './modulos/canasta';
 import { CatalogoModulo } from './modulos/catalogo';
 import { ComercialModulo } from './modulos/comercial';
 import { ComparacionModulo } from './modulos/comparacion';
@@ -51,6 +52,8 @@ export class OperacionControlador {
     // Módulos opcionales (ADR-0024, ADR-0028): el núcleo no depende de ellos.
     SuscripcionesModulo,
     ComercialModulo,
+    // Ampliación del corte 3 (anexo 1, A1; ADR-0033).
+    CanastaModulo,
   ],
   controllers: [OperacionControlador],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

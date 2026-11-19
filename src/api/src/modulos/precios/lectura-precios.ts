@@ -44,6 +44,8 @@ export class LecturaPrecios {
 
   async vigentes(q: {
     productoId?: string;
+    /** Varios productos en una sola consulta (canasta comparada, ADR-0033). */
+    productoIds?: string[];
     presentacionId?: string;
     punto?: { lat: number; lon: number };
     radioM?: number;
@@ -64,11 +66,17 @@ export class LecturaPrecios {
       JOIN presentacion p ON p.id = pv.presentacion_id
       WHERE pv.estado IN ${estados}
         AND e.fusionado_en IS NULL
-        ${q.presentacionId ? sql`AND pv.presentacion_id = ${q.presentacionId}` : sql`AND pv.producto_id = ${q.productoId}`}
+        ${this.filtroProducto(q)}
         ${punto ? sql`AND ST_DWithin(pv.ubicacion, ${punto}, ${q.radioM ?? 2000})` : sql``}
         ${this.config.MOSTRAR_SINTETICOS === 'true' ? sql`` : sql`AND pv.origen <> 'sintetico'`}
       LIMIT ${q.limite ?? 300}`);
     return filas.rows;
+  }
+
+  private filtroProducto(q: { productoId?: string; productoIds?: string[]; presentacionId?: string }) {
+    if (q.presentacionId) return sql`AND pv.presentacion_id = ${q.presentacionId}`;
+    if (q.productoIds) return sql`AND pv.producto_id IN (${sql.join(q.productoIds.map((id) => sql`${id}`), sql`, `)})`;
+    return sql`AND pv.producto_id = ${q.productoId}`;
   }
 
   async referenciaMayorista(productoId: string): Promise<{ precioKg: number; mercado: string; fecha: string } | null> {

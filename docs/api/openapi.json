@@ -1498,6 +1498,513 @@
         "security": []
       }
     },
+    "/canastas/comparacion": {
+      "post": {
+        "operationId": "postCanastasComparacion",
+        "tags": [
+          "canasta"
+        ],
+        "summary": "Comparar una canasta de hasta 20 productos por establecimiento (anexo 1, A1); no se guarda",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "producto": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "cantidad": {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "maximum": 100
+                        }
+                      },
+                      "required": [
+                        "producto",
+                        "cantidad"
+                      ]
+                    }
+                  },
+                  "orden": {
+                    "default": "disponibles",
+                    "type": "string",
+                    "enum": [
+                      "disponibles",
+                      "total"
+                    ]
+                  },
+                  "lat": {
+                    "type": "number",
+                    "minimum": -90,
+                    "maximum": 90
+                  },
+                  "lon": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180
+                  },
+                  "radio": {
+                    "default": 2000,
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 10000
+                  },
+                  "incluirAdvertencia": {
+                    "default": true,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "items"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Totales por establecimiento, faltantes señalados y orden declarado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "criterio": {
+                      "type": "object",
+                      "properties": {
+                        "codigo": {
+                          "type": "string",
+                          "enum": [
+                            "disponibles",
+                            "total"
+                          ]
+                        },
+                        "descripcion": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "codigo",
+                        "descripcion"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "productos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "nombre": {
+                            "type": "string"
+                          },
+                          "unidadBase": {
+                            "type": "string",
+                            "enum": [
+                              "kg",
+                              "L",
+                              "und"
+                            ]
+                          },
+                          "cantidad": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "nombre",
+                          "unidadBase",
+                          "cantidad"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "resultados": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "establecimiento": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "nombre": {
+                                "type": "string"
+                              },
+                              "tipo": {
+                                "type": "string",
+                                "enum": [
+                                  "tienda",
+                                  "minimercado",
+                                  "supermercado",
+                                  "plaza",
+                                  "otro"
+                                ]
+                              },
+                              "direccion": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "barrio": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "ubicacion": {
+                                "type": "object",
+                                "properties": {
+                                  "lat": {
+                                    "type": "number",
+                                    "minimum": -90,
+                                    "maximum": 90
+                                  },
+                                  "lon": {
+                                    "type": "number",
+                                    "minimum": -180,
+                                    "maximum": 180
+                                  }
+                                },
+                                "required": [
+                                  "lat",
+                                  "lon"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "estado": {
+                                "type": "string",
+                                "enum": [
+                                  "activo",
+                                  "pendiente"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "nombre",
+                              "tipo",
+                              "direccion",
+                              "barrio",
+                              "ubicacion",
+                              "estado"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "totalCop": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "disponibles": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "faltantes": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            }
+                          },
+                          "lineas": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "productoId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "presentacion": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "gtin": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "cantidad": {
+                                      "type": "number"
+                                    },
+                                    "unidad": {
+                                      "type": "string",
+                                      "enum": [
+                                        "g",
+                                        "kg",
+                                        "lb_co",
+                                        "lb",
+                                        "ml",
+                                        "cc",
+                                        "L",
+                                        "und",
+                                        "docena"
+                                      ]
+                                    },
+                                    "unidadesPorEmpaque": {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "descripcion": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "gtin",
+                                    "cantidad",
+                                    "unidad",
+                                    "unidadesPorEmpaque",
+                                    "descripcion"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "cantidad": {
+                                  "type": "number"
+                                },
+                                "precioUnidad": {
+                                  "type": "number"
+                                },
+                                "subtotalCop": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                "estado": {
+                                  "type": "string",
+                                  "enum": [
+                                    "vigente",
+                                    "advertencia",
+                                    "pendiente",
+                                    "no_vigente"
+                                  ]
+                                },
+                                "origen": {
+                                  "type": "string",
+                                  "enum": [
+                                    "comunidad",
+                                    "referencia",
+                                    "sintetico",
+                                    "oficial"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "productoId",
+                                "presentacion",
+                                "cantidad",
+                                "precioUnidad",
+                                "subtotalCop",
+                                "estado",
+                                "origen"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "distanciaM": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "establecimiento",
+                          "totalCop",
+                          "disponibles",
+                          "faltantes",
+                          "lineas",
+                          "distanciaM"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "promociones": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "establecimiento": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "nombre": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "nombre"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "presentacion": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "descripcion": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "descripcion"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "tipo": {
+                            "type": "string",
+                            "enum": [
+                              "descuento_porcentual",
+                              "precio_especial",
+                              "pague_lleve"
+                            ]
+                          },
+                          "descripcion": {
+                            "type": "string"
+                          },
+                          "precioRegularCop": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "precioConPromocionCop": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "condiciones": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "fin": {
+                            "type": "string"
+                          },
+                          "etiqueta": {
+                            "type": "string",
+                            "const": "Promoción publicada por el comercio"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "establecimiento",
+                          "presentacion",
+                          "tipo",
+                          "descripcion",
+                          "precioRegularCop",
+                          "precioConPromocionCop",
+                          "condiciones",
+                          "fin",
+                          "etiqueta"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "criterio",
+                    "productos",
+                    "resultados",
+                    "promociones"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error (RFC 9457)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error (RFC 9457)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error (RFC 9457)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
     "/comparaciones/cercanos": {
       "get": {
         "operationId": "getComparacionesCercanos",
