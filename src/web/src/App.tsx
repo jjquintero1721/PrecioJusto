@@ -53,13 +53,19 @@ export function App() {
     ...(s?.usuario.rol === 'moderador' ? ([['moderacion', 'Moderación', <Gavel key="i" aria-hidden="true" />]] as Array<[Vista, string, ReactNode]>) : []),
   ];
   const actual = (v: Vista) => (ruta.vista === v ? 'page' : undefined);
+  // La landing usa el escenario oscuro: también la barra, el pie y el fondo del documento.
+  const escenario = ruta.vista === 'inicio';
+  const tema = escenario ? ' tema-escenario' : '';
+  useEffect(() => {
+    document.documentElement.classList.toggle('en-landing', escenario);
+  }, [escenario]);
 
   return (
     <>
       <a className="saltar" href="#contenido" onClick={(e) => (e.preventDefault(), document.getElementById('contenido')?.focus())}>
         Saltar al contenido
       </a>
-      <header className="barra">
+      <header className={`barra${tema}`}>
         <div className="contenedor">
           <Logo />
           <nav className="nav-escritorio" aria-label="Secciones">
@@ -73,7 +79,7 @@ export function App() {
         </div>
       </header>
 
-      <main id="contenido" tabIndex={-1} className={ruta.vista === 'inicio' ? 'landing' : 'app-principal contenedor'}>
+      <main id="contenido" tabIndex={-1} className={escenario ? 'landing tema-escenario' : 'app-principal contenedor'}>
         <div role="status" aria-live="polite" className={anuncio ? 'aviso exito anuncio-global' : 'oculto-visual'}>
           {anuncio}
         </div>
@@ -89,7 +95,7 @@ export function App() {
         {ruta.vista === 'pago' && <Pago key={ruta.visita} parametros={ruta.parametros} />}
       </main>
 
-      <footer className="pie">
+      <footer className={`pie${tema}`}>
         <div className="contenedor">
           <div>
             <Logo />
@@ -123,9 +129,16 @@ export function App() {
             <p>Seminario Nuclear 4, Ingeniería de Software. Corporación Universitaria Empresarial Alexander von Humboldt, 2026.</p>
           </div>
         </div>
+        {escenario && (
+          <div className="contenedor pie-firma-caja">
+            <p className="pie-firma" aria-hidden="true">
+              PrecioJusto
+            </p>
+          </div>
+        )}
       </footer>
 
-      <nav className="nav-movil" aria-label="Secciones (móvil)">
+      <nav className={`nav-movil${tema}`} aria-label="Secciones (móvil)">
         <a href="#/" aria-current={actual('inicio')}>
           <House aria-hidden="true" />
           Inicio

@@ -1,0 +1,450 @@
+/*
+ * Landing con desplazamiento tipo video. Escenario verde noche del Quindío, un solo acento (la guadua de la etiqueta),
+ * tipografía de cartel con Bricolage, botones en píldora, divisores punteados y sin sombras.
+ * El tema se aplica con tokens: .tema-escenario redefine las variables y los componentes existentes se adaptan solos.
+ */
+.tema-escenario {
+  color-scheme: dark;
+  --escenario: #0c2119;
+  --niebla: #0c2119;
+  --superficie: #123026;
+  --superficie-2: #183b2e;
+  --tinta: #f3eee1;
+  --tinta-2: #d3d9cc;
+  --tinta-3: #aab8ad;
+  --cordillera: #f3eee1;
+  --cordillera-2: #fff8e6;
+  --hoja: #8fd9ad;
+  --hoja-suave: #173a2b;
+  --guadua-oscura: #f3c845;
+  --guadua-suave: #3a3218;
+  --borde: #2a4a3c;
+  --borde-fuerte: #5b7c6b;
+  --ambar: #ffcf7a;
+  --ambar-suave: #3a2a0c;
+  --alerta: #ff8f84;
+  --alerta-suave: #3d1714;
+  --foco: #f3c845;
+  --sombra-etiqueta: none;
+  --sombra-panel: none;
+  --punteado: rgb(243 200 69 / 0.38);
+  color: var(--tinta);
+}
+html.en-landing,
+html.en-landing body {
+  background: #0c2119;
+}
+
+/* ───────── Barra y navegación sobre el escenario ───────── */
+.barra.tema-escenario {
+  background: color-mix(in srgb, var(--escenario) 70%, transparent);
+  border-bottom: 1.5px dotted var(--punteado);
+}
+.barra.tema-escenario .logo svg {
+  outline: 1.5px solid var(--punteado);
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+.barra.tema-escenario .nav-escritorio a {
+  color: var(--tinta-2);
+}
+.barra.tema-escenario .nav-escritorio a:hover {
+  color: var(--guadua);
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--punteado);
+}
+.nav-movil.tema-escenario {
+  background: color-mix(in srgb, var(--escenario) 88%, transparent);
+  border-top: 1.5px dotted var(--punteado);
+}
+.nav-movil.tema-escenario a {
+  color: var(--tinta-3);
+}
+.nav-movil.tema-escenario a[aria-current='page'] {
+  color: var(--guadua);
+}
+
+/* ───────── Botones del escenario ───────── */
+.tema-escenario .boton-principal {
+  background: var(--guadua);
+  color: #15211b;
+}
+.tema-escenario .boton-principal:hover:not(:disabled),
+.tema-escenario .boton-guadua:hover:not(:disabled) {
+  background: #f7d66e;
+}
+.tema-escenario .boton-secundario {
+  color: var(--tinta);
+  border-color: var(--tinta-3);
+}
+.tema-escenario .boton-secundario:hover:not(:disabled) {
+  background: transparent;
+  border-color: var(--guadua);
+  color: var(--guadua);
+}
+.tema-escenario .chip {
+  background: transparent;
+  border-color: var(--borde-fuerte);
+}
+.tema-escenario .chip:hover {
+  border-color: var(--guadua);
+  color: var(--guadua);
+}
+
+/* ───────── Secuencia del carrito ───────── */
+.landing.tema-escenario {
+  overflow-x: clip;
+  background: var(--escenario);
+}
+.secuencia {
+  position: relative;
+  height: 620vh;
+  /* La barra fija ocupa la parte de arriba: la secuencia empieza debajo de ella. */
+  margin-top: -68px;
+}
+.escenario {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+.escenario canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.tramo {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding-top: 68px;
+  opacity: var(--o, 1);
+  transform: translate3d(0, var(--y, 0), 0);
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+.tramo[data-activa='si'] {
+  pointer-events: auto;
+}
+.tramo-texto {
+  max-width: min(37rem, 48%);
+}
+.tramo h1,
+.tramo h2 {
+  color: var(--tinta);
+  font-weight: 800;
+  font-size: clamp(2.5rem, 0.6rem + 4.6vw, 5.4rem);
+  line-height: 0.94;
+  letter-spacing: -0.045em;
+  max-width: 11ch;
+  text-wrap: balance;
+}
+.tramo .bajada {
+  margin-top: 1.4rem;
+  max-width: 40ch;
+  font-size: var(--t-l);
+  color: var(--tinta-2);
+}
+.tramo .buscador-heroe {
+  margin-top: 1.75rem;
+  background: var(--superficie);
+  border: 1.5px dotted var(--punteado);
+  box-shadow: none;
+}
+.tramo .buscador-heroe:focus-within {
+  border-style: solid;
+  border-color: var(--guadua);
+  box-shadow: 0 0 0 3px rgb(243 200 69 / 0.35);
+}
+.tramo .buscador-heroe svg {
+  color: var(--tinta-3);
+}
+.tramo .atajos span {
+  color: var(--tinta-3);
+}
+.tramo-evidencia {
+  margin-top: 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  color: var(--tinta-3);
+  font-size: var(--t-s);
+}
+.tramo-datos {
+  margin: 2rem 0 0;
+  padding: 1rem 0 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.5rem;
+  border-top: 1.5px dotted var(--punteado);
+  color: var(--tinta-2);
+  font-weight: 700;
+}
+.tramo-datos li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.tramo-datos svg {
+  width: 20px;
+  height: 20px;
+  color: var(--guadua);
+}
+.tramo-texto > .boton,
+.tramo-acciones {
+  margin-top: 2rem;
+}
+.tramo-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.pista-desliza {
+  position: absolute;
+  left: 50%;
+  bottom: 1.75rem;
+  translate: -50% 0;
+  opacity: var(--o, 1);
+  color: var(--tinta-3);
+  font-size: var(--t-s);
+  font-weight: 700;
+  pointer-events: none;
+}
+.pista-desliza::after {
+  content: '';
+  display: block;
+  width: 1.5px;
+  height: 34px;
+  margin: 0.5rem auto 0;
+  background: linear-gradient(var(--guadua), transparent);
+  animation: pista 1.8s var(--curva) infinite;
+  transform-origin: top;
+}
+@keyframes pista {
+  0% {
+    transform: scaleY(0);
+  }
+  60% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 0;
+  }
+}
+.avance {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--guadua);
+  transform: scaleX(var(--p, 0));
+  transform-origin: left;
+}
+
+@media (max-width: 879px) {
+  .secuencia {
+    height: 540vh;
+  }
+  .tramo {
+    align-items: flex-start;
+    padding-top: calc(68px + 1.25rem);
+  }
+  .tramo-texto {
+    max-width: 100%;
+  }
+  .tramo h1,
+  .tramo h2 {
+    font-size: clamp(2.3rem, 1.2rem + 5vw, 3.4rem);
+  }
+  .tramo .bajada {
+    margin-top: 0.9rem;
+    font-size: var(--t-m);
+  }
+  .tramo .buscador-heroe {
+    margin-top: 1.1rem;
+  }
+  .tramo .atajos .chip:nth-of-type(n + 4) {
+    display: none;
+  }
+  .tramo-evidencia,
+  .tramo-datos,
+  .tramo-texto > .boton,
+  .tramo-acciones {
+    margin-top: 1.25rem;
+  }
+  .pista-desliza {
+    bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+  .avance {
+    bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+}
+
+/* ───────── Después de la secuencia ───────── */
+.landing-resto {
+  position: relative;
+  background: var(--escenario);
+}
+.landing-resto .seccion + .seccion,
+.landing-resto .seccion + .revelar,
+.landing-resto .revelar + .seccion {
+  border-top: 1.5px dotted var(--punteado);
+}
+.landing-resto .seccion h2 {
+  font-weight: 800;
+  font-size: clamp(2.2rem, 1rem + 3.6vw, 4.2rem);
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+  max-width: 16ch;
+}
+.landing-resto .pasos li::before {
+  background: var(--guadua);
+  color: #15211b;
+}
+.landing-resto .claves .icono {
+  background: transparent;
+  border: 1.5px dotted var(--punteado);
+}
+.landing-resto .claves p {
+  color: var(--tinta-2);
+}
+.landing-resto .precio-ejemplo,
+.landing-resto .principio,
+.landing-resto .preguntas details {
+  background: transparent;
+  border: 1.5px dotted var(--punteado);
+  box-shadow: none;
+}
+.landing-resto .principio .icono {
+  color: var(--guadua);
+}
+/* El bloque de comercios conserva la etiqueta amarilla: es el único bloque de color pleno de la página. */
+.landing-resto .comercios .boton-principal {
+  background: #12372a;
+  color: #ffffff;
+}
+.landing-resto .comercios .boton-principal:hover {
+  background: #1d4d3b;
+}
+.landing-resto .comercios .boton {
+  margin-top: 1.5rem;
+}
+
+/* Revelado al entrar y desvanecido al salir. */
+.revelar {
+  opacity: 0;
+  transform: translate3d(0, 48px, 0);
+  transition:
+    opacity 0.9s var(--curva),
+    transform 0.9s var(--curva);
+}
+.revelar.visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* ───────── Pie sobre el escenario ───────── */
+.pie.tema-escenario {
+  background: #081812;
+  border-top: 1.5px dotted var(--punteado);
+  color: var(--tinta-3);
+}
+.pie.tema-escenario h2 {
+  color: var(--tinta);
+}
+.pie.tema-escenario a {
+  color: var(--tinta-2);
+}
+.pie.tema-escenario a:hover {
+  color: var(--guadua);
+}
+.pie .pie-firma-caja {
+  display: block;
+}
+.pie-firma {
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1.5px dotted var(--punteado);
+  font: 800 clamp(3.2rem, 1rem + 11vw, 11rem) / 0.85 var(--f-titulo);
+  letter-spacing: -0.06em;
+  color: var(--tinta);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* ───────── Movimiento reducido: escenas apiladas, sin recorrido ───────── */
+@media (prefers-reduced-motion: reduce) {
+  .secuencia {
+    height: auto;
+  }
+  .secuencia {
+    margin-top: 0;
+  }
+  .escenario {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    overflow: visible;
+  }
+  .escenario canvas {
+    position: relative;
+    height: 46vh;
+  }
+  .tramo {
+    position: relative;
+    inset: auto;
+    padding-block: 2.5rem;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  .tramo-1 {
+    order: -1;
+  }
+  .pista-desliza,
+  .avance {
+    display: none;
+  }
+  .revelar {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ───────── Transición de la landing a comparar, canasta, tiendas, mi comercio y mi cuenta ───────── */
+:root[data-transicion='landing']::view-transition-group(root) {
+  background: #f3c845;
+}
+:root[data-transicion='landing']::view-transition-old(root) {
+  animation: landing-sale 0.6s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+:root[data-transicion='landing']::view-transition-new(root) {
+  animation: seccion-entra 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+}
+@keyframes landing-sale {
+  to {
+    transform: scale(0.92);
+    border-radius: 28px;
+    opacity: 0.35;
+  }
+}
+@keyframes seccion-entra {
+  from {
+    clip-path: inset(100% 0 0 0 round 28px 28px 0 0);
+    transform: translate3d(0, 6%, 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 0);
+    transform: none;
+  }
+}
