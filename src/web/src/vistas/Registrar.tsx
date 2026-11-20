@@ -1,7 +1,7 @@
 import type { Establecimiento, Presentacion, Producto } from '@pj/contracts';
 import { precioPorUnidad, verificarCercania } from '@pj/domain';
-import { CircleCheck, LocateFixed, Search, Store, WifiOff } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { LocateFixed, Search, Store, WifiOff } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { api, ErrorApi } from '../api';
 import { enviarOEncolar } from '../cola';
 import { establecimientosLocales } from '../datos-locales';
@@ -51,6 +51,7 @@ export function Registrar() {
   const [aviso, setAviso] = useState<{ tipo: 'advertencia' | 'error'; texto: string } | null>(null);
   const [confirmacion, setConfirmacion] = useState<Confirmacion | null>(null);
   const [altaTienda, setAltaTienda] = useState(false);
+  const [paso, setPaso] = useState(1);
   const [altaProducto, setAltaProducto] = useState(false);
 
   useEffect(() => {
@@ -100,6 +101,17 @@ export function Registrar() {
     }
   };
 
+  // Al cambiar de paso, el foco va al título del nuevo paso (lectores de pantalla y teclado).
+  const tituloPaso = useRef<HTMLHeadingElement>(null);
+  const pasoInicial = useRef(true);
+  useEffect(() => {
+    if (pasoInicial.current) {
+      pasoInicial.current = false;
+      return;
+    }
+    tituloPaso.current?.focus();
+  }, [paso]);
+
   const valorNumero = Number(valor.replace(/\D/g, ''));
   const unitario = presentacion && valorNumero >= 50 ? precioPorUnidad(valorNumero, { ...presentacion, unidadesPorEmpaque: presentacion.unidadesPorEmpaque }) : null;
 
@@ -135,6 +147,7 @@ export function Registrar() {
 
   const otro = () => {
     setConfirmacion(null);
+    setPaso(1);
     setProducto(null);
     setPresentacion(null);
     setValor('');
@@ -169,7 +182,6 @@ export function Registrar() {
     );
   }
 
-  const paso = !presentacion ? 1 : !establecimiento ? 2 : 3;
   const visibles = establecimientos.filter((e) => e.nombre.toLowerCase().includes(filtro.toLowerCase())).slice(0, 8);
   const estadoPaso = (n: number) => (n < paso ? 'hecho' : n === paso ? 'actual' : '');
 
@@ -194,10 +206,11 @@ export function Registrar() {
       )}
       {aviso && <Aviso tipo={aviso.tipo}>{aviso.texto}</Aviso>}
 
-      <div className={`panel paso${presentacion ? ' hecho' : ''}`}>
+      {paso === 1 && (
+      <div className="panel paso">
         <div className="paso-titulo">
-          <span className="numero">{presentacion ? <CircleCheck aria-hidden="true" width={18} /> : 1}</span>
-          <h2>Producto</h2>
+          <span className="numero">1</span>
+          <h2 ref={tituloPaso} tabIndex={-1}>Producto</h2>
         </div>
         {!producto ? (
           <>
@@ -229,12 +242,20 @@ export function Registrar() {
             </fieldset>
           </>
         )}
+        <div className="pasos-navegacion">
+          <span />
+          <button type="button" className="boton boton-principal" onClick={() => setPaso(2)} disabled={!presentacion}>
+            Siguiente
+          </button>
+        </div>
       </div>
+      )}
 
-      <div className={`panel paso${establecimiento ? ' hecho' : ''}`}>
+      {paso === 2 && (
+      <div className="panel paso">
         <div className="paso-titulo">
-          <span className="numero">{establecimiento ? <CircleCheck aria-hidden="true" width={18} /> : 2}</span>
-          <h2>Tienda</h2>
+          <span className="numero">2</span>
+          <h2 ref={tituloPaso} tabIndex={-1}>Tienda</h2>
         </div>
         {establecimiento ? (
           <div className="elegido">
@@ -288,7 +309,16 @@ export function Registrar() {
             </button>
           </>
         )}
+        <div className="pasos-navegacion">
+          <button type="button" className="boton boton-fantasma" onClick={() => setPaso(1)}>
+            Atrás
+          </button>
+          <button type="button" className="boton boton-principal" onClick={() => setPaso(3)} disabled={!establecimiento}>
+            Siguiente
+          </button>
+        </div>
       </div>
+      )}
       <NuevaTienda
         abierto={altaTienda}
         cerrar={() => setAltaTienda(false)}
@@ -307,11 +337,15 @@ export function Registrar() {
         }}
       />
 
+      {paso === 3 && (
       <div className="panel paso">
         <div className="paso-titulo">
           <span className="numero">3</span>
-          <h2>Precio</h2>
+          <h2 ref={tituloPaso} tabIndex={-1}>Precio</h2>
         </div>
+        <p className="resumen-registro">
+          <strong>{presentacion?.descripcion}</strong> en <strong>{establecimiento?.nombre}</strong>
+        </p>
         <div className="campo">
           <label htmlFor="valor">Precio en la etiqueta (pesos)</label>
           <div className="entrada-precio">
@@ -328,10 +362,16 @@ export function Registrar() {
             )}
           </p>
         </div>
-        <button type="button" className="boton boton-principal boton-ancho" onClick={() => void enviar()} disabled={!presentacion || !establecimiento || !unitario || enviando}>
-          {enviando ? 'Enviando…' : 'Registrar precio'}
-        </button>
+        <div className="pasos-navegacion">
+          <button type="button" className="boton boton-fantasma" onClick={() => setPaso(2)}>
+            Atrás
+          </button>
+          <button type="button" className="boton boton-principal" onClick={() => void enviar()} disabled={!presentacion || !establecimiento || !unitario || enviando}>
+            {enviando ? 'Enviando…' : 'Registrar precio'}
+          </button>
+        </div>
       </div>
+      )}
     </section>
   );
 }

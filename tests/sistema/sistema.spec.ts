@@ -29,11 +29,13 @@ test('PUX-01 EC-01: registrar un precio con red móvil limitada (medición autom
     await primerProducto(page).click();
     const presentaciones = page.locator('fieldset button.elegible');
     if ((await presentaciones.count()) > 1) await presentaciones.first().click();
+    await page.getByRole('button', { name: 'Siguiente' }).click();
     const sugerir = page.getByRole('button', { name: 'Sugerir los más cercanos' });
     if (await sugerir.isVisible()) {
       await sugerir.click();
       await page.getByRole('button', { name: ESTABLECIMIENTO_CERCANO }).first().click();
     }
+    await page.getByRole('button', { name: 'Siguiente' }).click();
     await page.getByLabel('Precio en la etiqueta (pesos)').fill(String(3000 + i * 10));
     await page.getByRole('button', { name: 'Registrar precio' }).click();
     await expect(page.locator('.confirmacion')).toContainText(/Gracias|Sin conexión/);
@@ -53,11 +55,13 @@ test('PS-03 EC-10: un registro sin conexión se encola y se sincroniza al volver
   await primerProducto(page).click();
   const pres = page.locator('fieldset button.elegible');
   if ((await pres.count()) > 1) await pres.first().click();
+  await page.getByRole('button', { name: 'Siguiente' }).click();
   const sugerir = page.getByRole('button', { name: 'Sugerir los más cercanos' });
   if (await sugerir.isVisible()) {
     await sugerir.click();
     await page.getByRole('button', { name: ESTABLECIMIENTO_CERCANO }).first().click();
   }
+  await page.getByRole('button', { name: 'Siguiente' }).click();
   await page.getByLabel('Precio en la etiqueta (pesos)').fill('4350');
   await context.setOffline(true);
   await page.getByRole('button', { name: 'Registrar precio' }).click();
@@ -164,7 +168,7 @@ test('PS-08 RF-C01 a RF-C03: un comercio reclama su local, un moderador lo verif
   await page.getByLabel('Correo electrónico').fill(`comercio-${sufijo}@preciojusto.test`);
   await page.getByLabel('Contraseña', { exact: true }).fill(CONTRASENA);
   await page.getByLabel(/^Nombre de contacto/).fill(`tienda_${sufijo}`);
-  await page.getByRole('checkbox', { name: /Autorizo el tratamiento/ }).check();
+  await page.getByRole('checkbox', { name: /autorizo el tratamiento/i }).check();
   await page.getByRole('button', { name: 'Crear mi cuenta' }).click();
   await expect(page.getByRole('heading', { name: /Hola,/ })).toBeVisible();
 
@@ -281,11 +285,13 @@ test('PS-11 EC-10: la app se abre sin señal, conserva la sesión, busca y sugie
   await primerProducto(page).click();
   const pres = page.locator('fieldset button.elegible');
   if ((await pres.count()) > 1) await pres.first().click();
+  await page.getByRole('button', { name: 'Siguiente' }).click();
   const sugerir = page.getByRole('button', { name: 'Sugerir los más cercanos' });
   if (await sugerir.isVisible()) {
     await sugerir.click();
     await page.getByRole('button', { name: ESTABLECIMIENTO_CERCANO }).first().click();
   }
+  await page.getByRole('button', { name: 'Siguiente' }).click();
   await page.getByLabel('Precio en la etiqueta (pesos)').fill('4900');
   await page.getByRole('button', { name: 'Registrar precio' }).click();
   await expect(page.locator('.confirmacion')).toContainText('Sin conexión');
@@ -320,13 +326,15 @@ test('PS-12 RF-09, RF-11, RF-13 y RF-14: un reportante agrega una tienda y un pr
   await expect(page.locator('.elegido').first()).toContainText(productoNuevo);
 
   // RF-09: la tienda no está; se agrega con la ubicación del dispositivo.
+  await page.getByRole('button', { name: 'Siguiente' }).click();
   await page.getByRole('button', { name: '¿No encuentras la tienda? Agrégala' }).click();
   const dialogoTienda = page.getByRole('dialog', { name: 'Agregar una tienda' });
   await dialogoTienda.getByLabel('Nombre de la tienda').fill(`Tienda La Esquina ${sufijo}`);
   await dialogoTienda.getByRole('button', { name: 'Usar mi ubicación (estoy en la tienda)' }).click();
   await dialogoTienda.getByRole('button', { name: 'Agregar tienda' }).click();
-  await expect(page.locator('.elegido').nth(1)).toContainText(`Tienda La Esquina ${sufijo}`);
+  await expect(page.locator('.elegido').first()).toContainText(`Tienda La Esquina ${sufijo}`);
 
+  await page.getByRole('button', { name: 'Siguiente' }).click();
   await page.getByLabel('Precio en la etiqueta (pesos)').fill('3500');
   await page.getByRole('button', { name: 'Registrar precio' }).click();
   await expect(page.locator('.confirmacion')).toBeVisible();
@@ -359,7 +367,8 @@ test('PS-12 RF-09, RF-11, RF-13 y RF-14: un reportante agrega una tienda y un pr
   await page.goto('/#/comparar');
   await page.getByLabel('¿Qué producto buscas?').fill('arroz');
   await primerProducto(page).click();
-  await page.locator('ol[aria-label="Resultados de la comparación"] li').first().getByRole('button', { name: /Reportar error/ }).click();
+  await page.locator('ol[aria-label="Resultados de la comparación"] li').first().getByRole('button', { name: /Más información/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /Reportar error/ }).click();
   const reporte = page.getByRole('dialog', { name: 'Reportar un error' });
   await reporte.getByRole('radio', { name: /está repetida/ }).check();
   await reporte.getByRole('button', { name: 'Enviar reporte' }).click();
@@ -386,7 +395,8 @@ test('PS-13 RF-08, RF-18 y RF-19: directorio de tiendas con ficha, historial de 
   await page.goto('/#/comparar');
   await page.getByLabel('¿Qué producto buscas?').fill('arroz');
   await primerProducto(page).click();
-  await page.locator(RESULTADOS).getByRole('button', { name: /Historial del precio/ }).first().click();
+  await page.locator(RESULTADOS).getByRole('button', { name: /Más información/ }).first().click();
+  await page.getByRole('dialog').getByRole('button', { name: /Historial del precio/ }).click();
   const historial = page.getByRole('dialog', { name: /Historial en/ });
   await expect(historial.getByRole('table')).toBeVisible();
   await expect(historial.getByText('no se muestra quién los reportó', { exact: false })).toBeVisible();

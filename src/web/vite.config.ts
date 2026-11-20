@@ -28,7 +28,8 @@ export default defineConfig({
       workbox: {
         navigateFallback: '/index.html',
         // Las páginas que sirve la API (pasarela simulada y retorno del pago) no se reemplazan por la PWA.
-        navigateFallbackDenylist: [/^\/api\//],
+        // Los documentos legales (PDF) se abren tal cual, sin que el service worker los reemplace por la app.
+        navigateFallbackDenylist: [/^\/api\//, /^\/legal\//],
         // Solo el subconjunto latino de las fuentes: las demás se descargan si alguna vez se necesitan.
         globPatterns: ['**/*.{js,css,html,svg,png}', '**/*-latin-wght-*.woff2'],
         // Las consultas de la API van siempre a la red; las teselas no se precargan (política de OSM).

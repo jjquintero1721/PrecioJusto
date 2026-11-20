@@ -1,9 +1,9 @@
 import type { CanastaComparada, Producto } from '@pj/contracts';
 import { dimensionDe, MAXIMO_PRODUCTOS_CANASTA } from '@pj/domain';
 import { Info, ListChecks, PackageX, Scale, ShoppingBasket, Trash2, Trophy } from 'lucide-react';
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { api, ErrorApi } from '../api';
-import { Aviso, EncabezadoVista, Esqueleto, EstadoPrecio, EtiquetaPrecio, pesos } from '../componentes';
+import { Aviso, EncabezadoVista, Esqueleto, EstadoPrecio, EtiquetaPrecio, Paginacion, pesos, usePaginacion } from '../componentes';
 import { BuscarProducto } from './BuscarProducto';
 import './canasta.css';
 
@@ -18,6 +18,7 @@ interface ItemGuardado {
 type Criterio = 'disponibles' | 'total';
 
 const CLAVE = 'pj.canasta';
+const POR_PAGINA = 5;
 const UNIDAD_BASE = { masa: 'kg', volumen: 'L', conteo: 'und' } as const;
 const NOMBRE_UNIDAD: Record<ItemGuardado['unidadBase'], string> = { kg: 'kg', L: 'L', und: 'unidades' };
 const CRITERIOS: Array<[Criterio, string, ReactNode]> = [
@@ -96,6 +97,14 @@ export function Canasta() {
     if (!Number.isFinite(valor)) return;
     const cantidad = Math.min(100, Math.max(0.1, Math.round(valor * 10) / 10));
     setItems((xs) => xs.map((i) => (i.id === id ? { ...i, cantidad } : i)));
+  };
+
+  // Paginación de los establecimientos: vuelve a la primera página al cambiar la canasta o el criterio.
+  const paginado = usePaginacion(datos?.resultados ?? [], POR_PAGINA, claveConsulta);
+  const inicioResultados = useRef<HTMLOListElement>(null);
+  const cambiarPagina = (p: number) => {
+    paginado.setPagina(p);
+    inicioResultados.current?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   };
 
   const nombre = (id: string) => items.find((i) => i.id === id)?.nombre ?? datos?.productos.find((p) => p.id === id)?.nombre ?? 'Producto';
@@ -177,8 +186,9 @@ export function Canasta() {
                 </span>
               </p>
               {datos.resultados.length === 0 && <Aviso tipo="info">Ningún establecimiento tiene precios vigentes para los productos de tu canasta.</Aviso>}
-              <ol className="canasta-establecimientos">
-                {datos.resultados.map((r, n) => {
+              <ol className="canasta-establecimientos" ref={inicioResultados} aria-label="Establecimientos para tu canasta">
+                {paginado.visibles.map((r, i) => {
+                  const n = paginado.desde + i;
                   const completa = r.faltantes.length === 0;
                   return (
                     <li key={r.establecimiento.id} className="panel canasta-establecimiento">
@@ -237,6 +247,15 @@ export function Canasta() {
                   );
                 })}
               </ol>
+              <Paginacion
+                pagina={paginado.pagina}
+                paginas={paginado.paginas}
+                desde={paginado.desde}
+                visibles={paginado.visibles.length}
+                total={paginado.total}
+                nombre="los establecimientos"
+                alCambiar={cambiarPagina}
+              />
               {datos.promociones.length > 0 && (
                 <section className="panel" aria-labelledby="promos-canasta">
                   <h2 id="promos-canasta">Promociones de los productos de tu canasta</h2>

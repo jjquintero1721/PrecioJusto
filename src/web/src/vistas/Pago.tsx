@@ -11,6 +11,14 @@ import { usePlanes, type Periodo } from './Planes';
 import './pago.css';
 
 type TipoPago = 'CARD' | 'NEQUI' | 'PSE';
+/** Medios aceptados con un ícono genérico de su tipo (sin reproducir logotipos de marcas). */
+const MEDIOS: Array<[string, ReactNode]> = [
+  ['Visa', <CreditCard key="i" aria-hidden="true" />],
+  ['Mastercard', <CreditCard key="i" aria-hidden="true" />],
+  ['American Express', <CreditCard key="i" aria-hidden="true" />],
+  ['Nequi', <Smartphone key="i" aria-hidden="true" />],
+  ['PSE', <Landmark key="i" aria-hidden="true" />],
+];
 type PlanPago = 'comercio' | 'multisede';
 const NUEVO = 'nuevo';
 const ESPERA_MS = 2000;
@@ -347,8 +355,11 @@ function Checkout({ planInicial, periodoInicial }: { planInicial: PlanPago; peri
         <div className="medios" aria-label="Medios de pago aceptados">
           <span className="ayuda">Medios de pago aceptados</span>
           <ul>
-            {['Visa', 'Mastercard', 'American Express', 'Nequi', 'PSE'].map((m) => (
-              <li key={m}>{m}</li>
+            {MEDIOS.map(([m, icono]) => (
+              <li key={m}>
+                {icono}
+                {m}
+              </li>
             ))}
           </ul>
         </div>

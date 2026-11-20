@@ -2,7 +2,7 @@ import { CircleCheck, FileText, LogOut, Store, Trash2 } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { api, ErrorApi } from '../api';
 import { pendientes } from '../cola';
-import { Aviso, Confirmar } from '../componentes';
+import { Aviso, Confirmar, DOCUMENTOS_LEGALES } from '../componentes';
 import { sesion, useSesion, type DatosSesion } from '../sesion';
 import { EditarDatos } from './EditarDatos';
 import { PlanComercio } from './PlanComercio';
@@ -138,7 +138,17 @@ function Ingreso() {
               </div>
               <label className="casilla">
                 <input type="checkbox" checked={autoriza} onChange={(e) => setAutoriza(e.target.checked)} />
-                Autorizo el tratamiento de mis datos según la política de tratamiento de datos (Ley 1581 de 2012). No guardamos tu ubicación.
+                <span>
+                  Acepto los{' '}
+                  <a href={DOCUMENTOS_LEGALES.terminos} target="_blank" rel="noreferrer">
+                    términos y condiciones
+                  </a>{' '}
+                  y autorizo el tratamiento de mis datos según la{' '}
+                  <a href={DOCUMENTOS_LEGALES.privacidad} target="_blank" rel="noreferrer">
+                    política de tratamiento de datos
+                  </a>{' '}
+                  (Ley 1581 de 2012). No guardamos tu ubicación.
+                </span>
               </label>
               <label className="casilla">
                 <input type="checkbox" checked={comunicaciones} onChange={(e) => setComunicaciones(e.target.checked)} />

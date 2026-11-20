@@ -2354,3 +2354,109 @@ dialog.dialogo-mapa .mapa {
 .lista-tiendas .elegible {
   width: 100%;
 }
+
+/* Tarjeta de precio compacta y su detalle en ventana (comparación). */
+.precio-item .insignias {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+.precio-item .presentacion .antiguedad {
+  display: block;
+  font-size: var(--t-xs);
+  color: var(--tinta-3);
+}
+.detalle-precio {
+  display: grid;
+  gap: 1rem;
+}
+.detalle-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.detalle-datos {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.4rem 1rem;
+  margin: 0;
+}
+.detalle-datos dt {
+  font-weight: 700;
+  color: var(--tinta-2);
+}
+.detalle-datos dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  .detalle-datos {
+    grid-template-columns: 1fr;
+  }
+  .detalle-datos dd {
+    margin-bottom: 0.35rem;
+  }
+}
+.detalle-subtitulo {
+  display: block;
+  margin: 0 0 0.4rem;
+  font-size: var(--t-m);
+  font-weight: 700;
+}
+.detalle-razones {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+.detalle-razones li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.detalle-razones svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--hoja);
+}
+.detalle-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  border-top: 1px solid var(--borde);
+  padding-top: 0.75rem;
+}
+.detalle-acciones .detalle-subtitulo {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* Registro de precio paso a paso. */
+.pasos-navegacion {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  border-top: 1px solid var(--borde);
+  padding-top: 1rem;
+}
+.pasos-navegacion .boton-principal {
+  min-width: 9rem;
+}
+@media (max-width: 480px) {
+  .pasos-navegacion .boton-principal {
+    flex: 1;
+  }
+}
+.resumen-registro {
+  margin: 0;
+  color: var(--tinta-2);
+}
+.paso h2:focus {
+  outline: none;
+}

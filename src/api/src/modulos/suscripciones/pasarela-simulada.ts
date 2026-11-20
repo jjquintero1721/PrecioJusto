@@ -51,8 +51,13 @@ export class PasarelaSimulada extends PasarelaPagos {
   }
 
   terminos() {
-    const enlace = new URL('/api/v1/pasarela-simulada/terminos', this.config.URL_PUBLICA).toString();
-    return Promise.resolve({ tokenAceptacion: 'sim-aceptacion', enlaceAceptacion: enlace, tokenDatosPersonales: 'sim-datos-personales', enlaceDatosPersonales: enlace });
+    // La pasarela de demostración es de PrecioJusto: sus términos y la autorización de datos son los documentos de la plataforma.
+    return Promise.resolve({
+      tokenAceptacion: 'sim-aceptacion',
+      enlaceAceptacion: new URL('/legal/terminos-condiciones.pdf', this.config.URL_PUBLICA).toString(),
+      tokenDatosPersonales: 'sim-datos-personales',
+      enlaceDatosPersonales: new URL('/legal/politica-tratamiento-datos.pdf', this.config.URL_PUBLICA).toString(),
+    });
   }
 
   bancosPse() {
