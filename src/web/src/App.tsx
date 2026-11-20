@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { restaurarSesion } from './api';
 import { sincronizar } from './cola';
 import { refrescarDatosLocales } from './datos-locales';
-import { Logo } from './componentes';
+import { DOCUMENTOS_LEGALES, Logo } from './componentes';
 import { enlace, useRuta, type Vista } from './rutas';
 import { sesion, useSesion } from './sesion';
 import { AvisoInstalar } from './vistas/AvisoInstalar';
@@ -104,6 +104,19 @@ export function App() {
               Mapa: © <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a>.
             </p>
             <p>Precios mayoristas de referencia: DANE, SIPSA.</p>
+          </div>
+          <div>
+            <h2>Legal</h2>
+            <p>
+              <a href={DOCUMENTOS_LEGALES.terminos} target="_blank" rel="noreferrer">
+                Términos y condiciones de uso
+              </a>
+            </p>
+            <p>
+              <a href={DOCUMENTOS_LEGALES.privacidad} target="_blank" rel="noreferrer">
+                Política de tratamiento de datos personales
+              </a>
+            </p>
           </div>
           <div>
             <h2>Proyecto académico</h2>

@@ -2,6 +2,12 @@ import type { PrecioComparado } from '@pj/contracts';
 import { ChevronLeft, ChevronRight, CircleCheck, CircleHelp, TriangleAlert, X } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 
+/** Documentos legales publicados con la PWA (Ley 1581 de 2012 y Ley 527 de 1999). */
+export const DOCUMENTOS_LEGALES = {
+  terminos: '/legal/terminos-condiciones.pdf',
+  privacidad: '/legal/politica-tratamiento-datos.pdf',
+} as const;
+
 export const pesos = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
 
 /** Marca: una etiqueta de precio con su perforación, inclinada como si colgara del estante. */

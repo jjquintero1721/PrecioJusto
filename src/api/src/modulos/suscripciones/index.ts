@@ -182,9 +182,8 @@ export class SuscripcionesControlador {
   @Get('pasarela-simulada/terminos')
   terminos(@Res() res: FastifyReply) {
     this.simulador();
-    void res
-      .header('content-type', 'text/html; charset=utf-8')
-      .send(pagina('Términos de la pasarela simulada', '<h1>Términos de la pasarela simulada</h1><p>En el entorno de demostración no se procesan pagos reales. Con Wompi configurado, aquí aparecen sus términos de uso y su autorización de datos personales.</p>'));
+    // Enlaces antiguos: llevan a los términos y condiciones de la plataforma.
+    void res.redirect('/legal/terminos-condiciones.pdf', 302);
   }
 
   /** Banco de pruebas de PSE: el código 1 aprueba y el 2 rechaza, como en el entorno de pruebas de Wompi. */
