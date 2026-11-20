@@ -1,12 +1,32 @@
-import { BadgeCheck, CircleCheck, Clock, Lock, MapPinned, Plus, Scale, Search, ShieldCheck, ShoppingBasket, Store, Users } from 'lucide-react';
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { BadgeCheck, CircleCheck, Clock, EyeOff, Lock, Plus, Scale, Search, ShieldCheck, ShoppingBasket, Store, Users } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { EstadoPrecio, EtiquetaPrecio } from '../componentes';
 import { enlace, ir } from '../rutas';
+import { crearPintorCarrito } from './carrito';
+import { useEscenas } from './escenas';
 import { SeccionPlanes } from './Planes';
-import { SecuenciaCarrito } from './SecuenciaCarrito';
 import './landing.css';
 
 const ATAJOS = ['arroz', 'huevos', 'aceite', 'panela', 'tomate'];
+
+/** Estante ilustrativo: tres etiquetas de arroz; la más barata por kilo se marca. */
+const ESTANTE = [
+  { tienda: 'Tienda de barrio', barrio: 'Granada, a 300 m', valor: '$ 4.200', unidad: '$ 4.200 por kg', ganadora: true },
+  { tienda: 'Supermercado', barrio: 'Centro, a 1,2 km', valor: '$ 21.900', unidad: '$ 4.380 por kg', ganadora: false },
+  { tienda: 'Minimercado', barrio: 'La Castellana, a 800 m', valor: '$ 2.300', unidad: '$ 4.600 por kg', ganadora: false },
+];
+
+const PASOS: Array<[string, string]> = [
+  ['Busca el producto', 'Escribe como hablas: sin tildes o en plural también sirve, como «azucar» o «tomates». Elige tu barrio o usa tu ubicación solo si quieres.'],
+  ['Compara de verdad', 'Cada precio se convierte a precio por kilo, litro o unidad, para que la bolsa grande y la pequeña se puedan comparar.'],
+  ['Comparte lo que ves', 'Registra el precio de la etiqueta en menos de 15 segundos o confirma el de otra persona. Así la información se mantiene al día.'],
+];
+
+const CLAVES = [
+  { icono: <ShieldCheck aria-hidden="true" />, titulo: 'Estado visible', texto: '«Vigente» si varias personas lo respaldan; «con advertencia» si es muy distinto a lo habitual o hay reportes con otro precio.' },
+  { icono: <Users aria-hidden="true" />, titulo: 'Fuentes independientes', texto: 'Varias cuentas creadas a la vez cuentan como una sola. Un grupo no puede inflar ni hundir el precio de una tienda.' },
+  { icono: <Clock aria-hidden="true" />, titulo: 'Fecha de caducidad', texto: 'Los frescos pierden vigencia en días y los empacados en semanas. Un precio viejo nunca se muestra como actual.' },
+];
 
 const PREGUNTAS: Array<[string, string]> = [
   ['¿Necesito una cuenta para consultar precios?', 'No. Buscar y comparar es libre. La cuenta, con un seudónimo, solo se pide para registrar precios y confirmar los de otras personas.'],
@@ -24,270 +44,298 @@ const PREGUNTAS: Array<[string, string]> = [
   ['¿Funciona sin señal?', 'Sí. Si registras un precio sin conexión, se guarda en el teléfono y se envía solo cuando vuelve la señal, sin duplicarse.'],
 ];
 
-/** Las secciones posteriores a la secuencia aparecen al entrar en pantalla y se desvanecen al salir, como escenas. */
-function useRevelar() {
-  const raiz = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const elementos = raiz.current?.querySelectorAll<HTMLElement>('.revelar');
-    if (!elementos || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      elementos?.forEach((e) => e.classList.add('visible'));
-      return;
-    }
-    const io = new IntersectionObserver((entradas) => entradas.forEach((e) => e.target.classList.toggle('visible', e.isIntersecting)), { rootMargin: '-10% 0px -10% 0px' });
-    elementos.forEach((e) => io.observe(e));
-    return () => io.disconnect();
-  }, []);
-  return raiz;
+/** Franja de palabras que se desliza en horizontal con el desplazamiento vertical. */
+function Marquesina({ filas }: { filas: string[][] }) {
+  return (
+    <div className="marquesina" data-escena="paso" aria-hidden="true">
+      {filas.map((palabras, n) => (
+        <div key={n} className={`marquesina-fila marquesina-${n % 2 === 0 ? 'izq' : 'der'}`}>
+          {[...palabras, ...palabras].map((p, i) => (
+            <span key={i}>
+              {p}
+              <svg viewBox="0 0 24 24" className="marquesina-etiqueta">
+                <path d="M7 5h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7l-5-7z" />
+                <circle cx="7.5" cy="12" r="1.6" />
+              </svg>
+            </span>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
 }
 
-function Buscador() {
+export function Inicio() {
+  const raiz = useRef<HTMLDivElement>(null);
+  const lienzo = useRef<HTMLCanvasElement>(null);
+  const pintor = useRef<ReturnType<typeof crearPintorCarrito> | null>(null);
   const [texto, setTexto] = useState('');
+
+  useEffect(() => {
+    if (!lienzo.current) return;
+    const p = crearPintorCarrito(lienzo.current, matchMedia('(prefers-reduced-motion: reduce)').matches);
+    pintor.current = p;
+    return () => p.destruir();
+  }, []);
+  const alPintar = useCallback((el: HTMLElement, p: number) => {
+    if (el.classList.contains('escena-carrito')) pintor.current?.pintar(p);
+  }, []);
+  useEscenas(raiz, alPintar);
+
   const buscar = (e: FormEvent) => {
     e.preventDefault();
     ir('comparar', texto.trim() ? { q: texto.trim() } : undefined);
   };
-  return (
-    <>
-      <form className="buscador-heroe" role="search" onSubmit={buscar}>
-        <Search aria-hidden="true" />
-        <label htmlFor="busqueda-inicio" className="oculto-visual">
-          Producto a comparar
-        </label>
-        <input id="busqueda-inicio" type="search" autoComplete="off" placeholder="Arroz, huevos, aceite…" value={texto} onChange={(e) => setTexto(e.target.value)} />
-        <button className="boton boton-principal" type="submit">
-          Comparar
-        </button>
-      </form>
-      <div className="atajos">
-        <span>Lo más buscado:</span>
-        {ATAJOS.map((a) => (
-          <a key={a} className="chip" href={enlace('comparar', { q: a })}>
-            {a}
-          </a>
-        ))}
-      </div>
-    </>
-  );
-}
-
-/** Las cinco escenas que acompañan al carrito: lleno, los productos suben, vuelan, salen y queda vacío. */
-const ESCENAS: ReactNode[] = [
-  <div key="1" className="tramo-texto">
-    <h1 id="titulo-inicio">Sabe cuánto cuesta antes de salir de casa.</h1>
-    <p className="bajada">Precios de tiendas, minimercados y supermercados de Armenia, reportados por vecinos y confirmados por la comunidad.</p>
-    <Buscador />
-  </div>,
-  <div key="2" className="tramo-texto">
-    <h2>Lo grande y lo pequeño, por kilo.</h2>
-    <p className="bajada">Cada precio se convierte a precio por kilo, litro o unidad. Así la bolsa de 5 kg y la de 500 g se comparan de verdad.</p>
-    <div className="tramo-evidencia">
-      <EtiquetaPrecio valor="$ 21.900" porUnidad="$ 4.380 por kg" />
-      <span>Arroz blanco, bolsa de 5 kg</span>
-    </div>
-  </div>,
-  <div key="3" className="tramo-texto">
-    <h2>Precios que ven tus vecinos.</h2>
-    <p className="bajada">Personas de Armenia registran la etiqueta que ven en la tienda. Cada precio dice cuántas fuentes lo respaldan y cuándo se vio por última vez.</p>
-    <ul className="tramo-datos">
-      <li>
-        <Users aria-hidden="true" />3 fuentes
-      </li>
-      <li>
-        <BadgeCheck aria-hidden="true" />2 confirmaciones
-      </li>
-      <li>
-        <Clock aria-hidden="true" />
-        visto hace 2 días
-      </li>
-    </ul>
-  </div>,
-  <div key="4" className="tramo-texto">
-    <h2>Llena la canasta donde sale más barata.</h2>
-    <p className="bajada">Agrega tu lista de mercado y mira cuánto cuesta completa en cada tienda cercana, con lo que falta en cada una.</p>
-    <a className="boton boton-guadua" href={enlace('canasta')}>
-      <ShoppingBasket aria-hidden="true" />
-      Armar mi canasta
-    </a>
-  </div>,
-  <div key="5" className="tramo-texto">
-    <h2>Nadie paga por salir primero.</h2>
-    <p className="bajada">El orden lo pone la regla que tú eliges: precio por unidad, distancia o precio más desplazamiento.</p>
-    <div className="tramo-acciones">
-      <a className="boton boton-guadua" href={enlace('comparar')}>
-        <Search aria-hidden="true" />
-        Comparar precios
-      </a>
-      <a className="boton boton-secundario" href={enlace('tiendas')}>
-        <MapPinned aria-hidden="true" />
-        Ver tiendas
-      </a>
-    </div>
-  </div>,
-];
-
-export function Inicio() {
-  const resto = useRevelar();
 
   return (
-    <>
-      <SecuenciaCarrito etiqueta="Presentación de PrecioJusto" tramos={ESCENAS} />
-
-      <div className="landing-resto" ref={resto}>
-        <section className="seccion" aria-labelledby="titulo-pasos">
-          <div className="contenedor revelar">
-            <h2 id="titulo-pasos">Así funciona</h2>
-            <p className="introduccion">Tres pasos, pensados para hacerse con una mano mientras recorres la tienda.</p>
-            <ol className="pasos">
-              <li>
-                <h3>Busca el producto</h3>
-                <p>Escribe como hablas: sin tildes o en plural también sirve, como «azucar» o «tomates». Elige tu barrio o usa tu ubicación solo si quieres.</p>
-              </li>
-              <li>
-                <h3>Compara de verdad</h3>
-                <p>Cada precio se convierte a precio por kilo, litro o unidad, para que la bolsa grande y la pequeña se puedan comparar.</p>
-              </li>
-              <li>
-                <h3>Comparte lo que ves</h3>
-                <p>Registra el precio de la etiqueta en menos de 15 segundos o confirma el de otra persona. Así la información se mantiene al día.</p>
-              </li>
-            </ol>
-          </div>
-        </section>
-
-        <section className="seccion" aria-labelledby="titulo-confianza">
-          <div className="contenedor revelar">
-            <h2 id="titulo-confianza">Cada precio te dice cuánto confiar en él</h2>
-            <p className="introduccion">No hay estrellas ni puntajes opacos. Ves de dónde sale el dato y cuándo se vio por última vez.</p>
-            <div className="anatomia">
-              <article className="precio-ejemplo" aria-label="Ejemplo de un precio publicado">
-                <h3>Supermercado del barrio</h3>
-                <p className="lugar">Panela 500 g, barrio Granada</p>
-                <div className="fila-precio">
-                  <EtiquetaPrecio valor="$ 3.100" porUnidad="$ 6.200 por kg" />
-                  <EstadoPrecio estado="vigente" />
-                </div>
-                <div className="datos">
-                  <span className="dato">
-                    <Users aria-hidden="true" />3 fuentes
-                  </span>
-                  <span className="dato">
-                    <BadgeCheck aria-hidden="true" />2 confirmaciones
-                  </span>
-                  <span className="dato">
-                    <Clock aria-hidden="true" />
-                    visto hace 2 días
-                  </span>
-                </div>
-              </article>
-              <ul className="claves">
-                <li>
-                  <span className="icono">
-                    <ShieldCheck aria-hidden="true" />
-                  </span>
-                  <div>
-                    <h3>Estado visible</h3>
-                    <p>«Vigente» si varias personas lo respaldan; «con advertencia» si es muy distinto a lo habitual o hay reportes con otro precio.</p>
-                  </div>
-                </li>
-                <li>
-                  <span className="icono">
-                    <Users aria-hidden="true" />
-                  </span>
-                  <div>
-                    <h3>Fuentes independientes</h3>
-                    <p>Varias cuentas creadas a la vez cuentan como una sola. Un grupo no puede inflar ni hundir el precio de una tienda.</p>
-                  </div>
-                </li>
-                <li>
-                  <span className="icono">
-                    <Clock aria-hidden="true" />
-                  </span>
-                  <div>
-                    <h3>Fecha de caducidad</h3>
-                    <p>Los frescos pierden vigencia en días y los empacados en semanas. Un precio viejo nunca se muestra como actual.</p>
-                  </div>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        <section className="seccion" aria-labelledby="titulo-principios">
-          <div className="contenedor revelar">
-            <h2 id="titulo-principios">Neutral con las tiendas, discreto contigo</h2>
-            <div className="principios">
-              <article className="principio">
-                <Scale className="icono" aria-hidden="true" />
-                <h3>El orden no se vende</h3>
-                <p>La lista se ordena con una regla pública que tú eliges. La tienda de la esquina y la gran superficie compiten en las mismas condiciones.</p>
-                <ul>
-                  <li>El criterio de orden aparece siempre sobre los resultados.</li>
-                  <li>Las promociones nunca cambian la posición de un precio.</li>
-                </ul>
-              </article>
-              <article className="principio">
-                <Lock className="icono" aria-hidden="true" />
-                <h3>Lo mínimo sobre ti</h3>
-                <p>Para aportar basta un correo y un seudónimo, que es lo único que otros ven. Puedes ver tus datos o eliminar tu cuenta cuando quieras.</p>
-                <ul>
-                  <li>Tu ubicación no se guarda en ningún servidor.</li>
-                  <li>Tratamiento de datos según la Ley 1581 de 2012.</li>
-                </ul>
-              </article>
-            </div>
-          </div>
-        </section>
-
-        <section className="seccion" aria-labelledby="titulo-comercios">
-          <div className="contenedor revelar">
-            <div className="comercios">
-              <div>
-                <h2 id="titulo-comercios">¿Tienes una tienda en Armenia?</h2>
-                <p>Reclama tu establecimiento y publica tus precios y promociones. Gratis para un local; si un precio está mal, también puedes pedir la corrección sin cuenta.</p>
-                <a className="boton boton-principal" href={enlace('cuenta', { tipo: 'comercio' })}>
-                  <Store aria-hidden="true" />
-                  Crear cuenta de comercio
-                </a>
+    <div className="landing-escenas" ref={raiz}>
+      {/* Escena 1: el carrito. Lleno con la portada, los productos salen y quedan convertidos en precios por kilo. */}
+      <section className="escena-carrito" data-escena="fija" data-fases="0.26,0.62" aria-labelledby="titulo-inicio">
+        <div className="fijo">
+          <canvas ref={lienzo} aria-hidden="true" />
+          <div className="fase fase-a">
+            <p className="ceja">Armenia y el Quindío</p>
+            <h1 id="titulo-inicio" className="cartel">
+              Sabe cuánto cuesta antes de salir de casa.
+            </h1>
+            <div className="portada-cuerpo">
+              <p className="bajada">Precios de tiendas, minimercados y supermercados de Armenia, reportados por vecinos y confirmados por la comunidad.</p>
+              <form className="buscador-heroe" role="search" onSubmit={buscar} data-p-foco="0">
+                <Search aria-hidden="true" />
+                <label htmlFor="busqueda-inicio" className="oculto-visual">
+                  Producto a comparar
+                </label>
+                <input id="busqueda-inicio" type="search" autoComplete="off" placeholder="Arroz, huevos, aceite…" value={texto} onChange={(e) => setTexto(e.target.value)} />
+                <button className="boton boton-principal" type="submit">
+                  Comparar
+                </button>
+              </form>
+              <div className="atajos" data-p-foco="0">
+                <span>Lo más buscado:</span>
+                {ATAJOS.map((a) => (
+                  <a key={a} className="chip" href={enlace('comparar', { q: a })}>
+                    {a}
+                  </a>
+                ))}
               </div>
-              <ul className="lista-comercio">
+              <ul className="garantia">
                 <li>
                   <CircleCheck aria-hidden="true" />
-                  Un moderador verifica que el negocio es tuyo
+                  Consultar no requiere cuenta
                 </li>
                 <li>
-                  <CircleCheck aria-hidden="true" />
-                  Tu precio oficial se ve de inmediato en la comparación
+                  <EyeOff aria-hidden="true" />
+                  No guardamos tu ubicación
                 </li>
                 <li>
-                  <CircleCheck aria-hidden="true" />
-                  Promociones en un bloque aparte: nunca compran un mejor puesto
+                  <Scale aria-hidden="true" />
+                  Nadie paga por salir primero
                 </li>
               </ul>
             </div>
           </div>
-        </section>
 
-        <div className="revelar">
-          <SeccionPlanes />
-        </div>
+          <div className="fase fase-b">
+            <p className="cartel cartel-b">Compara por kilo o por litro, sin trucos de tamaño.</p>
+          </div>
 
-        <section className="seccion" aria-labelledby="titulo-preguntas">
-          <div className="contenedor revelar">
-            <h2 id="titulo-preguntas">Preguntas frecuentes</h2>
-            <div className="preguntas">
-              {PREGUNTAS.map(([p, r]) => (
-                <details key={p}>
-                  <summary>
-                    {p}
-                    <Plus aria-hidden="true" />
-                  </summary>
-                  <p>{r}</p>
-                </details>
+          <figure className="fase fase-c estante" aria-label="Ejemplo: arroz comparado por kilo en tres tiendas">
+            <figcaption className="estante-titulo">
+              <strong className="cartel">Arroz blanco</strong>
+              <span>Ordenado por precio por kg</span>
+            </figcaption>
+            <div className="estante-filas">
+              {ESTANTE.map((e, i) => (
+                <div key={e.tienda} className={`estante-fila${e.ganadora ? ' ganadora' : ''}`} style={{ '--i': i } as CSSProperties}>
+                  <div>
+                    <div className="tienda">
+                      {e.tienda}
+                      {e.ganadora && <span className="insignia-ganadora">Más barato por kilo</span>}
+                    </div>
+                    <div className="barrio">{e.barrio}</div>
+                  </div>
+                  <EtiquetaPrecio valor={e.valor} porUnidad={e.unidad} />
+                </div>
               ))}
             </div>
+            <p className="estante-pie">Ejemplo ilustrativo: presentaciones de 1 kg, 5 kg y 500 g.</p>
+          </figure>
+
+          <p className="pista-desliza" aria-hidden="true">
+            Desliza
+          </p>
+          <div className="avance" aria-hidden="true" />
+        </div>
+      </section>
+
+      <Marquesina filas={[['arroz', 'panela', 'huevos', 'aceite', 'tomate', 'café', 'leche'], ['por kilo', 'por litro', 'por unidad', 'cerca de ti']]} />
+
+      {/* Escena 2: los tres pasos pasan en horizontal mientras se baja. */}
+      <section className="escena-pasos" data-escena="fija" aria-labelledby="titulo-pasos">
+        <div className="fijo">
+          <div className="pista" data-pista>
+            <div className="lamina lamina-intro">
+              <h2 id="titulo-pasos" className="cartel">
+                Así funciona
+              </h2>
+              <p className="bajada">Tres pasos, pensados para hacerse con una mano mientras recorres la tienda.</p>
+            </div>
+            <ol className="pasos-cartel">
+              {PASOS.map(([titulo, detalle], i) => (
+                <li key={titulo} className="lamina">
+                  <span className="numero" aria-hidden="true">
+                    {i + 1}
+                  </span>
+                  <h3>{titulo}</h3>
+                  <p>{detalle}</p>
+                </li>
+              ))}
+            </ol>
           </div>
-        </section>
+          <div className="avance" aria-hidden="true" />
+        </div>
+      </section>
+
+      {/* Escena 3: la anatomía de un precio; cada clave se enciende sobre la parte del precio que explica. */}
+      <section className="escena-confianza" data-escena="fija" data-fases="0.36,0.68" aria-labelledby="titulo-confianza">
+        <div className="fijo">
+          <div className="marco confianza">
+            <div className="confianza-texto">
+              <h2 id="titulo-confianza" className="cartel cartel-m">
+                Cada precio te dice cuánto confiar en él
+              </h2>
+              <p className="bajada">No hay estrellas ni puntajes opacos. Ves de dónde sale el dato y cuándo se vio por última vez.</p>
+              <ul className="claves">
+                {CLAVES.map((c) => (
+                  <li key={c.titulo}>
+                    <span className="icono">{c.icono}</span>
+                    <div>
+                      <h3>{c.titulo}</h3>
+                      <p>{c.texto}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <article className="precio-ejemplo" aria-label="Ejemplo de un precio publicado">
+              <h3>Supermercado del barrio</h3>
+              <p className="lugar">Panela 500 g, barrio Granada</p>
+              <div className="fila-precio">
+                <EtiquetaPrecio valor="$ 3.100" porUnidad="$ 6.200 por kg" />
+                <span className="marca-clave clave-0">
+                  <EstadoPrecio estado="vigente" />
+                </span>
+              </div>
+              <div className="datos">
+                <span className="dato marca-clave clave-1">
+                  <Users aria-hidden="true" />3 fuentes
+                </span>
+                <span className="dato marca-clave clave-1">
+                  <BadgeCheck aria-hidden="true" />2 confirmaciones
+                </span>
+                <span className="dato marca-clave clave-2">
+                  <Clock aria-hidden="true" />
+                  visto hace 2 días
+                </span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      {/* Escena 4: el título se arma desde los dos lados y los principios entran cruzados. */}
+      <section className="escena-principios" data-escena="paso" aria-labelledby="titulo-principios">
+        <div className="marco">
+          <h2 id="titulo-principios" className="cartel cartel-m partido">
+            <span className="de-izq">Neutral con las tiendas,</span> <span className="de-der">discreto contigo</span>
+          </h2>
+          <div className="principios">
+            <article className="principio de-izq">
+              <Scale className="icono" aria-hidden="true" />
+              <h3>El orden no se vende</h3>
+              <p>La lista se ordena con una regla pública que tú eliges. La tienda de la esquina y la gran superficie compiten en las mismas condiciones.</p>
+              <ul>
+                <li>El criterio de orden aparece siempre sobre los resultados.</li>
+                <li>Las promociones nunca cambian la posición de un precio.</li>
+              </ul>
+            </article>
+            <article className="principio de-der">
+              <Lock className="icono" aria-hidden="true" />
+              <h3>Lo mínimo sobre ti</h3>
+              <p>Para aportar basta un correo y un seudónimo, que es lo único que otros ven. Puedes ver tus datos o eliminar tu cuenta cuando quieras.</p>
+              <ul>
+                <li>Tu ubicación no se guarda en ningún servidor.</li>
+                <li>Tratamiento de datos según la Ley 1581 de 2012.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <Marquesina filas={[['tiendas de barrio', 'minimercados', 'supermercados'], ['Armenia', 'Quindío', 'Armenia', 'Quindío']]} />
+
+      {/* Escena 5: comercios. */}
+      <section className="escena-comercios" data-escena="paso" aria-labelledby="titulo-comercios">
+        <div className="marco comercios-cartel">
+          <div>
+            <h2 id="titulo-comercios" className="cartel cartel-m">
+              ¿Tienes una tienda en Armenia?
+            </h2>
+            <p className="bajada">Reclama tu establecimiento y publica tus precios y promociones. Gratis para un local; si un precio está mal, también puedes pedir la corrección sin cuenta.</p>
+            <a className="boton boton-principal" href={enlace('cuenta', { tipo: 'comercio' })}>
+              <Store aria-hidden="true" />
+              Crear cuenta de comercio
+            </a>
+          </div>
+          <ul className="lista-comercio">
+            <li>
+              <CircleCheck aria-hidden="true" />
+              Un moderador verifica que el negocio es tuyo
+            </li>
+            <li>
+              <CircleCheck aria-hidden="true" />
+              Tu precio oficial se ve de inmediato en la comparación
+            </li>
+            <li>
+              <CircleCheck aria-hidden="true" />
+              Promociones en un bloque aparte: nunca compran un mejor puesto
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <div className="escena-planes revelar">
+        <SeccionPlanes />
       </div>
-    </>
+
+      {/* Escena 6: preguntas. El título queda fijo mientras pasan las respuestas. */}
+      <section className="escena-preguntas" aria-labelledby="titulo-preguntas">
+        <div className="marco preguntas-cartel">
+          <h2 id="titulo-preguntas" className="cartel cartel-m">
+            Preguntas frecuentes
+          </h2>
+          <div className="preguntas">
+            {PREGUNTAS.map(([p, r]) => (
+              <details key={p} className="revelar">
+                <summary>
+                  {p}
+                  <Plus aria-hidden="true" />
+                </summary>
+                <p>{r}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <nav className="dock" aria-label="Accesos rápidos">
+        <a href={enlace('comparar')} aria-label="Buscar y comparar precios">
+          <Search aria-hidden="true" />
+        </a>
+        <a href={enlace('canasta')} aria-label="Armar mi canasta">
+          <ShoppingBasket aria-hidden="true" />
+        </a>
+      </nav>
+    </div>
   );
 }
