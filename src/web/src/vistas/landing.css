@@ -965,6 +965,13 @@ html.en-landing body {
   .fase-a .atajos {
     margin-top: 0.6rem;
   }
+  /* En el teléfono la portada deja solo lo esencial (título, texto y buscador) para que el carrito se vea.
+     Las garantías se repiten más abajo, en los principios y en las preguntas. */
+  .fase-a .ceja,
+  .fase-a .atajos,
+  .fase-a .garantia {
+    display: none;
+  }
   .fase-a .atajos .chip:nth-of-type(n + 4) {
     display: none;
   }

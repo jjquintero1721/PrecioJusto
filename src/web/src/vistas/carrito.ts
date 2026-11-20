@@ -18,18 +18,17 @@ const ESCRITORIO: Punto[] = [
 ];
 // En el teléfono el carrito queda completo entre el texto y la barra inferior (que ocupa el último 8 % del alto).
 const TELEFONO: Punto[] = [
-  [0, 0.5, 0.79, 0.25],
-  [0.24, 0.5, 0.79, 0.25],
+  [0, 0.5, 0.72, 0.32],
+  [0.24, 0.5, 0.72, 0.32],
   [0.36, 0.5, 0.6, 0.46],
   [0.58, 0.5, 0.6, 0.46],
   [0.7, 0.5, 0.79, 0.28],
   [1, 0.5, 0.79, 0.28],
 ];
-// Teléfonos bajitos: no hay espacio bajo el texto; el carrito entra desde abajo cuando la portada se va
-// y vuelve a salir cuando aparece el estante.
+// Teléfonos bajitos: bajo el estante no hay espacio; el carrito sale por abajo cuando aparece.
 const TELEFONO_CORTO: Punto[] = [
-  [0, 0.5, 1.3, 0.25],
-  [0.22, 0.5, 1.3, 0.25],
+  [0, 0.5, 0.72, 0.32],
+  [0.24, 0.5, 0.72, 0.32],
   [0.36, 0.5, 0.6, 0.46],
   [0.58, 0.5, 0.6, 0.46],
   [0.7, 0.5, 1.3, 0.28],
