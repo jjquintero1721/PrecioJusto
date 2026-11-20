@@ -16,13 +16,24 @@ const ESCRITORIO: Punto[] = [
   [0.7, 0.68, 0.62, 0.76],
   [1, 0.68, 0.62, 0.76],
 ];
+// En el teléfono el carrito queda completo entre el texto y la barra inferior (que ocupa el último 8 % del alto).
 const TELEFONO: Punto[] = [
-  [0, 0.5, 0.9, 0.3],
-  [0.24, 0.5, 0.9, 0.3],
-  [0.36, 0.5, 0.62, 0.5],
-  [0.58, 0.5, 0.62, 0.5],
-  [0.7, 0.5, 0.8, 0.36],
-  [1, 0.5, 0.8, 0.36],
+  [0, 0.5, 0.79, 0.25],
+  [0.24, 0.5, 0.79, 0.25],
+  [0.36, 0.5, 0.6, 0.46],
+  [0.58, 0.5, 0.6, 0.46],
+  [0.7, 0.5, 0.79, 0.28],
+  [1, 0.5, 0.79, 0.28],
+];
+// Teléfonos bajitos: no hay espacio bajo el texto; el carrito entra desde abajo cuando la portada se va
+// y vuelve a salir cuando aparece el estante.
+const TELEFONO_CORTO: Punto[] = [
+  [0, 0.5, 1.3, 0.25],
+  [0.22, 0.5, 1.3, 0.25],
+  [0.36, 0.5, 0.6, 0.46],
+  [0.58, 0.5, 0.6, 0.46],
+  [0.7, 0.5, 1.3, 0.28],
+  [1, 0.5, 1.3, 0.28],
 ];
 
 const suave = (t: number) => t * t * (3 - 2 * t);
@@ -74,7 +85,7 @@ export function crearPintorCarrito(cv: HTMLCanvasElement, soloPrimero: boolean) 
     const im = cercana(Math.round(p * (CUADROS - 1)));
     if (!im) return;
     const horizontal = W > H * 1.1;
-    const [fx, fy, fa] = ubicar(horizontal ? ESCRITORIO : TELEFONO, p);
+    const [fx, fy, fa] = ubicar(horizontal ? ESCRITORIO : H / W < 2 ? TELEFONO_CORTO : TELEFONO, p);
     const escala = Math.min((H * fa) / im.height, (W * (horizontal ? 0.95 : 1.8)) / im.width);
     const ancho = im.width * escala;
     const alto = im.height * escala;

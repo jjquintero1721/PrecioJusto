@@ -1,4 +1,4 @@
-import { BadgeCheck, CircleCheck, Clock, EyeOff, Lock, Plus, Scale, Search, ShieldCheck, ShoppingBasket, Store, Users } from 'lucide-react';
+import { BadgeCheck, CircleCheck, Clock, EyeOff, Lock, Plus, Scale, Search, ShieldCheck, Store, Users } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { EstadoPrecio, EtiquetaPrecio } from '../componentes';
 import { enlace, ir } from '../rutas';
@@ -328,14 +328,6 @@ export function Inicio() {
         </div>
       </section>
 
-      <nav className="dock" aria-label="Accesos rápidos">
-        <a href={enlace('comparar')} aria-label="Buscar y comparar precios">
-          <Search aria-hidden="true" />
-        </a>
-        <a href={enlace('canasta')} aria-label="Armar mi canasta">
-          <ShoppingBasket aria-hidden="true" />
-        </a>
-      </nav>
     </div>
   );
 }
