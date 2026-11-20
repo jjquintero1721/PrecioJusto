@@ -297,12 +297,22 @@ svg.icono-linea {
   gap: 0.4rem;
 }
 .medios li {
-  padding: 0.3rem 0.7rem;
-  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
   border: 1px solid var(--borde);
+  background: var(--superficie-2);
   font-size: var(--t-xs);
   font-weight: 800;
   color: var(--tinta-2);
+}
+.medios li svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--hoja);
 }
 .datos-prueba {
   font-size: var(--t-s);
