@@ -74,6 +74,7 @@ export function Comparar({ consultaInicial = '' }: { consultaInicial?: string })
   const [correccion, setCorreccion] = useState<PrecioComparado | null>(null);
   const [denuncia, setDenuncia] = useState<PrecioComparado | null>(null);
   const [historial, setHistorial] = useState<PrecioComparado | null>(null);
+  const [detalle, setDetalle] = useState<PrecioComparado | null>(null);
   const [recarga, setRecarga] = useState(0);
   const [descuentos, setDescuentos] = useState(false);
 
@@ -317,11 +318,7 @@ export function Comparar({ consultaInicial = '' }: { consultaInicial?: string })
                         p={i}
                         puesto={paginado.desde + n + 1}
                         primero={paginado.desde + n === 0 ? PRIMERO[datos.criterio.codigo] : null}
-                        puedeVotar={s?.usuario.rol === 'reportante'}
-                        votar={votar}
-                        denunciar={denunciar}
-                        corregir={setCorreccion}
-                        verHistorial={setHistorial}
+                        verMas={setDetalle}
                       />
                     ))}
                   </ol>
@@ -358,6 +355,15 @@ export function Comparar({ consultaInicial = '' }: { consultaInicial?: string })
           producto: { id: producto.id, nombre: producto.nombre },
         }}
       />
+      <DetallePrecio
+        p={detalle}
+        cerrar={() => setDetalle(null)}
+        puedeVotar={s?.usuario.rol === 'reportante'}
+        votar={votar}
+        denunciar={denunciar}
+        corregir={setCorreccion}
+        verHistorial={setHistorial}
+      />
       <Historial
         abierto={historial !== null}
         cerrar={() => setHistorial(null)}
@@ -369,30 +375,10 @@ export function Comparar({ consultaInicial = '' }: { consultaInicial?: string })
   );
 }
 
-function Resultado({
-  p,
-  puesto,
-  primero,
-  puedeVotar,
-  votar,
-  denunciar,
-  corregir,
-  verHistorial,
-}: {
-  p: PrecioComparado;
-  puesto: number;
-  primero: string | null;
-  puedeVotar: boolean;
-  votar: (p: PrecioComparado, t: 'confirma' | 'refuta') => Promise<void>;
-  denunciar: (p: PrecioComparado) => Promise<void>;
-  corregir: (p: PrecioComparado) => void;
-  verHistorial: (p: PrecioComparado) => void;
-}) {
+/** Tarjeta compacta: lo que decide la compra (tienda, precio, precio por unidad y estado); el resto va en «Más información». */
+function Resultado({ p, puesto, primero, verMas }: { p: PrecioComparado; puesto: number; primero: string | null; verMas: (p: PrecioComparado) => void }) {
   const e = p.establecimiento;
-  // La explicación de la API llega como frases separadas; se muestran como datos sueltos.
-  const datos = p.explicacion.split(' · ').filter(Boolean);
-  // Un precio oficial lo publica el propio comercio verificado: no se vota ni se denuncia como un reporte (ADR-0012).
-  const oficial = p.origen === 'oficial';
+  const antiguedad = p.explicacion.split(' · ').find((d) => /hace/.test(d));
   return (
     <li className={`precio-item${primero ? ' mejor' : ''}`}>
       <span className="puesto" aria-hidden="true">
@@ -403,22 +389,21 @@ function Resultado({
           <h3>{e.nombre}</h3>
           <span className="tipo">
             <Store aria-hidden="true" />
-            {TIPOS[e.tipo] ?? 'Comercio'}
-            {e.barrio && `, ${e.barrio}`}
+            {e.barrio ?? TIPOS[e.tipo] ?? 'Comercio'}
             {p.distanciaM !== null && `, ${distancia(p.distanciaM)}`}
           </span>
         </div>
-        <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+        <div className="insignias">
           {primero && (
             <span className="etiqueta-mejor">
               <Trophy aria-hidden="true" />
               {primero}
             </span>
           )}
-          {oficial && (
+          {p.origen === 'oficial' && (
             <span className="etiqueta-oficial">
               <BadgeCheck aria-hidden="true" />
-              Precio del comercio
+              Del comercio
             </span>
           )}
           <EstadoPrecio estado={p.estado} />
@@ -426,59 +411,132 @@ function Resultado({
       </div>
       <div className="cuerpo" style={{ gridColumn: 2 }}>
         <EtiquetaPrecio valor={pesos.format(p.valorCop)} porUnidad={`${pesos.format(p.precioUnidad)} por ${p.unidadBase}`} apagada={p.estado !== 'vigente'} />
-        <span className="presentacion">{p.presentacion.descripcion}</span>
+        <span className="presentacion">
+          {p.presentacion.descripcion}
+          {antiguedad && <span className="antiguedad">{antiguedad}</span>}
+        </span>
         {p.promocionAplicada && (
           <span className="promo-aplicada">
             <Percent aria-hidden="true" />
-            Con {p.promocionAplicada.descripcion.toLowerCase()}: {pesos.format(p.promocionAplicada.valorConPromocionCop)} (precio regular {pesos.format(p.promocionAplicada.valorRegularCop)})
-          </span>
-        )}
-      </div>
-      <div className="datos">
-        {datos.map((d) => (
-          <span key={d} className="dato">
-            {iconoDato(d)}
-            {d}
-          </span>
-        ))}
-        {p.confirmaciones > 0 && (
-          <span className="dato">
-            <ThumbsUp aria-hidden="true" />
-            {p.confirmaciones} {p.confirmaciones === 1 ? 'confirmación' : 'confirmaciones'}
+            Con {p.promocionAplicada.descripcion.toLowerCase()}
           </span>
         )}
       </div>
       <div className="acciones">
-        {puedeVotar && !oficial && (
-          <>
-            <button type="button" className="boton boton-fantasma" onClick={() => void votar(p, 'confirma')} aria-label={`Lo vi igual en ${e.nombre}`}>
-              <ThumbsUp aria-hidden="true" />
-              Lo vi igual
-            </button>
-            <button type="button" className="boton boton-fantasma" onClick={() => void votar(p, 'refuta')} aria-label={`Ya no es así en ${e.nombre}`}>
-              <ThumbsDown aria-hidden="true" />
-              Ya no es así
-            </button>
-          </>
-        )}
-        <button type="button" className="boton boton-fantasma" onClick={() => verHistorial(p)} aria-label={`Historial del precio en ${e.nombre}`}>
-          <History aria-hidden="true" />
-          Historial
+        <button type="button" className="boton boton-secundario" onClick={() => verMas(p)} aria-label={`Más información del precio en ${e.nombre}`}>
+          <Info aria-hidden="true" />
+          Más información
         </button>
-        {!oficial && (
-          <>
-            <button type="button" className="boton boton-fantasma" onClick={() => void denunciar(p)} aria-label={`Reportar error en el precio de ${e.nombre}`}>
-              <Flag aria-hidden="true" />
-              Reportar error
-            </button>
-            <button type="button" className="boton boton-fantasma" onClick={() => corregir(p)} aria-label={`Soy el comercio ${e.nombre}`}>
-              <Store aria-hidden="true" />
-              Soy el comercio
-            </button>
-          </>
-        )}
       </div>
     </li>
+  );
+}
+
+/** Detalle de un precio: por qué se confía en él, de dónde viene y las acciones sobre él. */
+function DetallePrecio({
+  p,
+  cerrar,
+  puedeVotar,
+  votar,
+  denunciar,
+  corregir,
+  verHistorial,
+}: {
+  p: PrecioComparado | null;
+  cerrar: () => void;
+  puedeVotar: boolean;
+  votar: (p: PrecioComparado, t: 'confirma' | 'refuta') => Promise<void>;
+  denunciar: (p: PrecioComparado) => Promise<void>;
+  corregir: (p: PrecioComparado) => void;
+  verHistorial: (p: PrecioComparado) => void;
+}) {
+  const datos = p ? p.explicacion.split(' · ').filter(Boolean) : [];
+  // Un precio oficial lo publica el propio comercio verificado: no se vota ni se denuncia como un reporte (ADR-0012).
+  const oficial = p?.origen === 'oficial';
+  const luego = (accion: () => void) => () => {
+    cerrar();
+    accion();
+  };
+  return (
+    <Dialogo abierto={p !== null} titulo={p?.establecimiento.nombre ?? ''} cerrar={cerrar} clase="dialogo-detalle">
+      {p && (
+        <div className="detalle-precio">
+          <div className="detalle-cabecera">
+            <EtiquetaPrecio valor={pesos.format(p.valorCop)} porUnidad={`${pesos.format(p.precioUnidad)} por ${p.unidadBase}`} apagada={p.estado !== 'vigente'} />
+            <EstadoPrecio estado={p.estado} />
+          </div>
+          <dl className="detalle-datos">
+            <dt>Producto</dt>
+            <dd>{p.presentacion.descripcion}</dd>
+            <dt>Tienda</dt>
+            <dd>
+              {TIPOS[p.establecimiento.tipo] ?? 'Comercio'}
+              {p.establecimiento.barrio && `, ${p.establecimiento.barrio}`}
+              {p.establecimiento.direccion && ` · ${p.establecimiento.direccion}`}
+              {p.distanciaM !== null && ` · ${distancia(p.distanciaM)}`}
+            </dd>
+            <dt>Origen</dt>
+            <dd>{oficial ? 'Publicado por el comercio verificado' : p.origen === 'sintetico' ? 'Dato de demostración' : 'Reportado por la comunidad'}</dd>
+            {p.promocionAplicada && (
+              <>
+                <dt>Promoción</dt>
+                <dd>
+                  {p.promocionAplicada.descripcion}: {pesos.format(p.promocionAplicada.valorConPromocionCop)} (precio regular {pesos.format(p.promocionAplicada.valorRegularCop)})
+                </dd>
+              </>
+            )}
+          </dl>
+          <div>
+            <h3 className="detalle-subtitulo">Por qué lo mostramos así</h3>
+            <ul className="detalle-razones">
+              {datos.map((d) => (
+                <li key={d}>
+                  {iconoDato(d)}
+                  {d}
+                </li>
+              ))}
+              {p.confirmaciones > 0 && (
+                <li>
+                  <ThumbsUp aria-hidden="true" />
+                  {p.confirmaciones} {p.confirmaciones === 1 ? 'confirmación' : 'confirmaciones'}
+                </li>
+              )}
+            </ul>
+          </div>
+          {puedeVotar && !oficial && (
+            <div className="detalle-acciones">
+              <span className="detalle-subtitulo">¿Estuviste en la tienda?</span>
+              <button type="button" className="boton boton-secundario" onClick={luego(() => void votar(p, 'confirma'))} aria-label={`Lo vi igual en ${p.establecimiento.nombre}`}>
+                <ThumbsUp aria-hidden="true" />
+                Lo vi igual
+              </button>
+              <button type="button" className="boton boton-secundario" onClick={luego(() => void votar(p, 'refuta'))} aria-label={`Ya no es así en ${p.establecimiento.nombre}`}>
+                <ThumbsDown aria-hidden="true" />
+                Ya no es así
+              </button>
+            </div>
+          )}
+          <div className="detalle-acciones">
+            <button type="button" className="boton boton-fantasma" onClick={luego(() => verHistorial(p))} aria-label={`Historial del precio en ${p.establecimiento.nombre}`}>
+              <History aria-hidden="true" />
+              Historial
+            </button>
+            {!oficial && (
+              <>
+                <button type="button" className="boton boton-fantasma" onClick={luego(() => void denunciar(p))} aria-label={`Reportar error en el precio de ${p.establecimiento.nombre}`}>
+                  <Flag aria-hidden="true" />
+                  Reportar error
+                </button>
+                <button type="button" className="boton boton-fantasma" onClick={luego(() => corregir(p))} aria-label={`Soy el comercio ${p.establecimiento.nombre}`}>
+                  <Store aria-hidden="true" />
+                  Soy el comercio
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+    </Dialogo>
   );
 }
 
