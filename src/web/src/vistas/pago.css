@@ -446,13 +446,14 @@ svg.icono-linea {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: #ffffff;
+  background: var(--oro-texto);
   transition: transform 0.2s var(--curva);
 }
 .interruptor input:checked {
   background: var(--hoja);
 }
 .interruptor input:checked::after {
+  background: var(--carbon);
   transform: translateX(20px);
 }
 .interruptor input:focus-visible {

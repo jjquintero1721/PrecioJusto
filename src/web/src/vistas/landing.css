@@ -57,10 +57,6 @@
   font-family: var(--f-texto);
   color: var(--tinta);
 }
-html.en-landing,
-html.en-landing body {
-  background: #12372a;
-}
 .tema-escenario .contenedor {
   width: min(100% - 2 * var(--margen), 1440px);
 }
@@ -176,8 +172,19 @@ html.en-landing body {
   background: color-mix(in srgb, var(--carbon) 92%, transparent);
   border-top: var(--punteado);
 }
+.nav-movil.tema-escenario {
+  grid-auto-columns: minmax(0, 1fr);
+}
 .nav-movil.tema-escenario a {
+  padding-inline: 2px;
   color: var(--oro-tenue);
+  font-size: 0.68rem;
+  text-align: center;
+}
+/* Con siete secciones (moderador) las etiquetas se achican para no partir palabras. */
+.nav-movil.tema-escenario:has(a:nth-child(7)) a {
+  font-size: 0.6rem;
+  letter-spacing: -0.01em;
 }
 .nav-movil.tema-escenario a[aria-current='page'] {
   color: var(--oro);
@@ -1084,6 +1091,92 @@ html.en-landing body {
     transform: none;
     transition: none;
   }
+}
+
+/* ───────── Páginas de la aplicación: el mismo escenario de la landing ───────── */
+.app-principal.tema-escenario {
+  width: min(100% - 2 * var(--margen), 1440px);
+}
+.barra.tema-escenario .nav-escritorio a[aria-current='page'] {
+  background: var(--oro);
+  color: var(--carbon);
+  box-shadow: none;
+}
+.app-principal h1 {
+  font-family: 'Cartel', var(--f-titulo);
+  font-stretch: 75%;
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: clamp(2.1rem, 1rem + 3.2vw, 4rem);
+  line-height: 0.88;
+  letter-spacing: -0.01em;
+  color: var(--oro);
+}
+.app-principal h2,
+.app-principal h3 {
+  color: var(--oro);
+}
+.panel {
+  border: 0;
+  background: var(--tarjeta);
+}
+/* Campos en píldora, como el buscador de la portada; las áreas de texto conservan la tarjeta de 6 px. */
+.tema-escenario .entrada,
+.tema-escenario .campo input:not([type='checkbox']):not([type='radio']):not([type='file']),
+.tema-escenario .campo select {
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  padding-right: 1.15rem;
+  background: var(--tarjeta);
+}
+.tema-escenario .campo textarea {
+  border: 1px solid var(--linea);
+  background: var(--tarjeta);
+}
+.tema-escenario .entrada::placeholder,
+.tema-escenario .campo input::placeholder,
+.tema-escenario .campo textarea::placeholder {
+  color: var(--oro-tenue);
+}
+.tema-escenario .entrada:focus,
+.tema-escenario .campo input:focus,
+.tema-escenario .campo select:focus,
+.tema-escenario .campo textarea:focus {
+  border-color: var(--oro);
+  box-shadow: 0 0 0 3px rgb(243 200 69 / 0.35);
+}
+.tema-escenario .casilla input {
+  accent-color: var(--oro);
+}
+/* Controles segmentados en píldora. */
+.tema-escenario .segmentado {
+  border-radius: 999px;
+  background: var(--tarjeta);
+}
+.tema-escenario .segmentado label {
+  border-radius: 999px;
+  justify-content: center;
+  color: var(--oro-tenue);
+}
+.tema-escenario .segmentado label:has(input:checked) {
+  background: var(--oro);
+  color: var(--carbon);
+  box-shadow: none;
+}
+.tema-escenario .boton-fantasma {
+  color: var(--oro);
+}
+.tema-escenario .boton-fantasma:hover {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--oro);
+}
+.tema-escenario .chip[aria-pressed='true'] {
+  background: var(--oro);
+  border-color: var(--oro);
+  color: var(--carbon);
+}
+dialog {
+  border-radius: 6px;
 }
 
 /* ───────── Transición de la landing a comparar, canasta, tiendas, mi comercio y mi cuenta ───────── */

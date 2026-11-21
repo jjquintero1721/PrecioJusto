@@ -53,12 +53,9 @@ export function App() {
     ...(s?.usuario.rol === 'moderador' ? ([['moderacion', 'Moderación', <Gavel key="i" aria-hidden="true" />]] as Array<[Vista, string, ReactNode]>) : []),
   ];
   const actual = (v: Vista) => (ruta.vista === v ? 'page' : undefined);
-  // La landing usa el escenario oscuro: también la barra, el pie y el fondo del documento.
+  // Todas las páginas comparten el escenario de la landing: barra, pie y fondo.
   const escenario = ruta.vista === 'inicio';
-  const tema = escenario ? ' tema-escenario' : '';
-  useEffect(() => {
-    document.documentElement.classList.toggle('en-landing', escenario);
-  }, [escenario]);
+  const tema = ' tema-escenario';
 
   return (
     <>
@@ -79,7 +76,7 @@ export function App() {
         </div>
       </header>
 
-      <main id="contenido" tabIndex={-1} className={escenario ? 'landing tema-escenario' : 'app-principal contenedor'}>
+      <main id="contenido" tabIndex={-1} className={escenario ? 'landing tema-escenario' : 'app-principal contenedor tema-escenario'}>
         <div role="status" aria-live="polite" className={anuncio ? 'aviso exito anuncio-global' : 'oculto-visual'}>
           {anuncio}
         </div>
@@ -129,13 +126,11 @@ export function App() {
             <p>Seminario Nuclear 4, Ingeniería de Software. Corporación Universitaria Empresarial Alexander von Humboldt, 2026.</p>
           </div>
         </div>
-        {escenario && (
-          <div className="contenedor pie-firma-caja">
-            <p className="pie-firma" aria-hidden="true">
-              PrecioJusto
-            </p>
-          </div>
-        )}
+        <div className="contenedor pie-firma-caja">
+          <p className="pie-firma" aria-hidden="true">
+            PrecioJusto
+          </p>
+        </div>
       </footer>
 
       <nav className={`nav-movil${tema}`} aria-label="Secciones (móvil)">

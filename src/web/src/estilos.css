@@ -1,45 +1,46 @@
 /*
- * Sistema de diseño de PrecioJusto. Tema: la etiqueta de precio de la góndola en el Eje Cafetero.
- * Contrastes verificados ≥ 4,5:1 para texto (WCAG 2.2 AA). Modo oscuro automático.
+ * Sistema de diseño de PrecioJusto: cartel en movimiento sobre el verde cordillera del Quindío.
+ * Monocromo verde con un solo acento (el oro de la guadua, el de la etiqueta de precio), una sola familia
+ * (Bricolage; condensada y en mayúsculas para los títulos de cartel), controles en píldora, tarjetas planas
+ * de 6 px, divisores punteados y sin sombras. Contrastes verificados ≥ 4,5:1 para texto (WCAG 2.2 AA).
  */
 @import '@fontsource-variable/bricolage-grotesque';
-@import '@fontsource-variable/atkinson-hyperlegible-next';
-
-/* Las cifras del texto usan Bricolage: el cero tachado de Atkinson parece «Ø» en precios y distancias. */
-@font-face {
-  font-family: 'Cifras';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 200 800;
-  src: url('@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2') format('woff2-variations');
-  unicode-range: U+0030-0039;
-}
 
 /* ───────────────────────── Tokens ───────────────────────── */
 :root {
-  --cordillera: #12372a;
-  --cordillera-2: #1d4d3b;
-  --hoja: #256b42;
-  --hoja-suave: #e2f1e7;
+  --lienzo: #12372a;
+  --tarjeta: #0b281e;
+  --carbon: #061a12;
+  --linea: #2a5f49;
+  --oro: #f3c845;
+  --oro-texto: #f1dc96;
+  --oro-tenue: #cbb877;
+  --punteado: 1px dotted var(--oro);
+  --margen: clamp(1rem, 4vw, 4rem);
+
+  --cordillera: var(--oro);
+  --cordillera-2: #f7d66e;
+  --hoja: var(--oro);
+  --hoja-suave: #0f3024;
   --guadua: #f3c845;
-  --guadua-oscura: #c99a12;
-  --guadua-suave: #fdf3d2;
-  --niebla: #f4f7f5;
-  --superficie: #ffffff;
-  --superficie-2: #eaf0ec;
-  --tinta: #15211b;
-  --tinta-2: #3f4d45;
-  --tinta-3: #5b6a62;
-  --borde: #cbd6cf;
-  --borde-fuerte: #8fa398;
-  --ambar: #8a5300;
-  --ambar-suave: #fff0cc;
-  --alerta: #b42318;
-  --alerta-suave: #fde8e6;
-  --foco: #0b6bcb;
+  --guadua-oscura: var(--oro);
+  --guadua-suave: #3a3218;
+  --niebla: var(--lienzo);
+  --superficie: var(--tarjeta);
+  --superficie-2: #0f3024;
+  --tinta: var(--oro-texto);
+  --tinta-2: #e6d38f;
+  --tinta-3: var(--oro-tenue);
+  --borde: var(--linea);
+  --borde-fuerte: #3b7a5c;
+  --ambar: #ffcf7a;
+  --ambar-suave: #3a2a0c;
+  --alerta: #ff8f84;
+  --alerta-suave: #3d1714;
+  --foco: var(--oro);
 
   --f-titulo: 'Bricolage Grotesque Variable', 'Segoe UI', system-ui, sans-serif;
-  --f-texto: 'Cifras', 'Atkinson Hyperlegible Next Variable', 'Segoe UI', system-ui, sans-serif;
+  --f-texto: 'Bricolage Grotesque Variable', 'Segoe UI', system-ui, sans-serif;
 
   /* Escala modular 1,25 */
   --t-xs: 0.8rem;
@@ -51,50 +52,22 @@
   --t-3xl: 2.441rem;
   --t-4xl: clamp(2.4rem, 1.4rem + 4.2vw, 4.4rem);
 
-  --r-s: 10px;
-  --r-m: 14px;
-  --r-l: 22px;
-  --sombra-etiqueta: 0 10px 22px -10px rgb(18 55 42 / 0.45);
-  --sombra-panel: 0 1px 0 rgb(18 55 42 / 0.06), 0 12px 32px -18px rgb(18 55 42 / 0.35);
-  --ancho: 1180px;
+  --r-s: 6px;
+  --r-m: 6px;
+  --r-l: 6px;
+  --sombra-etiqueta: none;
+  --sombra-panel: none;
+  --ancho: 1440px;
   --curva: cubic-bezier(0.22, 1, 0.36, 1);
 
-  color-scheme: light;
+  color-scheme: dark;
   font-family: var(--f-texto);
   font-size: 100%;
-  line-height: 1.55;
+  line-height: 1.5;
   color: var(--tinta);
-  background: var(--niebla);
+  background: var(--lienzo);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --cordillera: #a9dcc4;
-    --cordillera-2: #cdeedd;
-    --hoja: #6fcf97;
-    --hoja-suave: #163829;
-    --guadua: #f3c845;
-    --guadua-oscura: #f3c845;
-    --guadua-suave: #3a3218;
-    --niebla: #0e1a15;
-    --superficie: #15241d;
-    --superficie-2: #1b2e25;
-    --tinta: #e8f0eb;
-    --tinta-2: #c3d1c9;
-    --tinta-3: #9fb1a7;
-    --borde: #2c4236;
-    --borde-fuerte: #4f6a5c;
-    --ambar: #ffcf7a;
-    --ambar-suave: #3a2a0c;
-    --alerta: #ff8f84;
-    --alerta-suave: #3d1714;
-    --foco: #7cb8ff;
-    --sombra-etiqueta: 0 10px 24px -10px rgb(0 0 0 / 0.7);
-    --sombra-panel: 0 1px 0 rgb(255 255 255 / 0.03), 0 12px 32px -18px rgb(0 0 0 / 0.8);
-  }
 }
 
 /* ───────────────────────── Base ───────────────────────── */
@@ -106,6 +79,10 @@
 body {
   margin: 0;
   min-height: 100dvh;
+  /* Marca de agua: ramas de café del Quindío, casi invisibles, en todas las páginas. */
+  background-color: var(--lienzo);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420'%3E%3Cg fill='%23f3c845' fill-opacity='0.028'%3E%3Cpath d='M60 80c30-40 90-40 120 0-30 40-90 40-120 0z'/%3E%3Cpath d='M150 170c20-50 80-60 115-25-20 50-80 60-115 25z'/%3E%3Cpath d='M40 230c35-30 95-20 115 25-35 30-95 20-115-25z'/%3E%3Ccircle cx='205' cy='95' r='11'/%3E%3Ccircle cx='224' cy='106' r='9'/%3E%3Ccircle cx='300' cy='300' r='11'/%3E%3Cpath d='M290 330c30-40 90-40 120 0-30 40-90 40-120 0z'/%3E%3C/g%3E%3Cpath d='M60 80h120M150 170l115-25M40 230l115 25M300 330h110' stroke='%23f3c845' stroke-opacity='0.028' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+  background-size: 560px;
 }
 img,
 svg {
@@ -156,8 +133,8 @@ a {
   z-index: 100;
   padding: 10px 14px;
   border-radius: var(--r-s);
-  background: var(--cordillera);
-  color: #fff;
+  background: var(--oro);
+  color: var(--carbon);
   font-weight: 700;
 }
 .saltar:focus {
@@ -1445,8 +1422,8 @@ a {
   filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.35));
 }
 .marcador-precio.mejor span {
-  background: var(--cordillera);
-  color: #ffffff;
+  background: var(--carbon);
+  color: var(--oro);
 }
 .leaflet-container {
   font-family: var(--f-texto);
@@ -1509,8 +1486,8 @@ a {
   font: 800 var(--t-m) / 1 var(--f-titulo);
 }
 .paso.hecho .numero {
-  background: var(--hoja);
-  color: #ffffff;
+  background: var(--oro);
+  color: var(--carbon);
 }
 .paso-titulo h2 {
   font-size: var(--t-xl);
@@ -1823,13 +1800,13 @@ dialog {
   border-radius: var(--r-l);
   background: var(--superficie);
   color: var(--tinta);
-  box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.55);
+  border: var(--punteado);
 }
 dialog[open] {
   animation: emerger 0.3s var(--curva);
 }
 dialog::backdrop {
-  background: rgb(10 25 18 / 0.55);
+  background: rgb(6 26 18 / 0.72);
   backdrop-filter: blur(3px);
 }
 .dialogo-cuerpo {
@@ -1990,16 +1967,12 @@ dialog::backdrop {
 }
 .boton-peligro {
   background: var(--alerta);
-  color: #ffffff;
+  color: #2a0b08;
 }
 .boton-peligro:hover:not(:disabled) {
   filter: brightness(1.08);
 }
-@media (prefers-color-scheme: dark) {
-  .boton-peligro {
-    color: #2a0b08;
-  }
-}
+
 
 /* Mapa en ventana flotante (pantallas sin columna para el mapa) */
 dialog.dialogo-mapa {
