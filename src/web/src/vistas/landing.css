@@ -815,10 +815,6 @@
   font-size: 1.05rem;
   line-height: 1.4;
 }
-.escena-planes .segmentado {
-  border-radius: 999px;
-  background: var(--tarjeta);
-}
 .escena-planes .segmentado label {
   border-radius: 999px;
   justify-content: center;
@@ -1149,25 +1145,39 @@
 .tema-escenario .casilla input {
   accent-color: var(--oro);
 }
-/* Controles segmentados en píldora. */
+/* Controles segmentados: el título arriba y cada opción como una píldora propia; la elegida, en oro. */
 .tema-escenario .segmentado {
-  border-radius: 26px;
-  background: var(--tarjeta);
+  gap: 0.5rem;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
 }
-/* En la canasta las dos opciones caben lado a lado: una sola píldora horizontal. */
-.tema-escenario .canasta-resultados .segmentado {
-  grid-template-columns: 1fr 1fr;
-  border-radius: 999px;
+.tema-escenario .segmentado legend {
+  float: left;
+  width: 100%;
+  grid-column: 1 / -1;
+  margin-bottom: 0.1rem;
 }
 .tema-escenario .segmentado label {
+  border: 1px solid var(--linea);
   border-radius: 999px;
+  background: var(--tarjeta);
   justify-content: center;
-  color: var(--oro-tenue);
+  text-align: center;
+  color: var(--oro-texto);
+}
+.tema-escenario .segmentado label:hover {
+  border-color: var(--oro);
 }
 .tema-escenario .segmentado label:has(input:checked) {
+  border-color: var(--oro);
   background: var(--oro);
   color: var(--carbon);
   box-shadow: none;
+}
+/* En la canasta las dos opciones caben lado a lado. */
+.tema-escenario .canasta-resultados .segmentado {
+  grid-template-columns: 1fr 1fr;
 }
 .tema-escenario .boton-fantasma {
   color: var(--oro);
