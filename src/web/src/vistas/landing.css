@@ -941,7 +941,7 @@
   font-stretch: 75%;
   font-weight: 800;
   text-transform: uppercase;
-  font-size: clamp(3rem, 0.5rem + 10vw, 13rem);
+  font-size: clamp(2.4rem, 0.6rem + 5.4vw, 6.8rem);
   line-height: 0.8;
   letter-spacing: -0.015em;
   color: var(--oro);
@@ -1150,8 +1150,13 @@
 }
 /* Controles segmentados en píldora. */
 .tema-escenario .segmentado {
-  border-radius: 999px;
+  border-radius: 26px;
   background: var(--tarjeta);
+}
+/* En la canasta las dos opciones caben lado a lado: una sola píldora horizontal. */
+.tema-escenario .canasta-resultados .segmentado {
+  grid-template-columns: 1fr 1fr;
+  border-radius: 999px;
 }
 .tema-escenario .segmentado label {
   border-radius: 999px;
