@@ -40,8 +40,10 @@
   width: 100%;
   min-height: 44px;
   padding: 0.35rem 0.5rem;
-  border: 1px solid var(--borde-fuerte);
-  border-radius: var(--r-s);
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  background: var(--tarjeta);
+  color: var(--tinta);
   font: inherit;
   text-align: right;
 }
