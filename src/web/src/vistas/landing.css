@@ -2,7 +2,7 @@
  * Landing de PrecioJusto como cartel en movimiento.
  * Monocromo verde cordillera con un solo acento (el oro de la guadua, el de la etiqueta de precio);
  * una sola familia (Bricolage), condensada y en mayúsculas a escala de cartel para los títulos;
- * botones, insignias y campos en píldora; tarjetas de 6 px; divisores punteados; nada de sombras.
+ * botones, insignias y campos en píldora; tarjetas redondeadas; divisores punteados; nada de sombras.
  * Cada escena recibe su avance en --p (ver escenas.ts) y el CSS decide qué se mueve, en vertical o en horizontal.
  */
 
@@ -51,8 +51,9 @@
   --foco: var(--oro);
   --sombra-etiqueta: none;
   --sombra-panel: none;
-  --r-m: 6px;
-  --r-l: 6px;
+  --r-s: 10px;
+  --r-m: 14px;
+  --r-l: 20px;
   --f-texto: 'Bricolage Grotesque Variable', 'Segoe UI', system-ui, sans-serif;
   font-family: var(--f-texto);
   color: var(--tinta);
@@ -343,7 +344,7 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 0.75rem 0.9rem 0.75rem 1rem;
-  border-radius: 6px;
+  border-radius: var(--r-l);
   background: var(--tarjeta);
   transform: translate3d(calc((1 - var(--f)) * 22vw), 0, 0);
 }
@@ -610,7 +611,7 @@
   justify-self: center;
   width: min(100%, 420px);
   padding: 1.75rem;
-  border-radius: 6px;
+  border-radius: var(--r-l);
   background: var(--tarjeta);
   box-shadow: none;
 }
@@ -692,7 +693,7 @@
 }
 .landing-escenas .principio {
   padding: clamp(1.25rem, 1rem + 1.5vw, 2.25rem);
-  border-radius: 6px;
+  border-radius: var(--r-l);
   border: 0;
   background: var(--tarjeta);
   box-shadow: none;
@@ -771,7 +772,7 @@
   list-style: none;
   display: grid;
   gap: 0.9rem;
-  border-radius: 6px;
+  border-radius: var(--r-l);
   background: var(--tarjeta);
   transform: translate3d(calc((1 - var(--e)) * -24vw), 0, 0);
 }
@@ -829,7 +830,7 @@
 }
 .escena-planes .plan {
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--r-l);
   background: var(--tarjeta);
   /* Las tarjetas entran desde la derecha, una tras otra. */
   transform: translate3d(90px, 0, 0);
@@ -853,7 +854,7 @@
   transform: none;
 }
 .escena-planes .en-todos {
-  border-radius: 6px;
+  border-radius: var(--r-l);
   background: var(--carbon);
 }
 
@@ -1181,7 +1182,7 @@
   color: var(--carbon);
 }
 dialog {
-  border-radius: 6px;
+  border-radius: var(--r-l);
 }
 
 /* ───────── Transición de la landing a comparar, canasta, tiendas, mi comercio y mi cuenta ───────── */

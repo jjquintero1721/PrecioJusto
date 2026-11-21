@@ -52,9 +52,9 @@
   --t-3xl: 2.441rem;
   --t-4xl: clamp(2.4rem, 1.4rem + 4.2vw, 4.4rem);
 
-  --r-s: 6px;
-  --r-m: 6px;
-  --r-l: 6px;
+  --r-s: 10px;
+  --r-m: 14px;
+  --r-l: 20px;
   --sombra-etiqueta: none;
   --sombra-panel: none;
   --ancho: 1440px;
@@ -1796,7 +1796,6 @@ fieldset.presentaciones legend {
 dialog {
   width: min(100% - 2rem, 520px);
   padding: 0;
-  border: 0;
   border-radius: var(--r-l);
   background: var(--superficie);
   color: var(--tinta);
